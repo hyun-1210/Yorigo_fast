@@ -693,12 +693,13 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
           <span className="text-[11px] font-bold text-foreground">AI 관계 코치</span>
         </div>
         
-        <div className="p-2.5">
+        <div className="p-3">
           <div 
-            className="flex items-center gap-2 px-3 py-2 rounded-xl"
+            className="flex items-center gap-3 px-4 py-3 rounded-2xl"
             style={{ 
-              background: 'rgba(255,255,255,0.85)',
-              border: '1px solid rgba(0,0,0,0.05)',
+              background: 'rgba(255,255,255,0.95)',
+              border: '1px solid rgba(139,92,246,0.2)',
+              boxShadow: '0 2px 8px rgba(139,92,246,0.08)',
             }}
           >
             <input
@@ -706,24 +707,24 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleAskAI()}
-              placeholder={`${person.name}님과의 관계에서 도움이 필요하신가요?`}
-              className="flex-1 bg-transparent text-[12px] text-foreground placeholder:text-foreground/40 focus:outline-none"
+              placeholder={`${person.name}님에 대해 무엇이든 물어보세요...`}
+              className="flex-1 bg-transparent text-[13px] text-foreground placeholder:text-foreground/50 focus:outline-none"
               data-testid="person-chat-input"
             />
             <motion.button
               onClick={handleAskAI}
               disabled={!chatInput.trim()}
-              className="w-7 h-7 rounded-lg flex items-center justify-center transition-all"
+              className="w-8 h-8 rounded-xl flex items-center justify-center transition-all"
               style={{ 
                 background: chatInput.trim() 
                   ? 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)'
-                  : 'rgba(0,0,0,0.04)',
-                boxShadow: chatInput.trim() ? '0 2px 8px rgba(139,92,246,0.3)' : 'none',
+                  : 'rgba(139,92,246,0.1)',
+                boxShadow: chatInput.trim() ? '0 2px 8px rgba(139,92,246,0.4)' : 'none',
               }}
               whileTap={{ scale: 0.9 }}
               data-testid="person-chat-send"
             >
-              <Send className="w-3.5 h-3.5" style={{ color: chatInput.trim() ? '#fff' : 'rgba(0,0,0,0.2)' }} />
+              <Send className="w-4 h-4" style={{ color: chatInput.trim() ? '#fff' : 'rgba(139,92,246,0.5)' }} />
             </motion.button>
           </div>
 
