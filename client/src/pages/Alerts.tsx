@@ -235,129 +235,145 @@ export default function Alerts({ initialTab = 'overview' }: AlertsProps) {
             exit={{ opacity: 0, x: -20 }}
             className="flex-1 overflow-y-auto px-5 pb-4"
           >
-            <div className="grid grid-cols-4 gap-2 mb-3">
-              {categoryStats.slice(0, 4).map(cat => {
-                const Icon = cat.Icon;
-                return (
-                  <motion.div
-                    key={cat.id}
-                    className="p-2.5 rounded-xl text-center"
-                    style={{
-                      background: `linear-gradient(135deg, ${cat.color}12 0%, ${cat.color}06 100%)`,
-                      border: `1px solid ${cat.color}15`,
-                    }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <Icon className="w-4 h-4 mx-auto mb-1" style={{ color: cat.color }} />
-                    <div className="text-[10px] font-medium text-foreground/60">{cat.name}</div>
-                    <div className="text-sm font-bold" style={{ color: cat.color }}>{cat.satisfaction}%</div>
-                  </motion.div>
-                );
-              })}
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 mb-3">
-              {categoryStats.slice(4, 7).map(cat => {
-                const Icon = cat.Icon;
-                return (
-                  <motion.div
-                    key={cat.id}
-                    className="p-2 rounded-xl flex items-center gap-2"
-                    style={{
-                      background: `linear-gradient(135deg, ${cat.color}08 0%, ${cat.color}04 100%)`,
-                      border: `1px solid ${cat.color}10`,
-                    }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <Icon className="w-3.5 h-3.5" style={{ color: cat.color }} />
-                    <div className="flex-1 min-w-0">
-                      <div className="text-[9px] text-foreground/50 truncate">{cat.name}</div>
-                      <div className="text-[11px] font-bold" style={{ color: cat.color }}>{cat.satisfaction}%</div>
+            {/* 핵심 지표 요약 카드 */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="p-4 rounded-2xl mb-4"
+              style={{
+                background: 'linear-gradient(135deg, rgba(139,92,246,0.08) 0%, rgba(168,85,247,0.04) 100%)',
+                border: '1px solid rgba(139,92,246,0.12)',
+              }}
+            >
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[11px] font-medium text-foreground/60">전체 관계 건강도</span>
+                <div className="flex items-center gap-1">
+                  <TrendingUp className="w-3 h-3 text-green-500" />
+                  <span className="text-[10px] text-green-500 font-medium">+2% 이번 주</span>
+                </div>
+              </div>
+              
+              {/* 원형 프로그레스 */}
+              <div className="flex items-center gap-4">
+                <div className="relative w-20 h-20">
+                  <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                    <circle
+                      cx="40" cy="40" r="32"
+                      fill="none"
+                      stroke="rgba(139,92,246,0.1)"
+                      strokeWidth="8"
+                    />
+                    <motion.circle
+                      cx="40" cy="40" r="32"
+                      fill="none"
+                      stroke="url(#progressGradient)"
+                      strokeWidth="8"
+                      strokeLinecap="round"
+                      strokeDasharray={`${overallScore * 2.01} 201`}
+                      initial={{ strokeDasharray: "0 201" }}
+                      animate={{ strokeDasharray: `${overallScore * 2.01} 201` }}
+                      transition={{ duration: 1, ease: "easeOut" }}
+                    />
+                    <defs>
+                      <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#8B5CF6" />
+                        <stop offset="100%" stopColor="#A855F7" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="text-xl font-bold text-violet-600">{overallScore}</span>
+                  </div>
+                </div>
+                
+                <div className="flex-1 space-y-1.5">
+                  {categoryStats.slice(0, 4).map(cat => (
+                    <div key={cat.id} className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full" style={{ background: cat.color }} />
+                      <span className="text-[10px] text-foreground/60 flex-1">{cat.name}</span>
+                      <div className="w-16 h-1.5 bg-black/[0.04] rounded-full overflow-hidden">
+                        <motion.div
+                          className="h-full rounded-full"
+                          style={{ background: cat.color }}
+                          initial={{ width: 0 }}
+                          animate={{ width: `${cat.satisfaction}%` }}
+                          transition={{ duration: 0.8, delay: 0.2 }}
+                        />
+                      </div>
+                      <span className="text-[9px] text-foreground/40 w-6 text-right">{cat.satisfaction}</span>
                     </div>
-                  </motion.div>
-                );
-              })}
-            </div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
 
-            <div className="mb-3">
+            {/* AI 인사이트 - 간소화 */}
+            <div className="mb-4">
               <div className="flex items-center gap-2 mb-2">
-                <Sparkles className="w-4 h-4 text-violet-500" />
+                <Sparkles className="w-3.5 h-3.5 text-violet-500" />
                 <span className="text-[11px] font-semibold text-foreground/70">AI 인사이트</span>
               </div>
-              <div className="space-y-2">
-                {insights.map((insight, idx) => (
+              
+              {/* 가장 중요한 인사이트 1개만 강조 */}
+              <motion.div
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="p-3 rounded-xl"
+                style={{
+                  background: 'rgba(239,68,68,0.06)',
+                  border: '1px solid rgba(239,68,68,0.12)',
+                }}
+              >
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'rgba(239,68,68,0.12)' }}>
+                    <AlertTriangle className="w-4 h-4 text-red-500" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                      <span className="text-[11px] font-semibold text-foreground">{insights[0].title}</span>
+                    </div>
+                    <p className="text-[10px] text-foreground/50">{insights[0].description}</p>
+                  </div>
+                  <motion.button
+                    className="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold shrink-0"
+                    style={{ background: 'rgba(239,68,68,0.1)', color: '#EF4444' }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    연락
+                  </motion.button>
+                </div>
+              </motion.div>
+
+              {/* 나머지 인사이트는 작은 뱃지로 */}
+              <div className="flex gap-2 mt-2 overflow-x-auto pb-1">
+                {insights.slice(1).map((insight, idx) => (
                   <motion.div
                     key={idx}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: idx * 0.1 }}
-                    className="p-2.5 rounded-xl"
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.1 + idx * 0.05 }}
+                    className="shrink-0 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5"
                     style={{
-                      background: insight.type === 'warning' 
-                        ? 'rgba(239,68,68,0.06)' 
-                        : insight.type === 'positive'
-                        ? 'rgba(34,197,94,0.06)'
-                        : `${insight.color}06`,
-                      border: insight.type === 'warning'
-                        ? '1px solid rgba(239,68,68,0.15)'
-                        : insight.type === 'positive'
-                        ? '1px solid rgba(34,197,94,0.15)'
-                        : `1px solid ${insight.color}12`,
+                      background: insight.type === 'positive' ? 'rgba(34,197,94,0.06)' : `${insight.color}06`,
+                      border: insight.type === 'positive' ? '1px solid rgba(34,197,94,0.1)' : `1px solid ${insight.color}08`,
                     }}
                   >
-                    <div className="flex items-start gap-2">
-                      <div 
-                        className="w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5"
-                        style={{ 
-                          background: insight.type === 'warning' 
-                            ? 'rgba(239,68,68,0.12)' 
-                            : insight.type === 'positive'
-                            ? 'rgba(34,197,94,0.12)'
-                            : `${insight.color}12` 
-                        }}
-                      >
-                        {insight.type === 'warning' ? (
-                          <AlertTriangle className="w-2.5 h-2.5 text-red-500" />
-                        ) : insight.type === 'positive' ? (
-                          <Heart className="w-2.5 h-2.5 text-green-500" />
-                        ) : (
-                          <Sparkles className="w-2.5 h-2.5" style={{ color: insight.color }} />
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5 mb-0.5">
-                          <span className="text-[10px] font-semibold text-foreground">{insight.title}</span>
-                          <span 
-                            className="text-[8px] px-1.5 py-0.5 rounded-full font-medium"
-                            style={{ background: `${insight.color}12`, color: insight.color }}
-                          >
-                            {insight.category}
-                          </span>
-                        </div>
-                        <p className="text-[9px] text-foreground/50 leading-relaxed">{insight.description}</p>
-                      </div>
-                      {insight.action && (
-                        <motion.button
-                          className="px-2 py-1 rounded-md text-[9px] font-semibold shrink-0"
-                          style={{
-                            background: insight.type === 'warning' ? 'rgba(239,68,68,0.1)' : `${insight.color}12`,
-                            color: insight.type === 'warning' ? '#EF4444' : insight.color,
-                          }}
-                          whileTap={{ scale: 0.95 }}
-                        >
-                          {insight.action}
-                        </motion.button>
-                      )}
-                    </div>
+                    {insight.type === 'positive' ? (
+                      <Heart className="w-3 h-3 text-green-500" />
+                    ) : (
+                      <Sparkles className="w-3 h-3" style={{ color: insight.color }} />
+                    )}
+                    <span className="text-[10px] text-foreground/60 whitespace-nowrap">{insight.title}</span>
                   </motion.div>
                 ))}
               </div>
             </div>
 
+            {/* 다가오는 일정 */}
             <div>
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <CalendarDays className="w-4 h-4 text-violet-500" />
+                  <CalendarDays className="w-3.5 h-3.5 text-violet-500" />
                   <span className="text-[11px] font-semibold text-foreground/70">다가오는 일정</span>
                 </div>
                 <button 
@@ -367,36 +383,46 @@ export default function Alerts({ initialTab = 'overview' }: AlertsProps) {
                   더보기
                 </button>
               </div>
-              <div className="flex gap-2 overflow-x-auto pb-2 -mx-5 px-5 scrollbar-hide">
-                {sortedEvents.slice(0, 4).map((event, idx) => {
+              
+              {/* 일정 리스트 형태로 간소화 */}
+              <div className="space-y-1.5">
+                {sortedEvents.slice(0, 3).map((event, idx) => {
                   const EventIcon = eventTypeIcons[event.type] || Calendar;
                   const eventColor = eventTypeColors[event.type];
                   
                   return (
                     <motion.div
                       key={event.id}
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: idx * 0.05 }}
                       onClick={() => setLocation(`/person/${event.personId}`)}
-                      className="shrink-0 p-2.5 rounded-xl cursor-pointer"
+                      className="p-2 rounded-xl cursor-pointer flex items-center gap-2.5"
                       style={{
-                        background: 'linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.7) 100%)',
-                        border: '1px solid rgba(255,255,255,0.6)',
-                        minWidth: '100px',
+                        background: 'rgba(255,255,255,0.6)',
+                        border: '1px solid rgba(0,0,0,0.04)',
                       }}
-                      whileTap={{ scale: 0.95 }}
+                      whileTap={{ scale: 0.98 }}
                     >
-                      <div className="flex items-center gap-1.5 mb-1">
-                        <EventIcon className="w-3 h-3" style={{ color: eventColor }} />
-                        <span 
-                          className="text-[11px] font-bold"
-                          style={{ color: getDDayColor(event.daysUntil) }}
-                        >
-                          {getDDayText(event.daysUntil)}
-                        </span>
+                      <div 
+                        className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+                        style={{ background: `${eventColor}12` }}
+                      >
+                        <EventIcon className="w-3.5 h-3.5" style={{ color: eventColor }} />
                       </div>
-                      <p className="text-[9px] text-foreground/60 font-medium truncate">{event.title}</p>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[11px] font-medium text-foreground/80 truncate">{event.title}</p>
+                        <p className="text-[9px] text-foreground/40">{event.personName}</p>
+                      </div>
+                      <span 
+                        className="text-[11px] font-bold shrink-0 px-2 py-0.5 rounded-md"
+                        style={{ 
+                          background: `${getDDayColor(event.daysUntil)}12`,
+                          color: getDDayColor(event.daysUntil) 
+                        }}
+                      >
+                        {getDDayText(event.daysUntil)}
+                      </span>
                     </motion.div>
                   );
                 })}
