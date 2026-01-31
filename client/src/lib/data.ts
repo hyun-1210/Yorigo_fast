@@ -43,10 +43,25 @@ export interface ChatMessage {
 
 import momImg from '@/assets/personas/mom.jpg';
 import dadImg from '@/assets/personas/dad.jpg';
+import brotherImg from '@/assets/personas/brother.jpg';
+import wifeImg from '@/assets/personas/wife.jpg';
+import sonImg from '@/assets/personas/son.jpg';
+import fatherInLawImg from '@/assets/personas/father-in-law.jpg';
+import motherInLawImg from '@/assets/personas/mother-in-law.jpg';
+import bossImg from '@/assets/personas/boss.jpg';
+import colleague1Img from '@/assets/personas/colleague1.jpg';
+import colleague2Img from '@/assets/personas/colleague2.jpg';
+import exBossImg from '@/assets/personas/ex-boss.jpg';
+import clientImg from '@/assets/personas/client.jpg';
 import girlfriendImg from '@/assets/personas/girlfriend.jpg';
 import friend1Img from '@/assets/personas/friend1.jpg';
+import friend2Img from '@/assets/personas/friend2.jpg';
+import friend3Img from '@/assets/personas/friend3.jpg';
 import mentorImg from '@/assets/personas/mentor.jpg';
-import bossImg from '@/assets/personas/boss.jpg';
+import seniorImg from '@/assets/personas/senior.jpg';
+import networkImg from '@/assets/personas/network.jpg';
+import communityImg from '@/assets/personas/community.jpg';
+import lostImg from '@/assets/personas/lost.jpg';
 
 export const relationshipGroups: RelationshipGroup[] = [
   {
@@ -59,15 +74,15 @@ export const relationshipGroups: RelationshipGroup[] = [
       { id: 'family-origin', name: '원가족', members: [
         { id: 'mom', name: '엄마', role: '어머니', lastContact: 9, image: momImg, satisfaction: 72 },
         { id: 'dad', name: '아빠', role: '아버지', lastContact: 5, image: dadImg, satisfaction: 68 },
-        { id: 'brother', name: '형', role: '형제', lastContact: 14, satisfaction: 55 },
+        { id: 'brother', name: '형', role: '형제', lastContact: 14, image: brotherImg, satisfaction: 55 },
       ]},
       { id: 'family-mine', name: '내 가정', members: [
-        { id: 'wife', name: '아내', role: '배우자', lastContact: 0, satisfaction: 85 },
-        { id: 'son', name: '아들', role: '자녀', lastContact: 0, satisfaction: 90 },
+        { id: 'wife', name: '아내', role: '배우자', lastContact: 0, image: wifeImg, satisfaction: 85 },
+        { id: 'son', name: '아들', role: '자녀', lastContact: 0, image: sonImg, satisfaction: 90 },
       ]},
       { id: 'family-extended', name: '확장가족', members: [
-        { id: 'father-in-law', name: '장인어른', role: '장인', lastContact: 30, satisfaction: 70 },
-        { id: 'mother-in-law', name: '장모님', role: '장모', lastContact: 14, satisfaction: 75 },
+        { id: 'father-in-law', name: '장인어른', role: '장인', lastContact: 30, image: fatherInLawImg, satisfaction: 70 },
+        { id: 'mother-in-law', name: '장모님', role: '장모', lastContact: 14, image: motherInLawImg, satisfaction: 75 },
       ]},
     ],
     members: [],
@@ -81,14 +96,14 @@ export const relationshipGroups: RelationshipGroup[] = [
     subCategories: [
       { id: 'work-current', name: '현직', members: [
         { id: 'boss', name: '김부장님', role: '상사', lastContact: 1, image: bossImg, satisfaction: 62 },
-        { id: 'colleague1', name: '이대리', role: '팀원', lastContact: 0, satisfaction: 70 },
-        { id: 'colleague2', name: '박과장', role: '협업', lastContact: 2, satisfaction: 58 },
+        { id: 'colleague1', name: '이대리', role: '팀원', lastContact: 0, image: colleague1Img, satisfaction: 70 },
+        { id: 'colleague2', name: '박과장', role: '협업', lastContact: 2, image: colleague2Img, satisfaction: 58 },
       ]},
       { id: 'work-former', name: '전직', members: [
-        { id: 'ex-boss', name: '전 팀장님', role: '전 상사', lastContact: 60, satisfaction: 55 },
+        { id: 'ex-boss', name: '전 팀장님', role: '전 상사', lastContact: 60, image: exBossImg, satisfaction: 55 },
       ]},
       { id: 'work-external', name: '외부', members: [
-        { id: 'client1', name: '이사님', role: '클라이언트', lastContact: 7, satisfaction: 65 },
+        { id: 'client1', name: '이사님', role: '클라이언트', lastContact: 7, image: clientImg, satisfaction: 65 },
       ]},
     ],
     members: [],
@@ -117,10 +132,10 @@ export const relationshipGroups: RelationshipGroup[] = [
         { id: 'friend1', name: '민수', role: '베프', lastContact: 7, image: friend1Img, satisfaction: 82 },
       ]},
       { id: 'friend-school', name: '학교 친구', members: [
-        { id: 'friend2', name: '지연', role: '대학 동기', lastContact: 12, satisfaction: 65 },
+        { id: 'friend2', name: '지연', role: '대학 동기', lastContact: 12, image: friend2Img, satisfaction: 65 },
       ]},
       { id: 'friend-hobby', name: '취미 친구', members: [
-        { id: 'friend3', name: '현우', role: '러닝 크루', lastContact: 20, satisfaction: 48 },
+        { id: 'friend3', name: '현우', role: '러닝 크루', lastContact: 20, image: friend3Img, satisfaction: 48 },
       ]},
     ],
     members: [],
@@ -136,7 +151,7 @@ export const relationshipGroups: RelationshipGroup[] = [
         { id: 'professor', name: '교수님', role: '지도교수', lastContact: 30, image: mentorImg, satisfaction: 55 },
       ]},
       { id: 'mentor-work', name: '직장', members: [
-        { id: 'senior1', name: '김선배', role: '직장 선배', lastContact: 45, satisfaction: 60 },
+        { id: 'senior1', name: '김선배', role: '직장 선배', lastContact: 45, image: seniorImg, satisfaction: 60 },
       ]},
     ],
     members: [],
@@ -149,10 +164,10 @@ export const relationshipGroups: RelationshipGroup[] = [
     color: 'hsl(180, 60%, 45%)',
     subCategories: [
       { id: 'social-network', name: '네트워크', members: [
-        { id: 'network1', name: '박대표', role: '업계 인맥', lastContact: 30, satisfaction: 60 },
+        { id: 'network1', name: '박대표', role: '업계 인맥', lastContact: 30, image: networkImg, satisfaction: 60 },
       ]},
       { id: 'social-community', name: '커뮤니티', members: [
-        { id: 'community1', name: '독서모임 회장', role: '모임장', lastContact: 7, satisfaction: 75 },
+        { id: 'community1', name: '독서모임 회장', role: '모임장', lastContact: 7, image: communityImg, satisfaction: 75 },
       ]},
     ],
     members: [],
@@ -166,7 +181,7 @@ export const relationshipGroups: RelationshipGroup[] = [
     subCategories: [
       { id: 'archive-ex', name: '전 연인', members: [] },
       { id: 'archive-lost', name: '연락 끊긴', members: [
-        { id: 'lost1', name: '영수', role: '고교 친구', lastContact: 365, satisfaction: 30 },
+        { id: 'lost1', name: '영수', role: '고교 친구', lastContact: 365, image: lostImg, satisfaction: 30 },
       ]},
     ],
     members: [],
