@@ -611,11 +611,11 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
                   border: '1px solid rgba(0,0,0,0.04)',
                 }}
               >
-                <div className="relative pl-6">
+                <div className="relative pl-8">
                   {/* 타임라인 연결선 */}
                   <div 
-                    className="absolute left-[11px] top-3 bottom-3 w-[2px] rounded-full"
-                    style={{ background: `linear-gradient(180deg, ${color}50 0%, ${color}15 100%)` }}
+                    className="absolute left-[11px] top-0 bottom-0 w-[2px]"
+                    style={{ background: color }}
                   />
                   
                   {contactHistory.map((item, idx) => (
@@ -624,29 +624,28 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
                       initial={{ opacity: 0, x: -8 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: idx * 0.08 }}
-                      className="relative py-2.5"
+                      className="relative py-3"
                     >
-                      {/* 타임라인 노드 (원형 점) */}
+                      {/* 타임라인 노드 */}
                       <div 
-                        className="absolute left-[-19px] top-4 w-6 h-6 rounded-full flex items-center justify-center z-10"
+                        className="absolute left-[-21px] top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center z-10"
                         style={{ 
-                          background: 'white',
-                          border: `2px solid ${color}`,
-                          boxShadow: `0 0 0 3px white`,
+                          background: color,
+                          boxShadow: `0 0 0 3px white, 0 0 0 5px ${color}30`,
                         }}
                       >
-                        {item.type === 'call' && <Phone className="w-2.5 h-2.5" style={{ color }} />}
-                        {item.type === 'message' && <MessageCircle className="w-2.5 h-2.5" style={{ color }} />}
-                        {item.type === 'visit' && <Heart className="w-2.5 h-2.5" style={{ color }} />}
-                        {item.type === 'gift' && <Gift className="w-2.5 h-2.5" style={{ color }} />}
+                        {item.type === 'call' && <Phone className="w-3 h-3 text-white" />}
+                        {item.type === 'message' && <MessageCircle className="w-3 h-3 text-white" />}
+                        {item.type === 'visit' && <Heart className="w-3 h-3 text-white" />}
+                        {item.type === 'gift' && <Gift className="w-3 h-3 text-white" />}
                       </div>
                       
                       {/* 내용 카드 */}
                       <div 
-                        className="ml-2 p-3 rounded-xl"
+                        className="ml-3 p-3 rounded-xl"
                         style={{ 
-                          background: idx === 0 ? `${color}08` : 'rgba(0,0,0,0.02)',
-                          border: idx === 0 ? `1px solid ${color}20` : '1px solid rgba(0,0,0,0.04)',
+                          background: idx === 0 ? `${color}10` : 'rgba(0,0,0,0.02)',
+                          border: idx === 0 ? `1px solid ${color}25` : '1px solid rgba(0,0,0,0.05)',
                         }}
                       >
                         <div className="flex items-center justify-between mb-1">
@@ -660,7 +659,7 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
                             </span>
                           )}
                         </div>
-                        <span className="text-[10px] text-foreground/40">{item.date}</span>
+                        <span className="text-[11px] font-medium text-foreground/80">{item.date}</span>
                       </div>
                     </motion.div>
                   ))}
