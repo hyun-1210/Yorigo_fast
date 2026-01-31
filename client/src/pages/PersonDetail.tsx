@@ -112,147 +112,147 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
 
   return (
     <div className="h-full flex flex-col overflow-hidden bg-gradient-to-b from-background to-background/95 relative">
-      <div 
-        className="shrink-0 relative overflow-hidden"
-        style={{
-          background: `linear-gradient(180deg, ${color}15 0%, ${color}05 50%, transparent 100%)`,
-        }}
-      >
+      <div className="flex-1 overflow-y-auto">
         <div 
-          className="absolute inset-0 opacity-30"
+          className="relative overflow-hidden"
           style={{
-            background: `radial-gradient(circle at 70% 20%, ${color}30 0%, transparent 50%)`,
+            background: `linear-gradient(180deg, ${color}15 0%, ${color}05 50%, transparent 100%)`,
           }}
-        />
+        >
+          <div 
+            className="absolute inset-0 opacity-30"
+            style={{
+              background: `radial-gradient(circle at 70% 20%, ${color}30 0%, transparent 50%)`,
+            }}
+          />
 
-        <div className="relative px-5 pt-2 pb-4">
-          <div className="flex items-center justify-between mb-3">
-            <motion.button
-              onClick={onBack}
-              className="w-8 h-8 rounded-xl flex items-center justify-center backdrop-blur-xl"
-              style={{ background: 'rgba(255,255,255,0.7)' }}
-              whileTap={{ scale: 0.92 }}
-              data-testid="back-button"
-            >
-              <ChevronLeft className="w-5 h-5 text-foreground/80" />
-            </motion.button>
-            <div className="flex items-center gap-1.5">
+          <div className="relative px-5 pt-2 pb-4">
+            <div className="flex items-center justify-between mb-3">
               <motion.button
+                onClick={onBack}
                 className="w-8 h-8 rounded-xl flex items-center justify-center backdrop-blur-xl"
                 style={{ background: 'rgba(255,255,255,0.7)' }}
                 whileTap={{ scale: 0.92 }}
+                data-testid="back-button"
               >
-                <Bell className="w-4 h-4 text-foreground/60" />
+                <ChevronLeft className="w-5 h-5 text-foreground/80" />
               </motion.button>
-              <motion.button
-                className="w-8 h-8 rounded-xl flex items-center justify-center backdrop-blur-xl"
-                style={{ background: 'rgba(255,255,255,0.7)' }}
-                whileTap={{ scale: 0.92 }}
-              >
-                <MoreHorizontal className="w-4 h-4 text-foreground/60" />
-              </motion.button>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="relative"
-            >
-              {person.image ? (
-                <img 
-                  src={person.image} 
-                  alt={person.name}
-                  className="w-14 h-14 rounded-2xl object-cover"
-                  style={{ 
-                    border: `2px solid white`,
-                    boxShadow: `0 4px 12px ${color}25`,
-                  }}
-                />
-              ) : (
-                <div 
-                  className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-bold text-xl"
-                  style={{ 
-                    background: `linear-gradient(135deg, ${color} 0%, ${color}cc 100%)`,
-                    boxShadow: `0 4px 12px ${color}25`,
-                  }}
+              <div className="flex items-center gap-1.5">
+                <motion.button
+                  className="w-8 h-8 rounded-xl flex items-center justify-center backdrop-blur-xl"
+                  style={{ background: 'rgba(255,255,255,0.7)' }}
+                  whileTap={{ scale: 0.92 }}
                 >
-                  {person.name.charAt(0)}
-                </div>
-              )}
-              <div 
-                className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-md flex items-center justify-center"
-                style={{ 
-                  background: contactStatus.status === 'good' ? '#22C55E' : '#F59E0B',
-                  boxShadow: '0 2px 4px rgba(0,0,0,0.15)',
-                }}
-              >
-                {contactStatus.status === 'good' ? (
-                  <Check className="w-3 h-3 text-white" />
-                ) : (
-                  <Clock className="w-3 h-3 text-white" />
-                )}
+                  <Bell className="w-4 h-4 text-foreground/60" />
+                </motion.button>
+                <motion.button
+                  className="w-8 h-8 rounded-xl flex items-center justify-center backdrop-blur-xl"
+                  style={{ background: 'rgba(255,255,255,0.7)' }}
+                  whileTap={{ scale: 0.92 }}
+                >
+                  <MoreHorizontal className="w-4 h-4 text-foreground/60" />
+                </motion.button>
               </div>
-            </motion.div>
-            
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <h1 className="text-lg font-bold text-foreground tracking-tight">{person.name}</h1>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-md text-foreground/50 shrink-0" style={{ background: `${color}10` }}>{subCategory}</span>
-                </div>
-                {person.mbti?.aiAnalyzed && (
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-lg font-bold text-foreground tracking-tight">{person.mbti.aiAnalyzed}</span>
-                    {person.mbti.aiConfidence && (
-                      <span className="text-[10px] text-foreground/40">{person.mbti.aiConfidence}%</span>
-                    )}
+            </div>
+
+            <div className="flex items-center gap-3">
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="relative"
+              >
+                {person.image ? (
+                  <img 
+                    src={person.image} 
+                    alt={person.name}
+                    className="w-14 h-14 rounded-2xl object-cover"
+                    style={{ 
+                      border: `2px solid white`,
+                      boxShadow: `0 4px 12px ${color}25`,
+                    }}
+                  />
+                ) : (
+                  <div 
+                    className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-bold text-xl"
+                    style={{ 
+                      background: `linear-gradient(135deg, ${color} 0%, ${color}cc 100%)`,
+                      boxShadow: `0 4px 12px ${color}25`,
+                    }}
+                  >
+                    {person.name.charAt(0)}
                   </div>
                 )}
-              </div>
-
-              <div className="flex items-center gap-2 mt-1">
                 <div 
-                  className="flex items-center gap-1 px-2 py-0.5 rounded-md"
-                  style={{ background: `${color}12` }}
+                  className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-md flex items-center justify-center"
+                  style={{ 
+                    background: contactStatus.status === 'good' ? '#22C55E' : '#F59E0B',
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.15)',
+                  }}
                 >
-                  <Heart className="w-3 h-3" style={{ color }} />
-                  <span className="text-[11px] font-semibold" style={{ color }}>{person.satisfaction || 75}%</span>
+                  {contactStatus.status === 'good' ? (
+                    <Check className="w-3 h-3 text-white" />
+                  ) : (
+                    <Clock className="w-3 h-3 text-white" />
+                  )}
                 </div>
-                <span className="text-[11px] text-foreground/40">
-                  {person.lastContact === 0 ? '오늘 연락' : `${person.lastContact}일 전`}
-                </span>
+              </motion.div>
+              
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <h1 className="text-lg font-bold text-foreground tracking-tight">{person.name}</h1>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-md text-foreground/50 shrink-0" style={{ background: `${color}10` }}>{subCategory}</span>
+                  </div>
+                  {person.mbti?.aiAnalyzed && (
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-lg font-bold text-foreground tracking-tight">{person.mbti.aiAnalyzed}</span>
+                      {person.mbti.aiConfidence && (
+                        <span className="text-[10px] text-foreground/40">{person.mbti.aiConfidence}%</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 mt-1">
+                  <div 
+                    className="flex items-center gap-1 px-2 py-0.5 rounded-md"
+                    style={{ background: `${color}12` }}
+                  >
+                    <Heart className="w-3 h-3" style={{ color }} />
+                    <span className="text-[11px] font-semibold" style={{ color }}>{person.satisfaction || 75}%</span>
+                  </div>
+                  <span className="text-[11px] text-foreground/40">
+                    {person.lastContact === 0 ? '오늘 연락' : `${person.lastContact}일 전`}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="flex gap-2 mt-4">
-            {[
-              { icon: Phone, label: '전화', bg: '#22C55E' },
-              { icon: MessageCircle, label: '메시지', bg: '#3B82F6' },
-              { icon: Calendar, label: '일정', bg: '#F59E0B' },
-              { icon: Gift, label: '선물', bg: '#EC4899' },
-            ].map((action) => (
-              <motion.button
-                key={action.label}
-                className="flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 backdrop-blur-xl"
-                style={{ 
-                  background: 'rgba(255,255,255,0.85)',
-                  boxShadow: '0 2px 6px rgba(0,0,0,0.04)',
-                }}
-                whileTap={{ scale: 0.95 }}
-                data-testid={`action-${action.label}`}
-              >
-                <action.icon className="w-4 h-4" style={{ color: action.bg }} />
-                <span className="text-[11px] font-medium text-foreground/70">{action.label}</span>
-              </motion.button>
-            ))}
+            <div className="flex gap-2 mt-4">
+              {[
+                { icon: Phone, label: '전화', bg: '#22C55E' },
+                { icon: MessageCircle, label: '메시지', bg: '#3B82F6' },
+                { icon: Calendar, label: '일정', bg: '#F59E0B' },
+                { icon: Gift, label: '선물', bg: '#EC4899' },
+              ].map((action) => (
+                <motion.button
+                  key={action.label}
+                  className="flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 backdrop-blur-xl"
+                  style={{ 
+                    background: 'rgba(255,255,255,0.85)',
+                    boxShadow: '0 2px 6px rgba(0,0,0,0.04)',
+                  }}
+                  whileTap={{ scale: 0.95 }}
+                  data-testid={`action-${action.label}`}
+                >
+                  <action.icon className="w-4 h-4" style={{ color: action.bg }} />
+                  <span className="text-[11px] font-medium text-foreground/70">{action.label}</span>
+                </motion.button>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="flex-1 overflow-y-auto">
         <div className="sticky top-0 z-10 px-5 pt-3 pb-2 bg-gradient-to-b from-background via-background to-transparent">
           <div className="flex gap-1 p-1 rounded-lg" style={{ background: 'rgba(0,0,0,0.04)' }}>
             {tabs.map(tab => (
