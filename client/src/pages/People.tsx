@@ -41,7 +41,11 @@ interface PeopleProps {
 export default function People({ onSelectPerson, groups: apiGroups }: PeopleProps) {
   const relationshipGroups = (apiGroups && apiGroups.length > 0) ? apiGroups : staticRelationshipGroups;
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
-  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set(['family', 'work']));
+  // Expand only the first group by default
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(() => {
+    const firstGroupId = relationshipGroups[0]?.id;
+    return firstGroupId ? new Set([firstGroupId]) : new Set();
+  });
   const [showAddModal, setShowAddModal] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
   const [selectedColor, setSelectedColor] = useState(colorOptions[0]);
@@ -114,8 +118,8 @@ export default function People({ onSelectPerson, groups: apiGroups }: PeopleProp
               />
             ) : (
               <div 
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold text-xs shrink-0"
-                style={{ background: `linear-gradient(135deg, ${groupColor} 0%, ${groupColor}bb 100%)` }}
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold text-sm shrink-0"
+                style={{ background: groupColor }}
               >
                 {person.name.charAt(0)}
               </div>
