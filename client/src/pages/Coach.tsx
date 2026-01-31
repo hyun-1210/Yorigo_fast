@@ -199,18 +199,18 @@ export default function Coach() {
           <div className="flex items-center gap-1.5">
             <motion.button
               onClick={() => setShowHistory(true)}
-              className="p-1.5 rounded-lg"
+              className="px-2 py-1.5 rounded-lg flex items-center justify-center"
               style={{ 
                 background: 'rgba(139,92,246,0.1)',
               }}
               whileTap={{ scale: 0.95 }}
               data-testid="history-button"
             >
-              <History className="w-4 h-4 text-violet-500" />
+              <History className="w-3.5 h-3.5 text-violet-500" />
             </motion.button>
             <motion.button
               onClick={() => setShowGuide(!showGuide)}
-              className="px-2.5 py-1 rounded-lg text-[10px] font-semibold"
+              className="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold"
               style={{ 
                 background: 'rgba(139,92,246,0.1)',
                 color: '#7C3AED',
