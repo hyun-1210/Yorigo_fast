@@ -707,7 +707,7 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleAskAI()}
-              placeholder={`${person.name}님에 대해 무엇이든 물어보세요...`}
+              placeholder={`${person.name}님과 더 가까워지는 방법을 알려드릴게요`}
               className="flex-1 bg-transparent text-[13px] text-foreground placeholder:text-foreground/50 focus:outline-none"
               data-testid="person-chat-input"
             />
