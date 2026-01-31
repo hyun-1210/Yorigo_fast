@@ -513,7 +513,7 @@ export default function Coach() {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-center py-8 mt-10"
+              className="text-center py-8 mt-20"
             >
               <div 
                 className="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center"
