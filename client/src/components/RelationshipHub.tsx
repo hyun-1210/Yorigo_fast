@@ -65,6 +65,54 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
         transition={{ duration: 0.4 }}
       >
         <h2 className="text-[15px] font-semibold text-foreground">관계 현황</h2>
+        <AnimatePresence mode="wait">
+          {selectedGroup && selectedGroupData ? (
+            <motion.div
+              key="selected"
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.2 }}
+              className="flex items-center gap-2"
+            >
+              <span className="text-[12px] text-foreground/50">{selectedGroupData.name}</span>
+              <div 
+                className="px-2.5 py-1 rounded-full"
+                style={{
+                  background: `linear-gradient(135deg, ${selectedGroupData.color}30 0%, ${selectedGroupData.color}15 100%)`,
+                }}
+              >
+                <span 
+                  className="text-[13px] font-bold"
+                  style={{ color: selectedGroupData.color }}
+                >
+                  {selectedGroupData.satisfaction}점
+                </span>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="default"
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.2 }}
+              className="flex items-center gap-2"
+            >
+              <span className="text-[12px] text-foreground/50">평균 만족도</span>
+              <div 
+                className="px-2.5 py-1 rounded-full"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(167,139,250,0.25) 0%, rgba(96,165,250,0.15) 100%)',
+                }}
+              >
+                <span className="text-[13px] font-bold text-white">
+                  {totalScore}점
+                </span>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.div>
 
       <div className="relative flex items-center justify-center" style={{ height: '360px' }}>
@@ -238,49 +286,16 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
           })}
 
           <motion.div 
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full flex flex-col items-center justify-center"
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full"
             style={{
-              background: 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.04) 100%)',
-              boxShadow: '0 4px 24px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.15)',
-              border: '1px solid rgba(255,255,255,0.1)',
-              backdropFilter: 'blur(20px)',
+              background: 'linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%)',
+              boxShadow: '0 2px 12px rgba(0,0,0,0.1)',
+              border: '1px solid rgba(255,255,255,0.15)',
             }}
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
-          >
-            <AnimatePresence mode="wait">
-              {selectedGroup && selectedGroupData ? (
-                <motion.div
-                  key="selected"
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: 0.2 }}
-                  className="text-center"
-                >
-                  <p className="text-[9px] text-white/50 font-medium tracking-wide uppercase">만족도</p>
-                  <p className="text-2xl font-bold text-white mt-0.5" style={{ lineHeight: 1 }}>
-                    {selectedGroupData.satisfaction}
-                  </p>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="default"
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: 0.2 }}
-                  className="text-center"
-                >
-                  <p className="text-[9px] text-white/50 font-medium tracking-wide uppercase">만족도</p>
-                  <p className="text-3xl font-bold text-white mt-0.5" style={{ lineHeight: 1 }}>
-                    {totalScore}
-                  </p>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
+          />
         </div>
       </div>
 
