@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { heroMessages } from '@/lib/data';
 import { Sparkles, ChevronRight } from 'lucide-react';
 
@@ -10,31 +10,14 @@ interface HeroSectionProps {
 
 export default function HeroSection({ onScrollToHub, onScrollToNotifications }: HeroSectionProps) {
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
-  const [displayText, setDisplayText] = useState('');
-  const [isTyping, setIsTyping] = useState(true);
 
   useEffect(() => {
-    const message = heroMessages[currentMessageIndex];
-    let charIndex = 0;
-    setDisplayText('');
-    setIsTyping(true);
+    const interval = setInterval(() => {
+      setCurrentMessageIndex((prev) => (prev + 1) % heroMessages.length);
+    }, 5000);
 
-    const typeInterval = setInterval(() => {
-      if (charIndex < message.length) {
-        setDisplayText(message.slice(0, charIndex + 1));
-        charIndex++;
-      } else {
-        setIsTyping(false);
-        clearInterval(typeInterval);
-        
-        setTimeout(() => {
-          setCurrentMessageIndex((prev) => (prev + 1) % heroMessages.length);
-        }, 3000);
-      }
-    }, 35);
-
-    return () => clearInterval(typeInterval);
-  }, [currentMessageIndex]);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="px-4 pt-2 pb-3">
@@ -77,7 +60,7 @@ export default function HeroSection({ onScrollToHub, onScrollToNotifications }: 
           </div>
           
           <div className="relative flex-1 min-w-0 text-left">
-            <div className="flex items-center gap-2 mb-0.5">
+            <div className="flex items-center gap-2 mb-1">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-purple-400">
                 AI Insight
               </span>
@@ -85,25 +68,29 @@ export default function HeroSection({ onScrollToHub, onScrollToNotifications }: 
                 {heroMessages.map((_, idx) => (
                   <div 
                     key={idx}
-                    className="w-1 h-1 rounded-full transition-all duration-300"
+                    className="w-1.5 h-1.5 rounded-full transition-all duration-300"
                     style={{
                       background: idx === currentMessageIndex 
                         ? 'linear-gradient(135deg, #8B5CF6, #A855F7)' 
-                        : 'rgba(139, 92, 246, 0.3)'
+                        : 'rgba(139, 92, 246, 0.3)',
+                      transform: idx === currentMessageIndex ? 'scale(1.2)' : 'scale(1)'
                     }}
                   />
                 ))}
               </div>
             </div>
-            <p className="text-sm font-medium text-foreground leading-snug line-clamp-1">
-              {displayText}
-              {isTyping && (
-                <span 
-                  className="inline-block w-0.5 h-4 ml-0.5 animate-pulse rounded-full"
-                  style={{ background: 'linear-gradient(180deg, #8B5CF6, #A855F7)' }}
-                />
-              )}
-            </p>
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={currentMessageIndex}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.3 }}
+                className="text-sm font-medium text-foreground leading-relaxed"
+              >
+                {heroMessages[currentMessageIndex]}
+              </motion.p>
+            </AnimatePresence>
           </div>
           
           <div 
