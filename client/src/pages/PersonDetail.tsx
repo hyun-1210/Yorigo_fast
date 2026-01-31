@@ -125,39 +125,36 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
           }}
         />
 
-        <div className="relative px-5 pt-2 pb-5">
-          <div className="flex items-center justify-between mb-5">
+        <div className="relative px-5 pt-2 pb-4">
+          <div className="flex items-center justify-between mb-3">
             <motion.button
               onClick={onBack}
-              className="w-10 h-10 rounded-2xl flex items-center justify-center backdrop-blur-xl"
-              style={{ 
-                background: 'rgba(255,255,255,0.7)',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
-              }}
+              className="w-8 h-8 rounded-xl flex items-center justify-center backdrop-blur-xl"
+              style={{ background: 'rgba(255,255,255,0.7)' }}
               whileTap={{ scale: 0.92 }}
               data-testid="back-button"
             >
               <ChevronLeft className="w-5 h-5 text-foreground/80" />
             </motion.button>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <motion.button
-                className="w-10 h-10 rounded-2xl flex items-center justify-center backdrop-blur-xl"
+                className="w-8 h-8 rounded-xl flex items-center justify-center backdrop-blur-xl"
                 style={{ background: 'rgba(255,255,255,0.7)' }}
                 whileTap={{ scale: 0.92 }}
               >
-                <Bell className="w-4.5 h-4.5 text-foreground/60" />
+                <Bell className="w-4 h-4 text-foreground/60" />
               </motion.button>
               <motion.button
-                className="w-10 h-10 rounded-2xl flex items-center justify-center backdrop-blur-xl"
+                className="w-8 h-8 rounded-xl flex items-center justify-center backdrop-blur-xl"
                 style={{ background: 'rgba(255,255,255,0.7)' }}
                 whileTap={{ scale: 0.92 }}
               >
-                <MoreHorizontal className="w-4.5 h-4.5 text-foreground/60" />
+                <MoreHorizontal className="w-4 h-4 text-foreground/60" />
               </motion.button>
             </div>
           </div>
 
-          <div className="flex items-start gap-4">
+          <div className="flex items-center gap-3">
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -167,57 +164,59 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
                 <img 
                   src={person.image} 
                   alt={person.name}
-                  className="w-[72px] h-[72px] rounded-[22px] object-cover"
+                  className="w-14 h-14 rounded-2xl object-cover"
                   style={{ 
-                    border: `3px solid white`,
-                    boxShadow: `0 8px 24px ${color}30`,
+                    border: `2px solid white`,
+                    boxShadow: `0 4px 12px ${color}25`,
                   }}
                 />
               ) : (
                 <div 
-                  className="w-[72px] h-[72px] rounded-[22px] flex items-center justify-center text-white font-bold text-2xl"
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-bold text-xl"
                   style={{ 
                     background: `linear-gradient(135deg, ${color} 0%, ${color}cc 100%)`,
-                    boxShadow: `0 8px 24px ${color}30`,
+                    boxShadow: `0 4px 12px ${color}25`,
                   }}
                 >
                   {person.name.charAt(0)}
                 </div>
               )}
               <div 
-                className="absolute -bottom-1 -right-1 w-6 h-6 rounded-lg flex items-center justify-center"
+                className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-md flex items-center justify-center"
                 style={{ 
                   background: contactStatus.status === 'good' ? '#22C55E' : '#F59E0B',
-                  boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
+                  boxShadow: '0 2px 4px rgba(0,0,0,0.15)',
                 }}
               >
                 {contactStatus.status === 'good' ? (
-                  <Check className="w-3.5 h-3.5 text-white" />
+                  <Check className="w-3 h-3 text-white" />
                 ) : (
-                  <Clock className="w-3.5 h-3.5 text-white" />
+                  <Clock className="w-3 h-3 text-white" />
                 )}
               </div>
             </motion.div>
             
-            <div className="flex-1 pt-1">
-              <h1 className="text-[22px] font-bold text-foreground tracking-tight">{person.name}</h1>
-              <p className="text-sm text-foreground/50 mt-0.5">{person.role}</p>
-              <div className="flex items-center gap-3 mt-2">
+            <div className="flex-1">
+              <div className="flex items-center gap-2">
+                <h1 className="text-lg font-bold text-foreground tracking-tight">{person.name}</h1>
+                <span className="text-xs text-foreground/40">{person.role}</span>
+              </div>
+              <div className="flex items-center gap-2 mt-1">
                 <div 
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg"
+                  className="flex items-center gap-1 px-2 py-0.5 rounded-md"
                   style={{ background: `${color}12` }}
                 >
-                  <Heart className="w-3.5 h-3.5" style={{ color }} />
-                  <span className="text-xs font-semibold" style={{ color }}>{person.satisfaction || 75}%</span>
+                  <Heart className="w-3 h-3" style={{ color }} />
+                  <span className="text-[11px] font-semibold" style={{ color }}>{person.satisfaction || 75}%</span>
                 </div>
-                <span className="text-xs text-foreground/40">
+                <span className="text-[11px] text-foreground/40">
                   {person.lastContact === 0 ? '오늘 연락' : `${person.lastContact}일 전`}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="flex gap-2 mt-5">
+          <div className="flex gap-2 mt-4">
             {[
               { icon: Phone, label: '전화', bg: '#22C55E' },
               { icon: MessageCircle, label: '메시지', bg: '#3B82F6' },
@@ -226,20 +225,15 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
             ].map((action) => (
               <motion.button
                 key={action.label}
-                className="flex-1 py-3 rounded-2xl flex flex-col items-center gap-1.5 backdrop-blur-xl"
+                className="flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 backdrop-blur-xl"
                 style={{ 
                   background: 'rgba(255,255,255,0.85)',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+                  boxShadow: '0 2px 6px rgba(0,0,0,0.04)',
                 }}
                 whileTap={{ scale: 0.95 }}
                 data-testid={`action-${action.label}`}
               >
-                <div 
-                  className="w-9 h-9 rounded-xl flex items-center justify-center"
-                  style={{ background: `${action.bg}15` }}
-                >
-                  <action.icon className="w-4.5 h-4.5" style={{ color: action.bg }} />
-                </div>
+                <action.icon className="w-4 h-4" style={{ color: action.bg }} />
                 <span className="text-[11px] font-medium text-foreground/70">{action.label}</span>
               </motion.button>
             ))}
@@ -248,19 +242,19 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
       </div>
 
       <div 
-        className="mx-5 -mt-1 p-3 rounded-2xl backdrop-blur-xl shrink-0"
+        className="mx-5 mt-2 p-2.5 rounded-xl backdrop-blur-xl shrink-0"
         style={{ 
           background: 'rgba(255,255,255,0.9)',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.06)',
+          boxShadow: '0 2px 12px rgba(0,0,0,0.05)',
           border: '1px solid rgba(255,255,255,0.8)',
         }}
       >
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <div 
-            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
             style={{ background: `linear-gradient(135deg, ${color} 0%, ${color}cc 100%)` }}
           >
-            <Bot className="w-4.5 h-4.5 text-white" />
+            <Bot className="w-3.5 h-3.5 text-white" />
           </div>
           <input
             type="text"
@@ -268,20 +262,20 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
             onChange={(e) => setChatInput(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleAskAI()}
             placeholder={`${person.name}에 대해 물어보세요`}
-            className="flex-1 bg-transparent text-sm text-foreground placeholder:text-foreground/35 focus:outline-none"
+            className="flex-1 bg-transparent text-[13px] text-foreground placeholder:text-foreground/35 focus:outline-none"
             data-testid="person-chat-input"
           />
           <motion.button
             onClick={handleAskAI}
             disabled={!chatInput.trim()}
-            className="w-9 h-9 rounded-xl flex items-center justify-center transition-all"
+            className="w-7 h-7 rounded-lg flex items-center justify-center transition-all"
             style={{ 
               background: chatInput.trim() ? color : 'rgba(0,0,0,0.05)',
             }}
             whileTap={{ scale: 0.9 }}
             data-testid="person-chat-send"
           >
-            <Send className="w-4 h-4" style={{ color: chatInput.trim() ? '#fff' : 'rgba(0,0,0,0.25)' }} />
+            <Send className="w-3.5 h-3.5" style={{ color: chatInput.trim() ? '#fff' : 'rgba(0,0,0,0.25)' }} />
           </motion.button>
         </div>
 
@@ -289,12 +283,12 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
           {(isTyping || chatResponse) && (
             <motion.div
               initial={{ opacity: 0, height: 0, marginTop: 0 }}
-              animate={{ opacity: 1, height: 'auto', marginTop: 12 }}
+              animate={{ opacity: 1, height: 'auto', marginTop: 8 }}
               exit={{ opacity: 0, height: 0, marginTop: 0 }}
               className="overflow-hidden"
             >
               <div 
-                className="p-3 rounded-xl"
+                className="p-2.5 rounded-lg"
                 style={{ background: `${color}08` }}
               >
                 {isTyping ? (
@@ -310,12 +304,12 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
                         />
                       ))}
                     </div>
-                    <span className="text-[11px] text-foreground/40">답변 준비 중...</span>
+                    <span className="text-[10px] text-foreground/40">답변 준비 중...</span>
                   </div>
                 ) : (
                   <div className="flex gap-2">
-                    <Sparkles className="w-4 h-4 shrink-0 mt-0.5" style={{ color }} />
-                    <p className="text-[13px] text-foreground/75 leading-relaxed">{chatResponse}</p>
+                    <Sparkles className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color }} />
+                    <p className="text-[12px] text-foreground/75 leading-relaxed">{chatResponse}</p>
                   </div>
                 )}
               </div>
@@ -324,16 +318,16 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
         </AnimatePresence>
       </div>
 
-      <div className="flex gap-1 mx-5 mt-4 p-1 rounded-xl shrink-0" style={{ background: 'rgba(0,0,0,0.04)' }}>
+      <div className="flex gap-1 mx-5 mt-3 p-1 rounded-lg shrink-0" style={{ background: 'rgba(0,0,0,0.04)' }}>
         {tabs.map(tab => (
           <motion.button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className="flex-1 py-2 rounded-lg text-xs font-semibold transition-all"
+            className="flex-1 py-1.5 rounded-md text-[11px] font-semibold transition-all"
             style={{
               background: activeTab === tab.id ? 'white' : 'transparent',
               color: activeTab === tab.id ? color : 'rgba(0,0,0,0.4)',
-              boxShadow: activeTab === tab.id ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
+              boxShadow: activeTab === tab.id ? '0 2px 6px rgba(0,0,0,0.05)' : 'none',
             }}
             whileTap={{ scale: 0.98 }}
             data-testid={`tab-${tab.id}`}
@@ -343,7 +337,7 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
         ))}
       </div>
 
-      <div className="flex-1 overflow-y-auto px-5 py-4">
+      <div className="flex-1 overflow-y-auto px-5 py-3">
         <AnimatePresence mode="wait">
           {activeTab === 'overview' && (
             <motion.div
@@ -355,17 +349,17 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
               className="space-y-4"
             >
               <div 
-                className="p-4 rounded-2xl"
+                className="p-3 rounded-xl"
                 style={{ 
                   background: 'rgba(255,255,255,0.8)',
-                  boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
                   border: '1px solid rgba(0,0,0,0.04)',
                 }}
               >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-semibold text-foreground/50">관계 목표 현황</span>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[11px] font-semibold text-foreground/50">관계 목표 현황</span>
                   <span 
-                    className="text-[10px] px-2 py-1 rounded-md font-medium"
+                    className="text-[9px] px-1.5 py-0.5 rounded font-medium"
                     style={{ 
                       background: contactStatus.status === 'good' ? 'rgba(34,197,94,0.1)' : 'rgba(245,158,11,0.1)',
                       color: contactStatus.status === 'good' ? '#22C55E' : '#F59E0B',
@@ -374,11 +368,11 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
                     {contactStatus.label}
                   </span>
                 </div>
-                <div className="flex items-baseline gap-2 mb-3">
-                  <span className="text-4xl font-bold tracking-tight" style={{ color }}>{contactStatus.percent}</span>
-                  <span className="text-lg font-medium text-foreground/30">%</span>
+                <div className="flex items-baseline gap-1.5 mb-2">
+                  <span className="text-3xl font-bold tracking-tight" style={{ color }}>{contactStatus.percent}</span>
+                  <span className="text-sm font-medium text-foreground/30">%</span>
                 </div>
-                <div className="h-2 rounded-full overflow-hidden" style={{ background: `${color}15` }}>
+                <div className="h-1.5 rounded-full overflow-hidden" style={{ background: `${color}15` }}>
                   <motion.div 
                     className="h-full rounded-full"
                     style={{ background: `linear-gradient(90deg, ${color} 0%, ${color}cc 100%)` }}
@@ -387,22 +381,22 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
                     transition={{ duration: 0.8, ease: 'easeOut' }}
                   />
                 </div>
-                <p className="text-[11px] text-foreground/40 mt-2.5">{goalInfo.description}</p>
+                <p className="text-[10px] text-foreground/40 mt-2">{goalInfo.description}</p>
               </div>
 
               <div 
-                className="p-4 rounded-2xl"
+                className="p-3 rounded-xl"
                 style={{ 
                   background: 'rgba(255,255,255,0.8)',
-                  boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
                   border: '1px solid rgba(0,0,0,0.04)',
                 }}
               >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-semibold text-foreground/50">원하는 관계 수준</span>
-                  <Edit2 className="w-3.5 h-3.5 text-foreground/25" />
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[11px] font-semibold text-foreground/50">원하는 관계 수준</span>
+                  <Edit2 className="w-3 h-3 text-foreground/25" />
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-1.5">
                   {(Object.keys(relationshipGoalLabels) as RelationshipGoal[]).map((goalKey) => {
                     const goal = relationshipGoalLabels[goalKey];
                     const isSelected = currentGoal === goalKey;
@@ -410,17 +404,17 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
                       <motion.button
                         key={goalKey}
                         onClick={() => setSelectedGoal(goalKey)}
-                        className="flex-1 py-2.5 rounded-xl text-center transition-all"
+                        className="flex-1 py-1.5 rounded-lg text-center transition-all"
                         style={{
                           background: isSelected 
                             ? `linear-gradient(135deg, ${color} 0%, ${color}dd 100%)`
                             : 'rgba(0,0,0,0.03)',
-                          boxShadow: isSelected ? `0 4px 12px ${color}30` : 'none',
+                          boxShadow: isSelected ? `0 2px 8px ${color}25` : 'none',
                         }}
                         whileTap={{ scale: 0.95 }}
                       >
                         <span 
-                          className="text-[10px] font-semibold"
+                          className="text-[9px] font-semibold"
                           style={{ color: isSelected ? '#fff' : 'rgba(0,0,0,0.4)' }}
                         >
                           {goal.label.split(' ')[0]}
@@ -433,112 +427,83 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
 
               {person.mbti && (
                 <div 
-                  className="p-4 rounded-2xl"
+                  className="p-3 rounded-xl"
                   style={{ 
                     background: 'rgba(255,255,255,0.8)',
-                    boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
                     border: '1px solid rgba(0,0,0,0.04)',
                   }}
                 >
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-2">
-                      <Brain className="w-4 h-4" style={{ color }} />
-                      <span className="text-xs font-semibold text-foreground/50">MBTI 성격 유형</span>
+                  <div className="flex items-center justify-between mb-2.5">
+                    <div className="flex items-center gap-1.5">
+                      <Brain className="w-3.5 h-3.5" style={{ color }} />
+                      <span className="text-[11px] font-semibold text-foreground/50">MBTI 성격 유형</span>
                     </div>
-                    <Edit2 className="w-3.5 h-3.5 text-foreground/25" />
+                    <Edit2 className="w-3 h-3 text-foreground/25" />
                   </div>
                   
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {person.mbti.userInput && (
-                      <div className="flex items-center justify-between p-3 rounded-xl" style={{ background: 'rgba(0,0,0,0.02)' }}>
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${color}15` }}>
-                            <User className="w-4 h-4" style={{ color }} />
+                      <div className="flex items-center justify-between p-2 rounded-lg" style={{ background: 'rgba(0,0,0,0.02)' }}>
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: `${color}15` }}>
+                            <User className="w-3 h-3" style={{ color }} />
                           </div>
-                          <div>
-                            <span className="text-[10px] text-foreground/40 block">내가 생각하는</span>
-                            <span className="text-xs font-medium text-foreground/70">직접 입력</span>
-                          </div>
+                          <span className="text-[10px] text-foreground/60">내가 입력</span>
                         </div>
-                        <div className="text-right">
-                          <span 
-                            className="text-sm font-bold"
-                            style={{ color: mbtiDescriptions[person.mbti.userInput]?.color || color }}
-                          >
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[11px] font-bold" style={{ color: mbtiDescriptions[person.mbti.userInput]?.color || color }}>
                             {person.mbti.userInput}
                           </span>
-                          <span className="text-[10px] text-foreground/40 block">
-                            {mbtiDescriptions[person.mbti.userInput]?.label || ''}
-                          </span>
+                          <span className="text-[9px] text-foreground/40">{mbtiDescriptions[person.mbti.userInput]?.label}</span>
                         </div>
                       </div>
                     )}
 
                     {person.mbti.claimed && (
-                      <div className="flex items-center justify-between p-3 rounded-xl" style={{ background: 'rgba(0,0,0,0.02)' }}>
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'rgba(236,72,153,0.1)' }}>
-                            <MessageCircle className="w-4 h-4 text-pink-500" />
+                      <div className="flex items-center justify-between p-2 rounded-lg" style={{ background: 'rgba(0,0,0,0.02)' }}>
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: 'rgba(236,72,153,0.1)' }}>
+                            <MessageCircle className="w-3 h-3 text-pink-500" />
                           </div>
-                          <div>
-                            <span className="text-[10px] text-foreground/40 block">본인이 주장하는</span>
-                            <span className="text-xs font-medium text-foreground/70">{person.name}님 주장</span>
-                          </div>
+                          <span className="text-[10px] text-foreground/60">{person.name}님 주장</span>
                         </div>
-                        <div className="text-right">
-                          <span 
-                            className="text-sm font-bold"
-                            style={{ color: mbtiDescriptions[person.mbti.claimed]?.color || '#EC4899' }}
-                          >
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[11px] font-bold" style={{ color: mbtiDescriptions[person.mbti.claimed]?.color || '#EC4899' }}>
                             {person.mbti.claimed}
                           </span>
-                          <span className="text-[10px] text-foreground/40 block">
-                            {mbtiDescriptions[person.mbti.claimed]?.label || ''}
-                          </span>
+                          <span className="text-[9px] text-foreground/40">{mbtiDescriptions[person.mbti.claimed]?.label}</span>
                         </div>
                       </div>
                     )}
 
                     {person.mbti.aiAnalyzed && (
                       <div 
-                        className="flex items-center justify-between p-3 rounded-xl"
+                        className="flex items-center justify-between p-2 rounded-lg"
                         style={{ 
                           background: `linear-gradient(135deg, ${color}08 0%, ${color}04 100%)`,
-                          border: `1px solid ${color}15`,
+                          border: `1px solid ${color}12`,
                         }}
                       >
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-2">
                           <div 
-                            className="w-8 h-8 rounded-lg flex items-center justify-center"
+                            className="w-6 h-6 rounded-md flex items-center justify-center"
                             style={{ background: `linear-gradient(135deg, ${color} 0%, ${color}cc 100%)` }}
                           >
-                            <Cpu className="w-4 h-4 text-white" />
+                            <Cpu className="w-3 h-3 text-white" />
                           </div>
-                          <div>
-                            <span className="text-[10px] text-foreground/40 block">AI가 분석한</span>
-                            <span className="text-xs font-medium text-foreground/70">대화 기반 분석</span>
-                          </div>
+                          <span className="text-[10px] text-foreground/60">AI 분석</span>
                         </div>
-                        <div className="text-right">
-                          <div className="flex items-center gap-1.5">
-                            <span 
-                              className="text-sm font-bold"
-                              style={{ color: mbtiDescriptions[person.mbti.aiAnalyzed]?.color || color }}
-                            >
-                              {person.mbti.aiAnalyzed}
-                            </span>
-                            {person.mbti.aiConfidence && (
-                              <span 
-                                className="text-[9px] px-1.5 py-0.5 rounded font-medium"
-                                style={{ background: `${color}15`, color }}
-                              >
-                                {person.mbti.aiConfidence}%
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-[10px] text-foreground/40 block">
-                            {mbtiDescriptions[person.mbti.aiAnalyzed]?.label || ''}
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[11px] font-bold" style={{ color: mbtiDescriptions[person.mbti.aiAnalyzed]?.color || color }}>
+                            {person.mbti.aiAnalyzed}
                           </span>
+                          {person.mbti.aiConfidence && (
+                            <span className="text-[8px] px-1 py-0.5 rounded font-medium" style={{ background: `${color}15`, color }}>
+                              {person.mbti.aiConfidence}%
+                            </span>
+                          )}
+                          <span className="text-[9px] text-foreground/40">{mbtiDescriptions[person.mbti.aiAnalyzed]?.label}</span>
                         </div>
                       </div>
                     )}
@@ -559,40 +524,34 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
               )}
 
               <div 
-                className="p-4 rounded-2xl"
+                className="p-3 rounded-xl"
                 style={{ 
                   background: 'rgba(255,255,255,0.8)',
-                  boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
                   border: '1px solid rgba(0,0,0,0.04)',
                 }}
               >
-                <span className="text-xs font-semibold text-foreground/50 mb-3 block">다가오는 일정</span>
+                <span className="text-[11px] font-semibold text-foreground/50 mb-2 block">다가오는 일정</span>
                 {[
-                  { label: '생신', date: '3월 15일', dday: 43, emoji: '🎂' },
-                  { label: '어버이날', date: '5월 8일', dday: 97, emoji: '💐' },
+                  { label: '생신', date: '3월 15일', dday: 43 },
+                  { label: '어버이날', date: '5월 8일', dday: 97 },
                 ].map((event, idx) => (
                   <motion.div 
                     key={idx}
-                    className="flex items-center justify-between py-3"
+                    className="flex items-center justify-between py-2"
                     style={{ borderTop: idx > 0 ? '1px solid rgba(0,0,0,0.04)' : 'none' }}
-                    whileTap={{ x: 4 }}
+                    whileTap={{ x: 2 }}
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="text-xl">{event.emoji}</span>
-                      <div>
-                        <span className="text-sm font-medium text-foreground">{event.label}</span>
-                        <span className="text-xs text-foreground/40 ml-2">{event.date}</span>
-                      </div>
-                    </div>
                     <div className="flex items-center gap-2">
-                      <span 
-                        className="text-xs font-semibold px-2 py-1 rounded-md"
-                        style={{ background: `${color}10`, color }}
-                      >
-                        D-{event.dday}
-                      </span>
-                      <ArrowRight className="w-4 h-4 text-foreground/20" />
+                      <span className="text-[11px] font-medium text-foreground">{event.label}</span>
+                      <span className="text-[10px] text-foreground/40">{event.date}</span>
                     </div>
+                    <span 
+                      className="text-[10px] font-semibold px-1.5 py-0.5 rounded"
+                      style={{ background: `${color}10`, color }}
+                    >
+                      D-{event.dday}
+                    </span>
                   </motion.div>
                 ))}
               </div>
