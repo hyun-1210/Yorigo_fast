@@ -244,7 +244,7 @@ export default function People({ onSelectPerson, groups: apiGroups, onNavigateTo
                 boxShadow: '0 4px 12px rgba(236,72,153,0.3)',
               }}
             >
-              <HeartHandshake className="w-5 h-5 text-white" />
+              <Users className="w-5 h-5 text-white" />
             </div>
             <div>
               <h1 className="text-base font-bold text-foreground">내 사람들</h1>
