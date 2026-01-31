@@ -324,7 +324,7 @@ export default function Profile() {
                             ? 'linear-gradient(90deg, #EF4444 0%, #F87171 100%)'
                             : isGood 
                               ? 'linear-gradient(90deg, #22C55E 0%, #4ADE80 100%)'
-                              : `linear-gradient(90deg, ${cat.color} 0%, ${cat.color}cc 100%)`,
+                              : 'linear-gradient(90deg, #F59E0B 0%, #FBBF24 100%)',
                         }}
                         initial={{ width: 0 }}
                         animate={{ width: `${cat.satisfaction}%` }}
