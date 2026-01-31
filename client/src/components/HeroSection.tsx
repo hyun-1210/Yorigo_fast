@@ -38,19 +38,14 @@ export default function HeroSection({ onScrollToHub, onScrollToNotifications }: 
   }, [currentMessageIndex]);
 
   return (
-    <div className="px-5 pt-8 pb-6">
+    <div className="px-5 pt-6 pb-4">
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         className="text-center"
       >
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/10 rounded-full mb-4">
-          <Sparkles className="w-4 h-4 text-primary" />
-          <span className="text-xs font-medium text-primary">AI 관계 코치</span>
-        </div>
-        
-        <div className="min-h-[80px] flex items-center justify-center mb-6">
+        <div className="min-h-[72px] flex items-center justify-center mb-4">
           <AnimatePresence mode="wait">
             <motion.p
               key={currentMessageIndex}

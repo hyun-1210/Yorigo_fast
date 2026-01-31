@@ -28,8 +28,8 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
   const radius = 95;
 
   return (
-    <div className="px-4 py-6">
-      <div className="relative h-[320px] flex items-center justify-center">
+    <div className="px-4 py-4">
+      <div className="relative h-[280px] flex items-center justify-center">
         <div className="relative w-[280px] h-[280px]">
           {relationshipGroups.map((group, index) => {
             const angle = angleStep * index - Math.PI / 2;

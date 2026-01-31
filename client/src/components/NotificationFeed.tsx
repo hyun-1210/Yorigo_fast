@@ -53,7 +53,7 @@ export default function NotificationFeed({ filterGroupId }: NotificationFeedProp
   };
 
   return (
-    <div className="px-4 py-6">
+    <div className="px-4 py-4">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold text-foreground">알림</h2>
         {filterGroupId && (
