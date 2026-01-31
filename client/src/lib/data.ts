@@ -100,6 +100,37 @@ export const relationshipGroups: RelationshipGroup[] = [
     members: [
       { id: 'professor', name: '교수님', role: '멘토', lastContact: 30, image: mentorImg, satisfaction: 55 },
     ]
+  },
+  {
+    id: 'neighbor',
+    name: '이웃',
+    percent: 3,
+    satisfaction: 78,
+    color: 'hsl(280, 70%, 60%)',
+    members: [
+      { id: 'neighbor1', name: '옆집 아저씨', role: '이웃', lastContact: 3, satisfaction: 80 },
+    ]
+  },
+  {
+    id: 'alumni',
+    name: '동문',
+    percent: 4,
+    satisfaction: 65,
+    color: 'hsl(30, 80%, 55%)',
+    members: [
+      { id: 'alumni1', name: '김선배', role: '대학 선배', lastContact: 45, satisfaction: 60 },
+      { id: 'alumni2', name: '이동기', role: '고교 동기', lastContact: 60, satisfaction: 55 },
+    ]
+  },
+  {
+    id: 'community',
+    name: '커뮤니티',
+    percent: 2,
+    satisfaction: 72,
+    color: 'hsl(180, 60%, 45%)',
+    members: [
+      { id: 'community1', name: '독서모임 회장', role: '모임장', lastContact: 7, satisfaction: 75 },
+    ]
   }
 ];
 
