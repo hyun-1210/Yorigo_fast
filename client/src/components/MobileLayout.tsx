@@ -45,10 +45,22 @@ export default function MobileLayout({ children }: MobileLayoutProps) {
         
         <div className="h-full flex flex-col overflow-hidden pt-12">
           <header className="absolute top-12 left-0 right-0 z-40 px-5 py-3 bg-background/80 backdrop-blur-md">
-            <div className="flex items-center">
+            <div className="flex items-center justify-between">
               <span className="text-xl font-bold bg-gradient-to-r from-purple-500 via-violet-500 to-purple-600 bg-clip-text text-transparent tracking-tight">
                 ONGI
               </span>
+              <motion.button
+                onClick={() => setNavState({ tab: 'profile' })}
+                className="w-8 h-8 rounded-full flex items-center justify-center"
+                style={{
+                  background: 'linear-gradient(135deg, #8B5CF6 0%, #A855F7 50%, #EC4899 100%)',
+                  boxShadow: '0 2px 8px rgba(139,92,246,0.3)',
+                }}
+                whileTap={{ scale: 0.95 }}
+                data-testid="button-header-profile"
+              >
+                <User className="w-4 h-4 text-white" />
+              </motion.button>
             </div>
           </header>
           
