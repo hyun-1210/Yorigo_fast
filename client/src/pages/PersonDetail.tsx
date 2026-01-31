@@ -3,10 +3,21 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ChevronLeft, Phone, MessageCircle, Calendar, Gift, Heart, 
   Sparkles, Target, Lightbulb, Clock, Edit2, MoreHorizontal, 
-  Bell, Send, Bot, Check, ArrowRight, Brain, User, Cpu
+  Bell, Send, Bot, Check, ArrowRight, Brain, User, Cpu,
+  X, Cake, PartyPopper, Users, Repeat
 } from 'lucide-react';
 import { relationshipGroups as staticRelationshipGroups, relationshipGoalLabels, RelationshipGroup } from '@/lib/data';
 import type { Person, RelationshipGoal, PersonMBTI } from '@/lib/data';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
+
+const eventTypeConfig = {
+  birthday: { label: '생일', icon: Cake, color: '#EC4899' },
+  anniversary: { label: '기념일', icon: Heart, color: '#EF4444' },
+  meeting: { label: '약속', icon: Users, color: '#3B82F6' },
+  reminder: { label: '알림', icon: Bell, color: '#F59E0B' },
+  custom: { label: '기타', icon: PartyPopper, color: '#8B5CF6' },
+};
 
 const mbtiDescriptions: Record<string, { label: string; color: string }> = {
   'INTJ': { label: '전략가', color: '#8B5CF6' },
@@ -53,8 +64,31 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
   const [chatInput, setChatInput] = useState('');
   const [chatResponse, setChatResponse] = useState<string | null>(null);
   const [isTyping, setIsTyping] = useState(false);
+  
+  // Event creation modal state
+  const [showEventModal, setShowEventModal] = useState(false);
+  const [eventForm, setEventForm] = useState({
+    type: 'meeting' as string,
+    title: '',
+    date: '',
+    note: '',
+    isRecurring: false,
+  });
 
+  const queryClient = useQueryClient();
   const relationshipGroups = (apiGroups && apiGroups.length > 0) ? apiGroups : staticRelationshipGroups;
+  
+  // Create event mutation
+  const createEventMutation = useMutation({
+    mutationFn: async (eventData: { type: string; personId: string; title: string; date: string; note: string; isRecurring: boolean }) => {
+      return apiRequest('POST', '/api/events', eventData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/events'] });
+      setShowEventModal(false);
+      setEventForm({ type: 'meeting', title: '', date: '', note: '', isRecurring: false });
+    },
+  });
 
   const handleAskAI = () => {
     if (!chatInput.trim()) return;
@@ -248,8 +282,16 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
                   }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => {
-                    if (item.action === 'schedule' && onNavigateToAddEvent) {
-                      onNavigateToAddEvent(personId);
+                    if (item.action === 'schedule') {
+                      const personData = findPerson();
+                      setEventForm({
+                        type: 'meeting',
+                        title: personData ? `${personData.person.name} 약속` : '',
+                        date: '',
+                        note: '',
+                        isRecurring: false,
+                      });
+                      setShowEventModal(true);
                     }
                   }}
                   data-testid={`action-${item.label}`}
@@ -817,6 +859,209 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
           </AnimatePresence>
         </div>
       </div>
+      
+      {/* Event Creation Modal */}
+      <AnimatePresence>
+        {showEventModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 z-50 flex items-center justify-center"
+            style={{ background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(8px)' }}
+            onClick={() => setShowEventModal(false)}
+            data-testid="event-modal-backdrop"
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              className="relative w-[340px] rounded-3xl overflow-hidden"
+              style={{
+                background: 'linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.92) 100%)',
+                boxShadow: '0 25px 50px rgba(0,0,0,0.15), inset 0 1px 1px rgba(255,255,255,0.8)',
+                border: '1px solid rgba(255,255,255,0.5)',
+              }}
+              onClick={e => e.stopPropagation()}
+              data-testid="event-modal"
+            >
+              {/* Modal Header */}
+              <div className="relative px-5 pt-5 pb-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div 
+                      className="w-8 h-8 rounded-xl flex items-center justify-center"
+                      style={{
+                        background: 'linear-gradient(135deg, rgba(139,92,246,0.2) 0%, rgba(168,85,247,0.15) 100%)',
+                        border: '1px solid rgba(139,92,246,0.2)',
+                      }}
+                    >
+                      <Calendar className="w-4 h-4 text-purple-600" />
+                    </div>
+                    <h2 className="text-lg font-semibold text-foreground/90">일정 추가</h2>
+                  </div>
+                  <button
+                    onClick={() => setShowEventModal(false)}
+                    className="w-8 h-8 rounded-full flex items-center justify-center transition-all hover:bg-foreground/5"
+                    data-testid="button-close-modal"
+                  >
+                    <X className="w-5 h-5 text-foreground/50" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Modal Content */}
+              <div className="px-5 pb-5 space-y-4">
+                {/* Event Type Selector */}
+                <div className="space-y-2">
+                  <label className="text-[11px] font-medium text-foreground/60 uppercase tracking-wide">유형</label>
+                  <div className="flex gap-2 flex-wrap">
+                    {Object.entries(eventTypeConfig).map(([type, config]) => {
+                      const Icon = config.icon;
+                      const isSelected = eventForm.type === type;
+                      return (
+                        <button
+                          key={type}
+                          onClick={() => {
+                            const personData = findPerson();
+                            const autoRecurring = type === 'birthday' || type === 'anniversary';
+                            const defaultTitle = type === 'birthday' 
+                              ? `${personData?.person.name || ''} 생일` 
+                              : type === 'anniversary' 
+                                ? `${personData?.person.name || ''} 기념일`
+                                : eventForm.title;
+                            setEventForm({ ...eventForm, type, isRecurring: autoRecurring, title: defaultTitle });
+                          }}
+                          className="flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all"
+                          style={{
+                            background: isSelected 
+                              ? `linear-gradient(135deg, ${config.color}20 0%, ${config.color}10 100%)`
+                              : 'rgba(0,0,0,0.03)',
+                            border: `1px solid ${isSelected ? config.color + '40' : 'transparent'}`,
+                            color: isSelected ? config.color : 'inherit',
+                          }}
+                          data-testid={`event-type-${type}`}
+                        >
+                          <Icon className="w-3.5 h-3.5" />
+                          <span className="text-xs font-medium">{config.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Title Input */}
+                <div className="space-y-2">
+                  <label className="text-[11px] font-medium text-foreground/60 uppercase tracking-wide">제목</label>
+                  <input
+                    type="text"
+                    value={eventForm.title}
+                    onChange={e => setEventForm({ ...eventForm, title: e.target.value })}
+                    placeholder="일정 제목을 입력하세요"
+                    className="w-full px-4 py-3 rounded-xl text-sm transition-all outline-none"
+                    style={{
+                      background: 'rgba(0,0,0,0.03)',
+                      border: '1px solid rgba(0,0,0,0.05)',
+                    }}
+                    data-testid="input-event-title"
+                  />
+                </div>
+
+                {/* Date Input */}
+                <div className="space-y-2">
+                  <label className="text-[11px] font-medium text-foreground/60 uppercase tracking-wide">날짜</label>
+                  <input
+                    type="date"
+                    value={eventForm.date}
+                    onChange={e => setEventForm({ ...eventForm, date: e.target.value })}
+                    className="w-full px-4 py-3 rounded-xl text-sm transition-all outline-none"
+                    style={{
+                      background: 'rgba(0,0,0,0.03)',
+                      border: '1px solid rgba(0,0,0,0.05)',
+                    }}
+                    data-testid="input-event-date"
+                  />
+                </div>
+
+                {/* Note Input */}
+                <div className="space-y-2">
+                  <label className="text-[11px] font-medium text-foreground/60 uppercase tracking-wide">메모</label>
+                  <textarea
+                    value={eventForm.note}
+                    onChange={e => setEventForm({ ...eventForm, note: e.target.value })}
+                    placeholder="메모를 입력하세요 (선택)"
+                    rows={2}
+                    className="w-full px-4 py-3 rounded-xl text-sm transition-all outline-none resize-none"
+                    style={{
+                      background: 'rgba(0,0,0,0.03)',
+                      border: '1px solid rgba(0,0,0,0.05)',
+                    }}
+                    data-testid="input-event-note"
+                  />
+                </div>
+
+                {/* Recurring Toggle */}
+                <div 
+                  className="flex items-center justify-between px-4 py-3 rounded-xl"
+                  style={{
+                    background: 'rgba(0,0,0,0.03)',
+                    border: '1px solid rgba(0,0,0,0.05)',
+                  }}
+                >
+                  <div className="flex items-center gap-2">
+                    <Repeat className="w-4 h-4 text-purple-500" />
+                    <span className="text-sm text-foreground/80">매년 반복</span>
+                  </div>
+                  <button
+                    onClick={() => setEventForm({ ...eventForm, isRecurring: !eventForm.isRecurring })}
+                    className="relative w-11 h-6 rounded-full transition-all duration-300"
+                    style={{
+                      background: eventForm.isRecurring 
+                        ? 'linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%)'
+                        : 'rgba(0,0,0,0.1)',
+                    }}
+                    data-testid="toggle-recurring"
+                  >
+                    <motion.div
+                      className="absolute top-1 w-4 h-4 rounded-full bg-white shadow-sm"
+                      animate={{ left: eventForm.isRecurring ? 24 : 4 }}
+                      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                    />
+                  </button>
+                </div>
+
+                {/* Submit Button */}
+                <motion.button
+                  onClick={() => {
+                    if (eventForm.title && eventForm.date) {
+                      createEventMutation.mutate({
+                        type: eventForm.type,
+                        personId: personId,
+                        title: eventForm.title,
+                        date: eventForm.date,
+                        note: eventForm.note,
+                        isRecurring: eventForm.isRecurring,
+                      });
+                    }
+                  }}
+                  disabled={!eventForm.title || !eventForm.date || createEventMutation.isPending}
+                  className="w-full py-3.5 rounded-2xl text-white font-medium text-sm transition-all disabled:opacity-50"
+                  style={{
+                    background: 'linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%)',
+                    boxShadow: '0 4px 15px rgba(139,92,246,0.3), inset 0 1px 0 rgba(255,255,255,0.2)',
+                  }}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  data-testid="button-create-event"
+                >
+                  {createEventMutation.isPending ? '저장 중...' : '일정 저장'}
+                </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

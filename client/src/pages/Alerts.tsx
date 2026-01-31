@@ -159,16 +159,13 @@ export default function Alerts({ initialTab = 'overview', eventPersonId, onClear
   // Create event mutation
   const createEventMutation = useMutation({
     mutationFn: async (eventData: { type: string; personId: string; title: string; date: string; note: string; isRecurring: boolean }) => {
-      return apiRequest('/api/events', {
-        method: 'POST',
-        body: JSON.stringify({
-          type: eventData.type,
-          personId: eventData.personId,
-          title: eventData.title,
-          date: eventData.date,
-          note: eventData.note || null,
-          isRecurring: eventData.isRecurring,
-        }),
+      return apiRequest('POST', '/api/events', {
+        type: eventData.type,
+        personId: eventData.personId,
+        title: eventData.title,
+        date: eventData.date,
+        note: eventData.note || null,
+        isRecurring: eventData.isRecurring,
       });
     },
     onSuccess: () => {
