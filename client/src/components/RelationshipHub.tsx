@@ -142,33 +142,60 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
           </svg>
 
           {relationshipGroups.slice(0, 5).map((group, index) => {
-            const pos = labelPositions[index];
+            const vertex = vertices[index];
             const isSelected = selectedGroup === group.id;
             const isHovered = hoveredGroup === group.id;
+            const colors = wedgeColors[index];
+            
+            const angle = angleStep * index - Math.PI / 2;
+            const labelOffset = 28;
+            const labelX = vertex.x + Math.cos(angle) * labelOffset;
+            const labelY = vertex.y + Math.sin(angle) * labelOffset;
             
             return (
-              <motion.div
+              <motion.button
                 key={`label-${group.id}`}
-                className="absolute flex items-center justify-center pointer-events-none z-10"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onSelectGroup(isSelected ? null : group.id);
+                }}
+                onMouseEnter={() => setHoveredGroup(group.id)}
+                onMouseLeave={() => setHoveredGroup(null)}
+                className="absolute flex flex-col items-center justify-center z-20"
                 style={{
-                  left: pos.x,
-                  top: pos.y,
+                  left: labelX,
+                  top: labelY,
                   transform: 'translate(-50%, -50%)',
                 }}
                 initial={{ scale: 0, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.4, delay: 0.3 + index * 0.06, ease: [0.25, 0.46, 0.45, 0.94] }}
               >
-                <span 
-                  className="text-xs font-bold whitespace-nowrap"
-                  style={{ 
-                    color: isSelected || isHovered ? '#fff' : 'rgba(255,255,255,0.9)',
-                    textShadow: '0 1px 4px rgba(0,0,0,0.4)',
+                <motion.div
+                  className="w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md cursor-pointer"
+                  style={{
+                    background: isSelected || isHovered 
+                      ? `linear-gradient(135deg, ${colors.fill} 0%, ${colors.fill}cc 100%)`
+                      : `linear-gradient(135deg, ${colors.fill}60 0%, ${colors.fill}40 100%)`,
+                    boxShadow: isSelected || isHovered
+                      ? `0 4px 20px ${colors.fill}60`
+                      : `0 2px 12px ${colors.fill}40`,
+                    border: `2px solid ${isSelected ? '#fff' : 'rgba(255,255,255,0.3)'}`,
                   }}
+                  animate={{
+                    scale: isSelected ? 1.15 : isHovered ? 1.08 : 1,
+                  }}
+                  transition={{ duration: 0.25, ease: [0.25, 0.46, 0.45, 0.94] }}
                 >
-                  {group.name}
-                </span>
-              </motion.div>
+                  <span 
+                    className="text-[10px] font-bold whitespace-nowrap text-white"
+                    style={{ textShadow: '0 1px 2px rgba(0,0,0,0.3)' }}
+                  >
+                    {group.name}
+                  </span>
+                </motion.div>
+              </motion.button>
             );
           })}
 
