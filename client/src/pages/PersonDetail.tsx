@@ -4,12 +4,52 @@ import {
   ChevronLeft, Phone, MessageCircle, Calendar, Gift, Heart, 
   Sparkles, Target, Lightbulb, Clock, Edit2, MoreHorizontal, 
   Bell, Send, Bot, Check, ArrowRight, Brain, User, Cpu,
-  X, Cake, PartyPopper, Users, Repeat
+  X, Cake, PartyPopper, Users, Repeat, History, Star, ChevronRight
 } from 'lucide-react';
 import { relationshipGroups as staticRelationshipGroups, relationshipGoalLabels, RelationshipGroup } from '@/lib/data';
-import type { Person, RelationshipGoal, PersonMBTI } from '@/lib/data';
+import type { Person, RelationshipGoal, PersonMBTI, ChatMessage } from '@/lib/data';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
+
+interface PersonChatSession {
+  id: string;
+  date: Date;
+  preview: string;
+  query: string;
+  response: string;
+  starred?: boolean;
+}
+
+// Person-specific chat history demo data
+const getPersonHistory = (personId: string, personName: string): PersonChatSession[] => {
+  const histories: Record<string, PersonChatSession[]> = {
+    'mom': [
+      { id: 'ph1', date: new Date('2026-01-30'), preview: '연락 빈도 개선 방법', query: '요즘 연락을 자주 못드렸는데 어떻게 하면 좋을까요?', response: '주 1회 이상 통화하면 관계 만족도가 35% 높아져요. 바쁘더라도 짧게라도 안부를 전해보세요.', starred: true },
+      { id: 'ph2', date: new Date('2026-01-25'), preview: '생신 선물 추천', query: '다가오는 엄마 생신에 어떤 선물이 좋을까요?', response: '건강 관련 선물이나 함께하는 시간이 가장 좋아요. 스파 이용권이나 건강식품, 또는 함께 외식하는 것을 추천드려요.' },
+      { id: 'ph3', date: new Date('2026-01-20'), preview: '어머니날 계획', query: '어머니날 특별한 계획을 세우고 싶어요', response: '직접 요리해드리거나 사진첩을 만들어 드리는 것은 어떨까요? 물질적인 것보다 정성이 담긴 선물이 더 감동적이에요.' },
+    ],
+    'dad': [
+      { id: 'ph1', date: new Date('2026-01-29'), preview: '대화 주제 추천', query: '아버지와 대화할 주제가 부족해요', response: '같은 남성으로서 인생 경험을 공유하면 더 깊은 유대감이 형성됩니다. 함께 등산이나 술 한 잔을 제안해보세요.', starred: true },
+      { id: 'ph2', date: new Date('2026-01-22'), preview: '아버지와 여행 계획', query: '아버지와 단둘이 여행을 가고 싶은데 어디가 좋을까요?', response: '온천 여행이나 등산 여행을 추천드려요. 함께 활동하면서 자연스럽게 대화할 수 있는 환경이 좋아요.' },
+    ],
+    'gf': [
+      { id: 'ph1', date: new Date('2026-01-31'), preview: '갈등 해결 방법', query: '요즘 자주 다투게 되는데 어떻게 하면 좋을까요?', response: '지금 솔직한 대화가 필요한 시점이에요. 변명보다 진심 어린 사과로 시작해보세요.', starred: true },
+      { id: 'ph2', date: new Date('2026-01-28'), preview: '데이트 코스 추천', query: '특별한 데이트 코스 추천해주세요', response: '익숙한 장소보다 새로운 경험을 함께하는 것이 좋아요. 원데이 클래스나 전시회 관람은 어떨까요?' },
+      { id: 'ph3', date: new Date('2026-01-23'), preview: '100일 기념 아이디어', query: '100일 기념일에 뭘 하면 좋을까요?', response: '첫 만남의 장소를 다시 방문하거나, 함께한 사진으로 포토북을 만들어보세요. 추억을 되새기는 시간이 될 거예요.' },
+    ],
+    'wife': [
+      { id: 'ph1', date: new Date('2026-01-30'), preview: '대화 시간 늘리기', query: '요즘 대화가 줄었는데 어떻게 하면 좋을까요?', response: '주 1회 30분 이상 깊은 대화를 나누는 부부의 만족도가 40% 더 높아요.', starred: true },
+      { id: 'ph2', date: new Date('2026-01-27'), preview: '결혼기념일 계획', query: '결혼기념일에 특별한 걸 하고 싶어요', response: '함께 버킷리스트를 작성하거나 결혼식 때 갔던 장소를 다시 방문해보세요. 추억을 나누는 시간이 가장 소중해요.' },
+    ],
+    'son': [
+      { id: 'ph1', date: new Date('2026-01-29'), preview: '소통 방법 개선', query: '요즘 아이와 소통이 잘 안돼요', response: '이 시기에는 설교보다 경청이 중요해요. 아이의 관심사에 진심으로 관심을 보여주세요.', starred: true },
+      { id: 'ph2', date: new Date('2026-01-24'), preview: '진로 상담 조언', query: '아이 진로에 대해 어떻게 조언해야 할까요?', response: '아이의 흥미와 강점을 먼저 파악해보세요. 결정을 대신 내려주기보다 선택지를 함께 탐색하는 것이 좋아요.' },
+    ],
+  };
+  return histories[personId] || [
+    { id: 'ph1', date: new Date('2026-01-30'), preview: '관계 개선 조언', query: `${personName}님과의 관계를 어떻게 개선할 수 있을까요?`, response: '이 관계에서 가장 중요한 건 진심을 담아 소통하는 거예요. 작은 관심부터 시작해보세요.' },
+  ];
+};
 
 const eventTypeConfig = {
   birthday: { label: '생일', icon: Cake, color: '#EC4899' },
@@ -65,6 +105,11 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
   const [chatResponse, setChatResponse] = useState<string | null>(null);
   const [isTyping, setIsTyping] = useState(false);
   
+  // AI Chat History state
+  const [showChatHistory, setShowChatHistory] = useState(false);
+  const [chatHistoryFilter, setChatHistoryFilter] = useState<'all' | 'starred'>('all');
+  const [personChatHistory, setPersonChatHistory] = useState<PersonChatSession[]>([]);
+  
   // Event creation modal state
   const [showEventModal, setShowEventModal] = useState(false);
   const [eventForm, setEventForm] = useState({
@@ -92,6 +137,7 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
 
   const handleAskAI = () => {
     if (!chatInput.trim()) return;
+    const userQuery = chatInput.trim();
     setIsTyping(true);
     setChatResponse(null);
     
@@ -103,9 +149,20 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
         'wife': `주 1회 30분 이상 깊은 대화를 나누는 부부의 만족도가 40% 더 높아요.`,
         'gf': `지금 솔직한 대화가 필요한 시점이에요. 변명보다 진심 어린 사과로 시작해보세요.`,
       };
-      setChatResponse(responses[personId] || `이 관계에서 가장 중요한 건 진심을 담아 소통하는 거예요.`);
+      const response = responses[personId] || `이 관계에서 가장 중요한 건 진심을 담아 소통하는 거예요.`;
+      setChatResponse(response);
       setIsTyping(false);
       setChatInput('');
+      
+      // Save to history
+      const newSession: PersonChatSession = {
+        id: `ph-${Date.now()}`,
+        date: new Date(),
+        preview: userQuery.slice(0, 20) + (userQuery.length > 20 ? '...' : ''),
+        query: userQuery,
+        response: response,
+      };
+      setPersonChatHistory(prev => [newSession, ...prev]);
     }, 1000);
   };
 
@@ -134,6 +191,39 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
   const { person, color, subCategory } = data;
   const currentGoal = selectedGoal || person.goal || 'casual';
   const goalInfo = relationshipGoalLabels[currentGoal];
+
+  // Initialize person chat history
+  if (personChatHistory.length === 0) {
+    const initialHistory = getPersonHistory(personId, person.name);
+    if (initialHistory.length > 0) {
+      setPersonChatHistory(initialHistory);
+    }
+  }
+
+  // History helper functions
+  const formatHistoryDate = (date: Date) => {
+    const today = new Date();
+    const diffDays = Math.floor((today.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+    if (diffDays === 0) return '오늘';
+    if (diffDays === 1) return '어제';
+    if (diffDays < 7) return `${diffDays}일 전`;
+    return `${date.getMonth() + 1}/${date.getDate()}`;
+  };
+
+  const toggleHistoryStar = (sessionId: string) => {
+    setPersonChatHistory(prev => prev.map(session => 
+      session.id === sessionId ? { ...session, starred: !session.starred } : session
+    ));
+  };
+
+  const loadHistorySession = (session: PersonChatSession) => {
+    setChatResponse(session.response);
+    setShowChatHistory(false);
+  };
+
+  const filteredChatHistory = chatHistoryFilter === 'starred' 
+    ? personChatHistory.filter(s => s.starred) 
+    : personChatHistory;
 
   const getContactStatus = () => {
     const days = person.lastContact || 0;
@@ -835,6 +925,18 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
             className="flex-1 bg-transparent text-[12px] text-foreground placeholder:text-foreground/45 focus:outline-none"
             data-testid="person-chat-input"
           />
+          
+          {/* History button */}
+          <motion.button
+            onClick={() => setShowChatHistory(true)}
+            className="w-7 h-7 rounded-full flex items-center justify-center"
+            style={{ background: 'rgba(139,92,246,0.12)' }}
+            whileTap={{ scale: 0.9 }}
+            data-testid="person-chat-history-btn"
+          >
+            <History className="w-3.5 h-3.5 text-violet-500" />
+          </motion.button>
+          
           <motion.button
             onClick={handleAskAI}
             disabled={!chatInput.trim()}
@@ -888,6 +990,180 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
           </AnimatePresence>
         </div>
       </div>
+      
+      {/* AI Chat History Panel */}
+      <AnimatePresence>
+        {showChatHistory && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="absolute bottom-0 left-0 right-0 z-50"
+            style={{ height: '75%' }}
+          >
+            <div 
+              className="h-full rounded-t-[28px] overflow-hidden flex flex-col"
+              style={{
+                background: 'linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(248,250,252,0.96) 100%)',
+                boxShadow: '0 -8px 32px rgba(139,92,246,0.2), inset 0 1px 0 rgba(255,255,255,0.8)',
+                border: '1px solid rgba(139,92,246,0.15)',
+                backdropFilter: 'blur(20px)',
+              }}
+            >
+              {/* History Header */}
+              <div className="px-5 pt-4 pb-3 flex items-center justify-between border-b border-violet-100/50">
+                <div className="flex items-center gap-2.5">
+                  <div 
+                    className="w-8 h-8 rounded-xl flex items-center justify-center"
+                    style={{ background: `linear-gradient(135deg, ${color}20 0%, ${color}10 100%)` }}
+                  >
+                    <History className="w-4 h-4" style={{ color }} />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-sm text-foreground">{person.name}님 AI 상담 히스토리</h3>
+                    <p className="text-[10px] text-foreground/50">{personChatHistory.length}개의 대화</p>
+                  </div>
+                </div>
+                <motion.button
+                  onClick={() => setShowChatHistory(false)}
+                  className="w-8 h-8 rounded-full flex items-center justify-center"
+                  style={{ background: 'rgba(0,0,0,0.05)' }}
+                  whileTap={{ scale: 0.9 }}
+                  data-testid="close-person-history"
+                >
+                  <X className="w-4 h-4 text-foreground/60" />
+                </motion.button>
+              </div>
+
+              {/* Filter tabs */}
+              <div className="px-5 py-2 flex gap-2 border-b border-violet-50/50">
+                {[
+                  { id: 'all', label: '전체' },
+                  { id: 'starred', label: '저장됨' },
+                ].map(tab => (
+                  <motion.button
+                    key={tab.id}
+                    onClick={() => setChatHistoryFilter(tab.id as 'all' | 'starred')}
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                      chatHistoryFilter === tab.id 
+                        ? 'text-white' 
+                        : 'text-foreground/60 bg-foreground/5'
+                    }`}
+                    style={chatHistoryFilter === tab.id ? { 
+                      background: `linear-gradient(135deg, ${color} 0%, ${color}cc 100%)`,
+                      boxShadow: `0 2px 8px ${color}30`,
+                    } : {}}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    {tab.id === 'starred' && <Star className="w-3 h-3 inline-block mr-1" />}
+                    {tab.label}
+                  </motion.button>
+                ))}
+              </div>
+
+              {/* History List */}
+              <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
+                {filteredChatHistory.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center h-full text-center">
+                    <div 
+                      className="w-14 h-14 rounded-2xl flex items-center justify-center mb-3"
+                      style={{ background: `${color}10` }}
+                    >
+                      <History className="w-6 h-6" style={{ color }} />
+                    </div>
+                    <p className="text-sm text-foreground/60">
+                      {chatHistoryFilter === 'starred' ? '저장된 대화가 없어요' : '아직 대화 기록이 없어요'}
+                    </p>
+                    <p className="text-xs text-foreground/40 mt-1">
+                      {chatHistoryFilter === 'starred' ? '별표로 중요한 대화를 저장해보세요' : `${person.name}님에 대해 AI에게 물어보세요`}
+                    </p>
+                  </div>
+                ) : (
+                  filteredChatHistory.map((session) => (
+                    <motion.div
+                      key={session.id}
+                      className="rounded-2xl overflow-hidden"
+                      style={{
+                        background: 'rgba(255,255,255,0.9)',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+                        border: '1px solid rgba(0,0,0,0.04)',
+                      }}
+                      whileTap={{ scale: 0.98 }}
+                      layout
+                    >
+                      <div className="p-3.5">
+                        <div className="flex items-start gap-3">
+                          {/* Date Column */}
+                          <div className="flex flex-col items-center shrink-0 w-10">
+                            <div 
+                              className="w-8 h-8 rounded-lg flex items-center justify-center mb-1"
+                              style={{ background: `${color}12` }}
+                            >
+                              <Clock className="w-3.5 h-3.5" style={{ color }} />
+                            </div>
+                            <span className="text-[9px] text-foreground/50 text-center">{formatHistoryDate(session.date)}</span>
+                          </div>
+                          
+                          {/* Content */}
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex-1 min-w-0">
+                                <p className="text-[13px] font-medium text-foreground truncate">{session.preview}</p>
+                                <p className="text-[11px] text-foreground/50 mt-0.5 line-clamp-2">{session.query}</p>
+                              </div>
+                              
+                              <motion.button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleHistoryStar(session.id);
+                                }}
+                                className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center"
+                                style={{ background: session.starred ? 'rgba(251,191,36,0.15)' : 'transparent' }}
+                                whileTap={{ scale: 0.85 }}
+                              >
+                                <Star 
+                                  className="w-3.5 h-3.5" 
+                                  style={{ 
+                                    color: session.starred ? '#F59E0B' : 'rgba(0,0,0,0.2)',
+                                    fill: session.starred ? '#F59E0B' : 'transparent',
+                                  }} 
+                                />
+                              </motion.button>
+                            </div>
+                            
+                            {/* Preview of response */}
+                            <div 
+                              className="mt-2 p-2 rounded-lg text-[11px] text-foreground/60 line-clamp-2"
+                              style={{ background: `${color}06` }}
+                            >
+                              {session.response}
+                            </div>
+                            
+                            {/* Load button */}
+                            <motion.button
+                              onClick={() => loadHistorySession(session)}
+                              className="mt-2 w-full py-2 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1"
+                              style={{ 
+                                background: `${color}10`,
+                                color: color,
+                              }}
+                              whileTap={{ scale: 0.98 }}
+                              data-testid={`load-history-${session.id}`}
+                            >
+                              이 대화 보기
+                              <ChevronRight className="w-3 h-3" />
+                            </motion.button>
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))
+                )}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       
       {/* Event Creation Modal */}
       <AnimatePresence>
