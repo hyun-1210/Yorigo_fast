@@ -3,10 +3,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Home, Users, LayoutDashboard, Sparkles, User } from 'lucide-react';
 
 export type TabType = 'home' | 'people' | 'alerts' | 'coach' | 'profile';
+export type AlertsSubTab = 'overview' | 'notifications' | 'events';
 
 export interface NavigationState {
   tab: TabType;
   personId?: string;
+  alertsSubTab?: AlertsSubTab;
 }
 
 interface MobileLayoutProps {

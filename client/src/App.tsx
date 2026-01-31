@@ -34,17 +34,17 @@ function AppContent() {
 
     switch (navState.tab) {
       case 'home':
-        return <Home onNavigate={(tab) => setNavState({ tab })} />;
+        return <Home onNavigate={(state) => setNavState({ tab: state.tab || 'home', ...state })} />;
       case 'people':
         return <People onSelectPerson={(id) => setNavState({ tab: 'people', personId: id })} />;
       case 'alerts':
-        return <Alerts />;
+        return <Alerts initialTab={navState.alertsSubTab || 'overview'} />;
       case 'coach':
         return <Coach />;
       case 'profile':
         return <Profile />;
       default:
-        return <Home onNavigate={(tab) => setNavState({ tab })} />;
+        return <Home onNavigate={(state) => setNavState({ tab: state.tab || 'home', ...state })} />;
     }
   };
 

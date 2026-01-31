@@ -85,11 +85,15 @@ const detailInfo: Record<string, { tip: string; lastContact: string; relationSco
   'n10': { tip: '균형 잡힌 시간 배분이 건강한 관계의 시작', lastContact: '오늘', relationScore: 55, suggestedTime: '매일 점검' },
 };
 
-export default function Alerts() {
+interface AlertsProps {
+  initialTab?: 'overview' | 'notifications' | 'events';
+}
+
+export default function Alerts({ initialTab = 'overview' }: AlertsProps) {
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState<'all' | 'pending' | 'completed'>('all');
   const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
-  const [activeTab, setActiveTab] = useState<'overview' | 'notifications' | 'events'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'notifications' | 'events'>(initialTab);
   const [, setLocation] = useLocation();
 
   const handleComplete = (id: string, e?: React.MouseEvent) => {

@@ -68,31 +68,20 @@ export default function NotificationCarousel({ filterGroupId, onViewAll }: Notif
     <div className="px-5 py-2">
       <div className="flex items-center justify-between mb-2">
         <span className="text-[12px] text-foreground/50 font-medium">알림</span>
-        <div className="flex items-center gap-3">
-          <div className="flex gap-1">
-            {filteredNotifications.map((_, idx) => (
-              <motion.div
-                key={idx}
-                className="w-1 h-1 rounded-full cursor-pointer"
-                style={{
-                  background: idx === currentIndex 
-                    ? 'rgba(255,255,255,0.7)' 
-                    : 'rgba(255,255,255,0.2)',
-                }}
-                animate={{ scale: idx === currentIndex ? 1.3 : 1 }}
-                onClick={() => setCurrentIndex(idx)}
-              />
-            ))}
-          </div>
-          {onViewAll && (
-            <button
-              onClick={onViewAll}
-              className="text-[11px] text-primary font-medium hover:underline"
-              data-testid="view-all-alerts"
-            >
-              전체보기
-            </button>
-          )}
+        <div className="flex gap-1">
+          {filteredNotifications.map((_, idx) => (
+            <motion.div
+              key={idx}
+              className="w-1 h-1 rounded-full cursor-pointer"
+              style={{
+                background: idx === currentIndex 
+                  ? 'rgba(255,255,255,0.7)' 
+                  : 'rgba(255,255,255,0.2)',
+              }}
+              animate={{ scale: idx === currentIndex ? 1.3 : 1 }}
+              onClick={() => setCurrentIndex(idx)}
+            />
+          ))}
         </div>
       </div>
 
@@ -104,6 +93,7 @@ export default function NotificationCarousel({ filterGroupId, onViewAll }: Notif
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
           className="w-full group"
+          onClick={onViewAll}
           data-testid={`notification-${currentNotification.id}`}
         >
           <div 

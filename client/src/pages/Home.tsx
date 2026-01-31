@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import RelationshipHub from '@/components/RelationshipHub';
 import NotificationCarousel from '@/components/NotificationCarousel';
 import ChatInput from '@/components/ChatInput';
-import { TabType } from '@/components/MobileLayout';
+import { NavigationState } from '@/components/MobileLayout';
 
 interface CategorySettings {
   goal: string;
@@ -11,7 +11,7 @@ interface CategorySettings {
 }
 
 interface HomeProps {
-  onNavigate: (tab: TabType) => void;
+  onNavigate: (state: Partial<NavigationState>) => void;
 }
 
 export default function Home({ onNavigate }: HomeProps) {
@@ -61,12 +61,12 @@ export default function Home({ onNavigate }: HomeProps) {
       <div className="shrink-0">
         <NotificationCarousel 
           filterGroupId={selectedGroup} 
-          onViewAll={() => onNavigate('alerts')}
+          onViewAll={() => onNavigate({ tab: 'alerts', alertsSubTab: 'notifications' })}
         />
       </div>
 
       <div className="shrink-0 px-4 pb-3">
-        <ChatInput onNavigateToCoach={() => onNavigate('coach')} />
+        <ChatInput onNavigateToCoach={() => onNavigate({ tab: 'coach' })} />
       </div>
     </div>
   );
