@@ -14,7 +14,11 @@ import {
   LogOut,
   Sparkles,
   Users,
-  Heart
+  Heart,
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  Lightbulb
 } from 'lucide-react';
 
 interface CategorySettings {
@@ -260,35 +264,94 @@ export default function Profile() {
             border: '1px solid rgba(0,0,0,0.04)',
           }}
         >
-          <div className="flex items-center gap-2 mb-2.5">
+          <div className="flex items-center gap-2 mb-3">
             <div 
               className="w-6 h-6 rounded-lg flex items-center justify-center"
-              style={{ background: 'linear-gradient(135deg, #F59E0B 0%, #F97316 100%)' }}
+              style={{ background: 'linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%)' }}
             >
-              <Sparkles className="w-3 h-3 text-white" />
+              <Heart className="w-3 h-3 text-white" />
             </div>
-            <span className="text-[12px] font-bold text-foreground">관계 분포</span>
+            <span className="text-[12px] font-bold text-foreground">관계 건강 인사이트</span>
           </div>
-          <div className="space-y-2">
-            {userCategoryDistribution.map((cat) => (
-              <div key={cat.id} className="flex items-center gap-2">
-                <div 
-                  className="w-2 h-2 rounded-full shrink-0"
-                  style={{ background: cat.color }}
-                />
-                <span className="text-[11px] text-foreground/70 flex-1">{cat.name}</span>
-                <div className="w-20 h-1.5 bg-black/[0.04] rounded-full overflow-hidden">
-                  <motion.div 
-                    className="h-full rounded-full"
-                    style={{ background: cat.color }}
-                    initial={{ width: 0 }}
-                    animate={{ width: `${cat.satisfaction}%` }}
-                    transition={{ duration: 0.8, delay: 0.4 }}
-                  />
-                </div>
-                <span className="text-[10px] text-foreground/40 w-8 text-right">{cat.satisfaction}%</span>
-              </div>
-            ))}
+          
+          <div className="space-y-2.5">
+            {userCategoryDistribution.map((cat) => {
+              const needsAttention = cat.satisfaction < 50;
+              const isGood = cat.satisfaction >= 70;
+              const StatusIcon = needsAttention ? AlertCircle : isGood ? CheckCircle2 : Clock;
+              const statusColor = needsAttention ? '#EF4444' : isGood ? '#22C55E' : '#F59E0B';
+              const statusLabel = needsAttention ? '관심 필요' : isGood ? '좋아요' : '보통';
+              
+              return (
+                <motion.div 
+                  key={cat.id} 
+                  className="p-2.5 rounded-xl"
+                  style={{ 
+                    background: needsAttention 
+                      ? 'linear-gradient(135deg, rgba(239,68,68,0.08) 0%, rgba(239,68,68,0.03) 100%)'
+                      : 'rgba(0,0,0,0.02)',
+                    border: needsAttention ? '1px solid rgba(239,68,68,0.15)' : '1px solid transparent',
+                  }}
+                  whileHover={{ scale: 1.01 }}
+                >
+                  <div className="flex items-center justify-between mb-1.5">
+                    <div className="flex items-center gap-2">
+                      <div 
+                        className="w-2.5 h-2.5 rounded-full"
+                        style={{ background: cat.color }}
+                      />
+                      <span className="text-[11px] font-semibold text-foreground/80">{cat.name}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <StatusIcon className="w-3 h-3" style={{ color: statusColor }} />
+                      <span className="text-[9px] font-medium" style={{ color: statusColor }}>{statusLabel}</span>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 h-2 bg-black/[0.04] rounded-full overflow-hidden">
+                      <motion.div 
+                        className="h-full rounded-full"
+                        style={{ 
+                          background: needsAttention 
+                            ? 'linear-gradient(90deg, #EF4444 0%, #F87171 100%)'
+                            : isGood 
+                              ? 'linear-gradient(90deg, #22C55E 0%, #4ADE80 100%)'
+                              : `linear-gradient(90deg, ${cat.color} 0%, ${cat.color}cc 100%)`,
+                        }}
+                        initial={{ width: 0 }}
+                        animate={{ width: `${cat.satisfaction}%` }}
+                        transition={{ duration: 0.8, delay: 0.4 }}
+                      />
+                    </div>
+                    <span className="text-[10px] font-bold w-8 text-right" style={{ color: statusColor }}>{cat.satisfaction}%</span>
+                  </div>
+                  
+                  {needsAttention && (
+                    <div className="flex items-center gap-1.5 mt-2 pt-2" style={{ borderTop: '1px dashed rgba(239,68,68,0.2)' }}>
+                      <Lightbulb className="w-3 h-3 text-amber-500" />
+                      <span className="text-[9px] text-foreground/60">이 그룹에 더 자주 연락해보세요</span>
+                    </div>
+                  )}
+                </motion.div>
+              );
+            })}
+          </div>
+          
+          {/* Overall Summary */}
+          <div 
+            className="mt-3 p-2.5 rounded-xl flex items-center gap-2"
+            style={{ 
+              background: 'linear-gradient(135deg, rgba(139,92,246,0.08) 0%, rgba(168,85,247,0.05) 100%)',
+              border: '1px solid rgba(139,92,246,0.1)',
+            }}
+          >
+            <Sparkles className="w-4 h-4 text-purple-500" />
+            <span className="text-[10px] text-foreground/70">
+              평균 만족도 <span className="font-bold text-purple-600">
+                {Math.round(userCategoryDistribution.reduce((acc, c) => acc + c.satisfaction, 0) / userCategoryDistribution.length || 0)}%
+              </span> · {userCategoryDistribution.filter(c => c.satisfaction < 50).length}개 그룹 관심 필요
+            </span>
           </div>
         </motion.div>
       </div>
