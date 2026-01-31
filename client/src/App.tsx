@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -9,8 +10,23 @@ import Alerts from "@/pages/Alerts";
 import Coach from "@/pages/Coach";
 import Profile from "@/pages/Profile";
 import PersonDetail from "@/pages/PersonDetail";
+import Landing from "@/pages/Landing";
+import Onboarding from "@/pages/Onboarding";
+import { useAuth } from "@/hooks/use-auth";
 
-function App() {
+function AppContent() {
+  const { user, isLoading, isAuthenticated } = useAuth();
+  const [onboardingComplete, setOnboardingComplete] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const completed = localStorage.getItem('onboarding_complete') === 'true';
+    setOnboardingComplete(completed);
+  }, []);
+
+  const handleOnboardingComplete = () => {
+    setOnboardingComplete(true);
+  };
+
   const renderContent = (navState: NavigationState, setNavState: (state: NavigationState) => void) => {
     if (navState.personId) {
       return <PersonDetail personId={navState.personId} onBack={() => setNavState({ tab: 'people' })} />;
@@ -32,13 +48,56 @@ function App() {
     }
   };
 
+  // Loading state
+  if (isLoading || onboardingComplete === null) {
+    return (
+      <MobileLayout>
+        {() => (
+          <div className="h-full flex items-center justify-center">
+            <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+          </div>
+        )}
+      </MobileLayout>
+    );
+  }
+
+  // Not authenticated - show landing page
+  if (!isAuthenticated) {
+    return (
+      <MobileLayout>
+        {() => <Landing />}
+      </MobileLayout>
+    );
+  }
+
+  // Authenticated but not onboarded
+  if (!onboardingComplete) {
+    return (
+      <MobileLayout>
+        {() => (
+          <Onboarding 
+            onComplete={handleOnboardingComplete} 
+            userName={user?.firstName || ''} 
+          />
+        )}
+      </MobileLayout>
+    );
+  }
+
+  // Fully authenticated and onboarded
+  return (
+    <MobileLayout>
+      {renderContent}
+    </MobileLayout>
+  );
+}
+
+function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        <MobileLayout>
-          {renderContent}
-        </MobileLayout>
+        <AppContent />
       </TooltipProvider>
     </QueryClientProvider>
   );
