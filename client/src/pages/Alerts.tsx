@@ -1,8 +1,17 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, Mail, Heart, BookOpen, BarChart3, Gift, Check, ChevronRight, AlertTriangle, Clock, Sparkles, X, Calendar, MessageSquare, TrendingUp, User } from 'lucide-react';
+import { Bell, Mail, Heart, BookOpen, BarChart3, Gift, Check, ChevronRight, AlertTriangle, Clock, Sparkles, X, Calendar, MessageSquare, TrendingUp, User, CalendarDays } from 'lucide-react';
 import { notifications, relationshipGroups } from '@/lib/data';
 import type { Notification } from '@/lib/data';
+
+const dDayEvents = [
+  { id: 'd1', title: '여자친구 500일', dDay: 3, groupId: 'lover', icon: Heart },
+  { id: 'd2', title: '장모님 생신', dDay: 4, groupId: 'family', icon: Gift },
+  { id: 'd3', title: '김패캠 선배 점심약속', dDay: 7, groupId: 'mentor', icon: Calendar },
+  { id: 'd4', title: '민수 생일', dDay: 12, groupId: 'friend', icon: Gift },
+  { id: 'd5', title: '아빠 환갑', dDay: 25, groupId: 'family', icon: Sparkles },
+  { id: 'd6', title: '팀 회식', dDay: 30, groupId: 'work', icon: Calendar },
+];
 
 const iconMap: Record<string, any> = {
   'mail': Mail,
@@ -121,6 +130,67 @@ export default function Alerts() {
             </motion.div>
           </div>
         </motion.div>
+      </div>
+
+      <div className="px-5 pb-3 shrink-0">
+        <div className="flex items-center gap-2 mb-3">
+          <CalendarDays className="w-4 h-4 text-foreground/50" />
+          <span className="text-xs font-semibold text-foreground/60">다가오는 일정</span>
+        </div>
+        <div className="flex gap-2 overflow-x-auto pb-2 -mx-5 px-5 scrollbar-hide">
+          {dDayEvents.slice(0, 5).map((event, index) => {
+            const groupColor = getGroupColor(event.groupId);
+            const EventIcon = event.icon;
+            const isUrgent = event.dDay <= 3;
+            
+            return (
+              <motion.div
+                key={event.id}
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: index * 0.05 }}
+                className="shrink-0 relative overflow-hidden"
+                style={{
+                  background: isUrgent 
+                    ? `linear-gradient(135deg, ${groupColor}15 0%, ${groupColor}08 100%)`
+                    : 'linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.7) 100%)',
+                  backdropFilter: 'blur(10px)',
+                  border: isUrgent ? `1px solid ${groupColor}30` : '1px solid rgba(255,255,255,0.6)',
+                  borderRadius: '14px',
+                  padding: '10px 12px',
+                  minWidth: '110px',
+                }}
+                data-testid={`dday-${event.id}`}
+              >
+                <div className="flex items-center gap-1.5 mb-1.5">
+                  <div 
+                    className="w-5 h-5 rounded-md flex items-center justify-center"
+                    style={{ background: `${groupColor}20` }}
+                  >
+                    <EventIcon className="w-3 h-3" style={{ color: groupColor }} />
+                  </div>
+                  <span 
+                    className="text-sm font-bold"
+                    style={{ 
+                      color: isUrgent ? groupColor : '#6366F1',
+                    }}
+                  >
+                    D-{event.dDay}
+                  </span>
+                </div>
+                <p className="text-[10px] text-foreground/60 font-medium leading-tight truncate">
+                  {event.title}
+                </p>
+                {isUrgent && (
+                  <div 
+                    className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full animate-pulse"
+                    style={{ background: groupColor }}
+                  />
+                )}
+              </motion.div>
+            );
+          })}
+        </div>
       </div>
 
       <div className="px-5 pb-3 shrink-0">
