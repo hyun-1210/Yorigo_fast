@@ -31,6 +31,7 @@ interface PersonDetailProps {
   personId: string;
   onBack: () => void;
   groups?: RelationshipGroup[];
+  onNavigateToAddEvent?: (personId: string) => void;
 }
 
 const tabs = [
@@ -46,7 +47,7 @@ const contactHistory = [
   { id: 4, type: 'call', date: '12월 25일', duration: '10분', note: '크리스마스 인사' },
 ];
 
-export default function PersonDetail({ personId, onBack, groups: apiGroups }: PersonDetailProps) {
+export default function PersonDetail({ personId, onBack, groups: apiGroups, onNavigateToAddEvent }: PersonDetailProps) {
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedGoal, setSelectedGoal] = useState<RelationshipGoal | null>(null);
   const [chatInput, setChatInput] = useState('');
@@ -233,23 +234,28 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups }: Pe
 
             <div className="flex gap-2 mt-4">
               {[
-                { icon: Phone, label: '전화', bg: '#22C55E' },
-                { icon: MessageCircle, label: '메시지', bg: '#3B82F6' },
-                { icon: Calendar, label: '일정', bg: '#F59E0B' },
-                { icon: Gift, label: '선물', bg: '#EC4899' },
-              ].map((action) => (
+                { icon: Phone, label: '전화', bg: '#22C55E', action: 'call' },
+                { icon: MessageCircle, label: '메시지', bg: '#3B82F6', action: 'message' },
+                { icon: Calendar, label: '일정', bg: '#F59E0B', action: 'schedule' },
+                { icon: Gift, label: '선물', bg: '#EC4899', action: 'gift' },
+              ].map((item) => (
                 <motion.button
-                  key={action.label}
+                  key={item.label}
                   className="flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 backdrop-blur-xl"
                   style={{ 
                     background: 'rgba(255,255,255,0.85)',
                     boxShadow: '0 2px 6px rgba(0,0,0,0.04)',
                   }}
                   whileTap={{ scale: 0.95 }}
-                  data-testid={`action-${action.label}`}
+                  onClick={() => {
+                    if (item.action === 'schedule' && onNavigateToAddEvent) {
+                      onNavigateToAddEvent(personId);
+                    }
+                  }}
+                  data-testid={`action-${item.label}`}
                 >
-                  <action.icon className="w-4 h-4" style={{ color: action.bg }} />
-                  <span className="text-[11px] font-medium text-foreground/70">{action.label}</span>
+                  <item.icon className="w-4 h-4" style={{ color: item.bg }} />
+                  <span className="text-[11px] font-medium text-foreground/70">{item.label}</span>
                 </motion.button>
               ))}
             </div>

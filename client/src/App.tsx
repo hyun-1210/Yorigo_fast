@@ -29,7 +29,12 @@ function AppContent() {
 
   const renderContent = (navState: NavigationState, setNavState: (state: NavigationState) => void) => {
     if (navState.personId) {
-      return <PersonDetail personId={navState.personId} onBack={() => setNavState({ tab: 'people' })} groups={(apiGroups ?? undefined) as RelationshipGroup[] | undefined} />;
+      return <PersonDetail 
+          personId={navState.personId} 
+          onBack={() => setNavState({ tab: 'people' })} 
+          groups={(apiGroups ?? undefined) as RelationshipGroup[] | undefined}
+          onNavigateToAddEvent={(personId) => setNavState({ tab: 'alerts', alertsSubTab: 'events', eventPersonId: personId })}
+        />;
     }
 
     switch (navState.tab) {
