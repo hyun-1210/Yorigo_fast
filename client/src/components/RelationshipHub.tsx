@@ -163,37 +163,73 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup, selected
               </AnimatePresence>
             </div>
             <div className="flex items-center justify-between">
-              <div className="flex flex-col">
-                <AnimatePresence mode="wait">
-                  {selectedGroup && selectedGroupData ? (
-                    <motion.div
-                      key="selected-label"
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -5 }}
-                      className="flex items-center gap-1.5"
+              <AnimatePresence mode="wait">
+                {selectedGroup && selectedGroupData ? (
+                  <motion.div
+                    key="selected-display"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 10 }}
+                    className="flex items-center gap-3"
+                  >
+                    <div 
+                      className="w-10 h-10 rounded-xl flex items-center justify-center"
+                      style={{ 
+                        background: `linear-gradient(135deg, ${selectedGroupData.color}25 0%, ${selectedGroupData.color}10 100%)`,
+                        border: `1.5px solid ${selectedGroupData.color}30`,
+                      }}
                     >
                       <span 
-                        className="text-[15px] font-bold"
+                        className="text-[18px] font-bold"
+                        style={{ color: selectedGroupData.color }}
+                      >
+                        {selectedGroupData.name.charAt(0)}
+                      </span>
+                    </div>
+                    <div className="flex flex-col">
+                      <span 
+                        className="text-[16px] font-bold leading-tight"
                         style={{ color: selectedGroupData.color }}
                       >
                         {selectedGroupData.name}
                       </span>
-                      <span className="text-[13px] text-foreground/50 font-medium">만족도</span>
-                    </motion.div>
-                  ) : (
-                    <motion.span
-                      key="default-label"
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -5 }}
-                      className="text-[15px] font-bold text-foreground"
+                      <span className="text-[11px] text-foreground/40 font-medium">만족도</span>
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="default-display"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 10 }}
+                    className="flex items-center gap-3"
+                  >
+                    <div 
+                      className="w-10 h-10 rounded-xl flex items-center justify-center"
+                      style={{ 
+                        background: 'linear-gradient(135deg, rgba(139,92,246,0.15) 0%, rgba(96,165,250,0.1) 100%)',
+                        border: '1.5px solid rgba(139,92,246,0.2)',
+                      }}
                     >
-                      관계 만족도
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-            </div>
+                      <span 
+                        className="text-[16px]"
+                        style={{ 
+                          background: 'linear-gradient(135deg, #8B5CF6 0%, #60A5FA 100%)',
+                          WebkitBackgroundClip: 'text',
+                          WebkitTextFillColor: 'transparent',
+                        }}
+                      >
+                        ✦
+                      </span>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-[16px] font-bold text-foreground leading-tight">관계 만족도</span>
+                      <span className="text-[11px] text-foreground/40 font-medium">전체 평균</span>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              
             <AnimatePresence mode="wait">
               {selectedGroup && selectedGroupData ? (
                 <motion.div
@@ -204,15 +240,15 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup, selected
                   className="flex items-baseline gap-0.5"
                 >
                   <span 
-                    className="text-[28px] font-bold"
+                    className="text-[32px] font-bold"
                     style={{ 
                       color: selectedGroupData.color,
-                      textShadow: `0 2px 8px ${selectedGroupData.color}30`,
+                      textShadow: `0 2px 12px ${selectedGroupData.color}25`,
                     }}
                   >
                     {selectedGroupData.satisfaction}
                   </span>
-                  <span className="text-[14px] font-medium text-foreground/40">점</span>
+                  <span className="text-[14px] font-semibold text-foreground/30">점</span>
                 </motion.div>
               ) : (
                 <motion.div
@@ -223,12 +259,11 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup, selected
                   className="flex items-baseline gap-0.5"
                 >
                   <span 
-                    className="text-[28px] font-bold"
+                    className="text-[32px] font-bold"
                     style={{ 
                       background: 'linear-gradient(135deg, #8B5CF6 0%, #60A5FA 100%)',
                       WebkitBackgroundClip: 'text',
                       WebkitTextFillColor: 'transparent',
-                      textShadow: '0 2px 12px rgba(139,92,246,0.2)',
                     }}
                   >
                     {totalScore}
