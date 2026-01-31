@@ -1,9 +1,16 @@
+export interface SubCategory {
+  id: string;
+  name: string;
+  members: Person[];
+}
+
 export interface RelationshipGroup {
   id: string;
   name: string;
   percent: number;
   satisfaction: number;
   color: string;
+  subCategories: SubCategory[];
   members: Person[];
 }
 
@@ -45,93 +52,125 @@ export const relationshipGroups: RelationshipGroup[] = [
   {
     id: 'family',
     name: '가족',
-    percent: 22,
+    percent: 25,
     satisfaction: 74,
     color: 'hsl(255, 85%, 65%)',
-    members: [
-      { id: 'mom', name: '엄마', role: '어머니', lastContact: 9, image: momImg, satisfaction: 72 },
-      { id: 'dad', name: '아빠', role: '아버지', lastContact: 5, image: dadImg, satisfaction: 68 },
-      { id: 'brother', name: '형', role: '형제', lastContact: 14, satisfaction: 55 },
-      { id: 'wife', name: '아내', role: '배우자', lastContact: 0, satisfaction: 85 },
-      { id: 'son', name: '아들', role: '자녀', lastContact: 0, satisfaction: 90 },
-      { id: 'daughter', name: '딸', role: '자녀', lastContact: 0, satisfaction: 88 },
-    ]
+    subCategories: [
+      { id: 'family-origin', name: '원가족', members: [
+        { id: 'mom', name: '엄마', role: '어머니', lastContact: 9, image: momImg, satisfaction: 72 },
+        { id: 'dad', name: '아빠', role: '아버지', lastContact: 5, image: dadImg, satisfaction: 68 },
+        { id: 'brother', name: '형', role: '형제', lastContact: 14, satisfaction: 55 },
+      ]},
+      { id: 'family-mine', name: '내 가정', members: [
+        { id: 'wife', name: '아내', role: '배우자', lastContact: 0, satisfaction: 85 },
+        { id: 'son', name: '아들', role: '자녀', lastContact: 0, satisfaction: 90 },
+      ]},
+      { id: 'family-extended', name: '확장가족', members: [
+        { id: 'father-in-law', name: '장인어른', role: '장인', lastContact: 30, satisfaction: 70 },
+        { id: 'mother-in-law', name: '장모님', role: '장모', lastContact: 14, satisfaction: 75 },
+      ]},
+    ],
+    members: [],
   },
   {
     id: 'work',
     name: '직장',
-    percent: 48,
+    percent: 30,
     satisfaction: 58,
     color: 'hsl(200, 85%, 50%)',
-    members: [
-      { id: 'boss', name: '김부장님', role: '상사', lastContact: 1, image: bossImg, satisfaction: 62 },
-      { id: 'colleague1', name: '이대리', role: '동료', lastContact: 0, satisfaction: 70 },
-      { id: 'colleague2', name: '박과장', role: '동료', lastContact: 2, satisfaction: 58 },
-    ]
-  },
-  {
-    id: 'friend',
-    name: '친구',
-    percent: 18,
-    satisfaction: 61,
-    color: 'hsl(160, 70%, 45%)',
-    members: [
-      { id: 'friend1', name: '민수', role: '친구', lastContact: 7, image: friend1Img, satisfaction: 82 },
-      { id: 'friend2', name: '지연', role: '친구', lastContact: 12, satisfaction: 65 },
-      { id: 'friend3', name: '현우', role: '친구', lastContact: 20, satisfaction: 48 },
-    ]
+    subCategories: [
+      { id: 'work-current', name: '현직', members: [
+        { id: 'boss', name: '김부장님', role: '상사', lastContact: 1, image: bossImg, satisfaction: 62 },
+        { id: 'colleague1', name: '이대리', role: '팀원', lastContact: 0, satisfaction: 70 },
+        { id: 'colleague2', name: '박과장', role: '협업', lastContact: 2, satisfaction: 58 },
+      ]},
+      { id: 'work-former', name: '전직', members: [
+        { id: 'ex-boss', name: '전 팀장님', role: '전 상사', lastContact: 60, satisfaction: 55 },
+      ]},
+      { id: 'work-external', name: '외부', members: [
+        { id: 'client1', name: '이사님', role: '클라이언트', lastContact: 7, satisfaction: 65 },
+      ]},
+    ],
+    members: [],
   },
   {
     id: 'lover',
     name: '연인',
-    percent: 12,
+    percent: 15,
     satisfaction: 42,
     color: 'hsl(340, 85%, 60%)',
-    members: [
-      { id: 'gf', name: '수진', role: '여자친구', lastContact: 21, image: girlfriendImg, satisfaction: 42 },
-    ]
+    subCategories: [
+      { id: 'lover-current', name: '현재', members: [
+        { id: 'gf', name: '수진', role: '여자친구', lastContact: 21, image: girlfriendImg, satisfaction: 42 },
+      ]},
+    ],
+    members: [],
+  },
+  {
+    id: 'friend',
+    name: '친구',
+    percent: 15,
+    satisfaction: 61,
+    color: 'hsl(160, 70%, 45%)',
+    subCategories: [
+      { id: 'friend-best', name: '절친', members: [
+        { id: 'friend1', name: '민수', role: '베프', lastContact: 7, image: friend1Img, satisfaction: 82 },
+      ]},
+      { id: 'friend-school', name: '학교 친구', members: [
+        { id: 'friend2', name: '지연', role: '대학 동기', lastContact: 12, satisfaction: 65 },
+      ]},
+      { id: 'friend-hobby', name: '취미 친구', members: [
+        { id: 'friend3', name: '현우', role: '러닝 크루', lastContact: 20, satisfaction: 48 },
+      ]},
+    ],
+    members: [],
   },
   {
     id: 'mentor',
     name: '멘토',
-    percent: 6,
+    percent: 5,
     satisfaction: 55,
     color: 'hsl(45, 90%, 55%)',
-    members: [
-      { id: 'professor', name: '교수님', role: '멘토', lastContact: 30, image: mentorImg, satisfaction: 55 },
-    ]
+    subCategories: [
+      { id: 'mentor-academic', name: '학교', members: [
+        { id: 'professor', name: '교수님', role: '지도교수', lastContact: 30, image: mentorImg, satisfaction: 55 },
+      ]},
+      { id: 'mentor-work', name: '직장', members: [
+        { id: 'senior1', name: '김선배', role: '직장 선배', lastContact: 45, satisfaction: 60 },
+      ]},
+    ],
+    members: [],
   },
   {
-    id: 'neighbor',
-    name: '이웃',
-    percent: 3,
-    satisfaction: 78,
-    color: 'hsl(280, 70%, 60%)',
-    members: [
-      { id: 'neighbor1', name: '옆집 아저씨', role: '이웃', lastContact: 3, satisfaction: 80 },
-    ]
-  },
-  {
-    id: 'alumni',
-    name: '동문',
-    percent: 4,
+    id: 'social',
+    name: '사회',
+    percent: 5,
     satisfaction: 65,
-    color: 'hsl(30, 80%, 55%)',
-    members: [
-      { id: 'alumni1', name: '김선배', role: '대학 선배', lastContact: 45, satisfaction: 60 },
-      { id: 'alumni2', name: '이동기', role: '고교 동기', lastContact: 60, satisfaction: 55 },
-    ]
+    color: 'hsl(180, 60%, 45%)',
+    subCategories: [
+      { id: 'social-network', name: '네트워크', members: [
+        { id: 'network1', name: '박대표', role: '업계 인맥', lastContact: 30, satisfaction: 60 },
+      ]},
+      { id: 'social-community', name: '커뮤니티', members: [
+        { id: 'community1', name: '독서모임 회장', role: '모임장', lastContact: 7, satisfaction: 75 },
+      ]},
+    ],
+    members: [],
   },
   {
-    id: 'community',
-    name: '커뮤니티',
-    percent: 2,
-    satisfaction: 72,
-    color: 'hsl(180, 60%, 45%)',
-    members: [
-      { id: 'community1', name: '독서모임 회장', role: '모임장', lastContact: 7, satisfaction: 75 },
-    ]
-  }
+    id: 'archive',
+    name: '과거',
+    percent: 5,
+    satisfaction: 40,
+    color: 'hsl(0, 0%, 50%)',
+    subCategories: [
+      { id: 'archive-ex', name: '전 연인', members: [] },
+      { id: 'archive-lost', name: '연락 끊긴', members: [
+        { id: 'lost1', name: '영수', role: '고교 친구', lastContact: 365, satisfaction: 30 },
+      ]},
+    ],
+    members: [],
+  },
 ];
 
 export const notifications: Notification[] = [
