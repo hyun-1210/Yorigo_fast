@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, ArrowLeft, Check, Heart, Briefcase, HeartHandshake, Users, GraduationCap, Globe, Archive, Sparkles, Target, TrendingUp, Hand, MessageCircle, Calendar, Star, type LucideIcon } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Check, Heart, Briefcase, HeartHandshake, Users, GraduationCap, Globe, Archive, Sparkles, Target, TrendingUp, Hand, MessageCircle, Calendar, Star, Phone, Mail, Coffee, Bell, BellOff, Clock, Frown, Meh, Smile, Brain, Lightbulb, Flame, type LucideIcon } from 'lucide-react';
 import { useCompleteOnboarding } from '@/hooks/useProfile';
 
 interface OnboardingProps {
@@ -34,10 +34,44 @@ const satisfactionLevels = [
   { value: 100, label: '매우 만족', color: '#10B981' },
 ];
 
+const communicationStyles: { id: string; label: string; desc: string; icon: LucideIcon }[] = [
+  { id: 'texter', label: '문자/메시지파', desc: '카톡, 문자로 편하게', icon: MessageCircle },
+  { id: 'caller', label: '전화파', desc: '목소리로 직접 소통', icon: Phone },
+  { id: 'meeter', label: '직접 만남파', desc: '얼굴 보고 이야기', icon: Coffee },
+  { id: 'flexible', label: '상황따라', desc: '관계에 맞게 유연하게', icon: Sparkles },
+];
+
+const notificationPrefs: { id: string; label: string; desc: string; icon: LucideIcon }[] = [
+  { id: 'proactive', label: '적극 알림', desc: '놓치지 않게 자주', icon: Bell },
+  { id: 'moderate', label: '적당히', desc: '중요한 것만 알려줘', icon: Clock },
+  { id: 'minimal', label: '최소한만', desc: '꼭 필요할 때만', icon: BellOff },
+];
+
+const relationshipConcerns: { id: string; label: string; icon: LucideIcon }[] = [
+  { id: 'distant', label: '연락이 뜸해지는 것', icon: Frown },
+  { id: 'conflict', label: '갈등/오해가 생기는 것', icon: Flame },
+  { id: 'balance', label: '시간 배분이 어려움', icon: Clock },
+  { id: 'depth', label: '관계가 피상적인 것', icon: Meh },
+  { id: 'new', label: '새 관계 만들기', icon: Users },
+];
+
+const coachingStyles: { id: string; label: string; desc: string; icon: LucideIcon }[] = [
+  { id: 'warm', label: '따뜻하게', desc: '공감하고 응원해주는', icon: Heart },
+  { id: 'practical', label: '실용적으로', desc: '구체적 조언 위주', icon: Lightbulb },
+  { id: 'analytical', label: '분석적으로', desc: '데이터 기반 인사이트', icon: Brain },
+];
+
 interface CategorySettings {
   goal: string;
   satisfaction: number;
   importance: number;
+}
+
+interface PersonalizationSettings {
+  communicationStyle: string;
+  notificationPref: string;
+  concerns: string[];
+  coachingStyle: string;
 }
 
 export default function Onboarding({ onComplete, userName }: OnboardingProps) {
@@ -45,12 +79,19 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
   const [nickname, setNickname] = useState(userName || '');
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['family', 'work', 'friend']);
   const [categorySettings, setCategorySettings] = useState<Record<string, CategorySettings>>({});
-  const [currentCategoryIndex, setCurrentCategoryIndex] = useState(0);
+  const [personalization, setPersonalization] = useState<PersonalizationSettings>({
+    communicationStyle: '',
+    notificationPref: '',
+    concerns: [],
+    coachingStyle: '',
+  });
   const completeOnboardingMutation = useCompleteOnboarding();
 
-  // Calculate total steps: nickname + category selection + (each category settings) + summary
+  // Calculate total steps: nickname + category selection + (each category settings) + personalization (3 steps) + summary
+  // Steps: 0=nickname, 1=categories, 2...(2+catLen-1)=category settings, then personalizations, then summary
+  const personalizationStepsCount = 3; // communication + notification/concerns + coaching
   const totalSteps = useMemo(() => {
-    return 2 + selectedCategories.length + 1;
+    return 2 + selectedCategories.length + personalizationStepsCount + 1;
   }, [selectedCategories.length]);
 
   const handleCategoryToggle = (id: string) => {
@@ -74,6 +115,15 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
     }));
   };
 
+  // Helper to get which personalization step we're on (0, 1, 2)
+  const getPersonalizationStepIndex = () => {
+    const personalizationStart = 2 + selectedCategories.length;
+    if (step >= personalizationStart && step < personalizationStart + personalizationStepsCount) {
+      return step - personalizationStart;
+    }
+    return -1;
+  };
+
   const handleNext = async () => {
     if (step < totalSteps - 1) {
       setStep(step + 1);
@@ -83,6 +133,7 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
         nickname,
         selectedCategories,
         categorySettings,
+        personalization,
         completedAt: new Date().toISOString(),
       };
       
@@ -110,6 +161,12 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
       return settings?.goal && settings?.satisfaction > 0;
     }
     
+    // Personalization steps
+    const pStep = getPersonalizationStepIndex();
+    if (pStep === 0) return personalization.communicationStyle !== '';
+    if (pStep === 1) return personalization.notificationPref !== '' && personalization.concerns.length > 0;
+    if (pStep === 2) return personalization.coachingStyle !== '';
+    
     return true;
   };
 
@@ -123,6 +180,10 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
       const cat = categories.find(c => c.id === selectedCategories[step - 2]);
       return cat?.name || '';
     }
+    const pStep = getPersonalizationStepIndex();
+    if (pStep === 0) return '소통 스타일';
+    if (pStep === 1) return '알림 & 고민';
+    if (pStep === 2) return '코칭 스타일';
     return '완료';
   };
 
@@ -387,8 +448,205 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
             </motion.div>
           )}
 
+          {/* Personalization Step 1: Communication Style */}
+          {getPersonalizationStepIndex() === 0 && (
+            <motion.div
+              key="comm-style"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="py-4"
+            >
+              <div className="text-center mb-6">
+                <h2 className="text-xl font-bold text-foreground mb-2">소통 스타일</h2>
+                <p className="text-sm text-foreground/60">평소 연락할 때 선호하는 방식이 있나요?</p>
+              </div>
+
+              <div className="space-y-2">
+                {communicationStyles.map((style) => {
+                  const isSelected = personalization.communicationStyle === style.id;
+                  return (
+                    <motion.button
+                      key={style.id}
+                      onClick={() => setPersonalization(prev => ({ ...prev, communicationStyle: style.id }))}
+                      className="w-full p-4 rounded-xl flex items-center gap-3"
+                      style={{
+                        background: isSelected 
+                          ? 'linear-gradient(135deg, rgba(139,92,246,0.15) 0%, rgba(139,92,246,0.08) 100%)'
+                          : 'rgba(255,255,255,0.7)',
+                        border: isSelected 
+                          ? '2px solid rgba(139,92,246,0.4)'
+                          : '2px solid transparent',
+                      }}
+                      whileTap={{ scale: 0.98 }}
+                      data-testid={`comm-${style.id}`}
+                    >
+                      <style.icon className="w-5 h-5" style={{ color: '#8B5CF6' }} />
+                      <div className="flex-1 text-left">
+                        <p className="text-[13px] font-semibold text-foreground">{style.label}</p>
+                        <p className="text-[10px] text-foreground/50">{style.desc}</p>
+                      </div>
+                      {isSelected && (
+                        <div className="w-5 h-5 rounded-full bg-violet-500 flex items-center justify-center">
+                          <Check className="w-3 h-3 text-white" />
+                        </div>
+                      )}
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+
+          {/* Personalization Step 2: Notification & Concerns */}
+          {getPersonalizationStepIndex() === 1 && (
+            <motion.div
+              key="notif-concerns"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="py-4"
+            >
+              <div className="text-center mb-4">
+                <h2 className="text-xl font-bold text-foreground mb-2">알림 설정</h2>
+                <p className="text-sm text-foreground/60">얼마나 자주 알림 받고 싶으세요?</p>
+              </div>
+
+              <div className="space-y-2 mb-6">
+                {notificationPrefs.map((pref) => {
+                  const isSelected = personalization.notificationPref === pref.id;
+                  return (
+                    <motion.button
+                      key={pref.id}
+                      onClick={() => setPersonalization(prev => ({ ...prev, notificationPref: pref.id }))}
+                      className="w-full p-3 rounded-xl flex items-center gap-3"
+                      style={{
+                        background: isSelected 
+                          ? 'linear-gradient(135deg, rgba(59,130,246,0.15) 0%, rgba(59,130,246,0.08) 100%)'
+                          : 'rgba(255,255,255,0.7)',
+                        border: isSelected 
+                          ? '2px solid rgba(59,130,246,0.4)'
+                          : '2px solid transparent',
+                      }}
+                      whileTap={{ scale: 0.98 }}
+                      data-testid={`notif-${pref.id}`}
+                    >
+                      <pref.icon className="w-5 h-5" style={{ color: '#3B82F6' }} />
+                      <div className="flex-1 text-left">
+                        <p className="text-[13px] font-semibold text-foreground">{pref.label}</p>
+                        <p className="text-[10px] text-foreground/50">{pref.desc}</p>
+                      </div>
+                      {isSelected && (
+                        <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center">
+                          <Check className="w-3 h-3 text-white" />
+                        </div>
+                      )}
+                    </motion.button>
+                  );
+                })}
+              </div>
+
+              <div className="text-center mb-3">
+                <h3 className="text-base font-bold text-foreground mb-1">관계에서 어려운 점</h3>
+                <p className="text-[11px] text-foreground/50">복수 선택 가능</p>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {relationshipConcerns.map((concern) => {
+                  const isSelected = personalization.concerns.includes(concern.id);
+                  return (
+                    <motion.button
+                      key={concern.id}
+                      onClick={() => {
+                        setPersonalization(prev => ({
+                          ...prev,
+                          concerns: isSelected 
+                            ? prev.concerns.filter(c => c !== concern.id)
+                            : [...prev.concerns, concern.id]
+                        }));
+                      }}
+                      className="px-3 py-2 rounded-full flex items-center gap-2"
+                      style={{
+                        background: isSelected 
+                          ? 'linear-gradient(135deg, rgba(236,72,153,0.15) 0%, rgba(236,72,153,0.08) 100%)'
+                          : 'rgba(255,255,255,0.7)',
+                        border: isSelected 
+                          ? '2px solid rgba(236,72,153,0.4)'
+                          : '2px solid rgba(0,0,0,0.08)',
+                      }}
+                      whileTap={{ scale: 0.95 }}
+                      data-testid={`concern-${concern.id}`}
+                    >
+                      <concern.icon className="w-4 h-4" style={{ color: isSelected ? '#EC4899' : '#6B7280' }} />
+                      <span className="text-[12px] font-medium" style={{ color: isSelected ? '#EC4899' : '#374151' }}>
+                        {concern.label}
+                      </span>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+
+          {/* Personalization Step 3: Coaching Style */}
+          {getPersonalizationStepIndex() === 2 && (
+            <motion.div
+              key="coaching-style"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="py-4"
+            >
+              <div className="text-center mb-6">
+                <h2 className="text-xl font-bold text-foreground mb-2">AI 코칭 스타일</h2>
+                <p className="text-sm text-foreground/60">온기가 어떤 느낌으로 조언하면 좋을까요?</p>
+              </div>
+
+              <div className="space-y-3">
+                {coachingStyles.map((style) => {
+                  const isSelected = personalization.coachingStyle === style.id;
+                  return (
+                    <motion.button
+                      key={style.id}
+                      onClick={() => setPersonalization(prev => ({ ...prev, coachingStyle: style.id }))}
+                      className="w-full p-4 rounded-xl flex items-center gap-4"
+                      style={{
+                        background: isSelected 
+                          ? 'linear-gradient(135deg, rgba(34,197,94,0.15) 0%, rgba(34,197,94,0.08) 100%)'
+                          : 'rgba(255,255,255,0.7)',
+                        border: isSelected 
+                          ? '2px solid rgba(34,197,94,0.4)'
+                          : '2px solid transparent',
+                      }}
+                      whileTap={{ scale: 0.98 }}
+                      data-testid={`coach-${style.id}`}
+                    >
+                      <div 
+                        className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
+                        style={{ 
+                          background: isSelected ? 'rgba(34,197,94,0.2)' : 'rgba(0,0,0,0.05)',
+                        }}
+                      >
+                        <style.icon className="w-6 h-6" style={{ color: isSelected ? '#22C55E' : '#6B7280' }} />
+                      </div>
+                      <div className="flex-1 text-left">
+                        <p className="text-[14px] font-semibold text-foreground">{style.label}</p>
+                        <p className="text-[11px] text-foreground/50">{style.desc}</p>
+                      </div>
+                      {isSelected && (
+                        <div className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center">
+                          <Check className="w-4 h-4 text-white" />
+                        </div>
+                      )}
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+
           {/* Summary Step */}
-          {step === 2 + selectedCategories.length && (
+          {step === 2 + selectedCategories.length + personalizationStepsCount && (
             <motion.div
               key="summary"
               initial={{ opacity: 0, x: 20 }}
@@ -449,6 +707,28 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
                     </div>
                   );
                 })}
+              </div>
+
+              {/* Personalization Summary */}
+              <div className="mt-6 pt-4 border-t border-foreground/10">
+                <p className="text-xs text-foreground/50 mb-3 text-center">나만의 설정</p>
+                <div className="flex flex-wrap gap-2 justify-center">
+                  {personalization.communicationStyle && (
+                    <span className="px-3 py-1.5 text-[10px] font-medium rounded-full" style={{ background: 'rgba(139,92,246,0.1)', color: '#8B5CF6' }}>
+                      {communicationStyles.find(s => s.id === personalization.communicationStyle)?.label}
+                    </span>
+                  )}
+                  {personalization.notificationPref && (
+                    <span className="px-3 py-1.5 text-[10px] font-medium rounded-full" style={{ background: 'rgba(59,130,246,0.1)', color: '#3B82F6' }}>
+                      {notificationPrefs.find(p => p.id === personalization.notificationPref)?.label}
+                    </span>
+                  )}
+                  {personalization.coachingStyle && (
+                    <span className="px-3 py-1.5 text-[10px] font-medium rounded-full" style={{ background: 'rgba(34,197,94,0.1)', color: '#22C55E' }}>
+                      {coachingStyles.find(s => s.id === personalization.coachingStyle)?.label} 코칭
+                    </span>
+                  )}
+                </div>
               </div>
             </motion.div>
           )}
