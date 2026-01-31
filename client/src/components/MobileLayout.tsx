@@ -46,9 +46,28 @@ export default function MobileLayout({ children }: MobileLayoutProps) {
         <div className="h-full flex flex-col overflow-hidden pt-12">
           <header className="absolute top-12 left-0 right-0 z-40 px-5 py-3 bg-background/80 backdrop-blur-md">
             <div className="flex items-center justify-between">
-              <span className="text-xl font-bold bg-gradient-to-r from-purple-500 via-violet-500 to-purple-600 bg-clip-text text-transparent tracking-tight">
-                ONGI
-              </span>
+              <div className="flex items-center gap-1.5">
+                <div className="w-6 h-6 rounded-lg overflow-hidden flex items-center justify-center"
+                  style={{
+                    background: 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)',
+                  }}
+                >
+                  <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none">
+                    <path d="M12 3L4 9V20H9V14H15V20H20V9L12 3Z" fill="url(#houseGrad)" stroke="#fff" strokeWidth="0.5"/>
+                    <path d="M9 7C9 7 10.5 5 12 5C13.5 5 15 7 15 7" stroke="#EC4899" strokeWidth="2" strokeLinecap="round" fill="none"/>
+                    <path d="M8 13C8 13 10 15 12 15C14 15 16 13 16 13" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" fill="none"/>
+                    <defs>
+                      <linearGradient id="houseGrad" x1="4" y1="3" x2="20" y2="20">
+                        <stop offset="0%" stopColor="#F9A8D4"/>
+                        <stop offset="100%" stopColor="#FB923C"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+                <span className="text-lg font-bold bg-gradient-to-r from-purple-500 via-violet-500 to-pink-500 bg-clip-text text-transparent tracking-tight">
+                  ONGI
+                </span>
+              </div>
               <motion.button
                 onClick={() => setNavState({ tab: 'profile' })}
                 className="w-8 h-8 rounded-full flex items-center justify-center"
