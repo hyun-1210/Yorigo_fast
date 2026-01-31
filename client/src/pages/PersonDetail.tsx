@@ -286,43 +286,44 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
               className="space-y-4"
             >
               <div 
-                className="p-4 rounded-xl"
+                className="p-3 rounded-xl"
                 style={{ 
-                  background: `linear-gradient(135deg, ${color}08 0%, ${color}03 100%)`,
-                  border: `1px solid ${color}12`,
+                  background: 'rgba(255,255,255,0.8)',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                  border: '1px solid rgba(0,0,0,0.04)',
                 }}
               >
                 <div className="flex items-center gap-4">
                   {/* 원형 프로그레스 */}
-                  <div className="relative w-16 h-16 shrink-0">
-                    <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                  <div className="relative w-14 h-14 shrink-0">
+                    <svg className="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
                       <circle
-                        cx="32" cy="32" r="26"
+                        cx="28" cy="28" r="22"
                         fill="none"
                         stroke={`${color}15`}
-                        strokeWidth="6"
+                        strokeWidth="5"
                       />
                       <motion.circle
-                        cx="32" cy="32" r="26"
+                        cx="28" cy="28" r="22"
                         fill="none"
                         stroke={color}
-                        strokeWidth="6"
+                        strokeWidth="5"
                         strokeLinecap="round"
-                        strokeDasharray={`${contactStatus.percent * 1.63} 163`}
-                        initial={{ strokeDasharray: "0 163" }}
-                        animate={{ strokeDasharray: `${contactStatus.percent * 1.63} 163` }}
+                        strokeDasharray={`${contactStatus.percent * 1.38} 138`}
+                        initial={{ strokeDasharray: "0 138" }}
+                        animate={{ strokeDasharray: `${contactStatus.percent * 1.38} 138` }}
                         transition={{ duration: 1, ease: "easeOut" }}
                       />
                     </svg>
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-base font-bold" style={{ color }}>{contactStatus.percent}%</span>
+                      <span className="text-sm font-bold" style={{ color }}>{contactStatus.percent}%</span>
                     </div>
                   </div>
                   
                   {/* 텍스트 정보 */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[12px] font-semibold text-foreground">관계 목표 현황</span>
+                      <span className="text-[11px] font-semibold text-foreground/50">관계 목표 현황</span>
                       <span 
                         className="text-[9px] px-1.5 py-0.5 rounded-full font-medium"
                         style={{ 
@@ -333,8 +334,8 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
                         {contactStatus.label}
                       </span>
                     </div>
-                    <p className="text-[11px] text-foreground/50 mb-2">{goalInfo.description}</p>
-                    <div className="h-1.5 rounded-full overflow-hidden" style={{ background: `${color}12` }}>
+                    <p className="text-[10px] text-foreground/40 mb-1.5">{goalInfo.description}</p>
+                    <div className="h-1 rounded-full overflow-hidden" style={{ background: `${color}12` }}>
                       <motion.div 
                         className="h-full rounded-full"
                         style={{ background: `linear-gradient(90deg, ${color} 0%, ${color}cc 100%)` }}
@@ -359,25 +360,26 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
                   <span className="text-[11px] font-semibold text-foreground/50">원하는 관계 수준</span>
                   <Edit2 className="w-3 h-3 text-foreground/25" />
                 </div>
-                <div className="grid grid-cols-5 gap-1">
+                <div className="grid grid-cols-5 gap-1.5">
                   {(Object.keys(relationshipGoalLabels) as RelationshipGoal[]).map((goalKey) => {
                     const goal = relationshipGoalLabels[goalKey];
                     const isSelected = currentGoal === goalKey;
+                    const purpleColor = '#8B5CF6';
                     return (
                       <motion.button
                         key={goalKey}
                         onClick={() => setSelectedGoal(goalKey)}
-                        className="py-1.5 rounded-lg text-center transition-all"
+                        className="py-2 rounded-lg text-center transition-all"
                         style={{
                           background: isSelected 
-                            ? `linear-gradient(135deg, ${color} 0%, ${color}dd 100%)`
+                            ? `linear-gradient(135deg, ${purpleColor} 0%, #7C3AED 100%)`
                             : 'rgba(0,0,0,0.03)',
-                          boxShadow: isSelected ? `0 2px 8px ${color}25` : 'none',
+                          boxShadow: isSelected ? '0 2px 8px rgba(139,92,246,0.3)' : 'none',
                         }}
                         whileTap={{ scale: 0.95 }}
                       >
                         <span 
-                          className="text-[8px] font-semibold"
+                          className="text-[9px] font-semibold"
                           style={{ color: isSelected ? '#fff' : 'rgba(0,0,0,0.4)' }}
                         >
                           {goal.label.split(' ')[0]}
