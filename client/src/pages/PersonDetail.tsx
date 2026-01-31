@@ -1069,22 +1069,50 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
                     {/* AI response */}
                     {msg.response ? (
                       <div className="flex justify-start">
-                        <div className="flex items-start gap-2 max-w-[85%]">
+                        <div className="flex items-start gap-2 max-w-[90%]">
                           <div 
                             className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5"
                             style={{ background: 'linear-gradient(135deg, #8B5CF6 0%, #A855F7 50%, #EC4899 100%)' }}
                           >
                             <Sparkles className="w-3 h-3 text-white" />
                           </div>
-                          <div 
-                            className="px-3.5 py-2.5 rounded-2xl rounded-tl-lg"
-                            style={{ 
-                              background: 'rgba(255,255,255,0.9)',
-                              boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
-                              border: '1px solid rgba(0,0,0,0.04)',
-                            }}
-                          >
-                            <p className="text-[13px] text-foreground/80 leading-relaxed">{msg.response}</p>
+                          <div className="space-y-2 flex-1">
+                            {msg.response.split('\n\n').map((section, sIdx) => {
+                              const isHighlight = section.startsWith('💡');
+                              const isAction = section.startsWith('🎯');
+                              const isMessage = section.startsWith('💬');
+                              const isTip = section.startsWith('⚡');
+                              
+                              let bgStyle = { background: 'rgba(255,255,255,0.9)', border: '1px solid rgba(0,0,0,0.04)' };
+                              if (isHighlight) bgStyle = { background: `${color}12`, border: `1px solid ${color}20` };
+                              if (isAction) bgStyle = { background: 'rgba(59,130,246,0.08)', border: '1px solid rgba(59,130,246,0.15)' };
+                              if (isMessage) bgStyle = { background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.15)' };
+                              if (isTip) bgStyle = { background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.15)' };
+                              
+                              return (
+                                <div 
+                                  key={sIdx}
+                                  className="px-3 py-2.5 rounded-xl"
+                                  style={{ 
+                                    ...bgStyle,
+                                    boxShadow: '0 1px 4px rgba(0,0,0,0.03)',
+                                  }}
+                                >
+                                  {section.split('\n').map((line, lIdx) => (
+                                    <p 
+                                      key={lIdx} 
+                                      className={`text-[12px] leading-relaxed ${
+                                        lIdx === 0 && (isHighlight || isAction || isMessage || isTip) 
+                                          ? 'font-semibold text-foreground' 
+                                          : 'text-foreground/75'
+                                      }`}
+                                    >
+                                      {line}
+                                    </p>
+                                  ))}
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
                       </div>
