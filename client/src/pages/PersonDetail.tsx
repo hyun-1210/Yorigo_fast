@@ -253,80 +253,108 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
       </div>
 
       <div 
-        className="mx-5 mt-2 p-2.5 rounded-xl backdrop-blur-xl shrink-0"
+        className="mx-5 mt-2 rounded-2xl backdrop-blur-xl shrink-0 overflow-hidden"
         style={{ 
-          background: 'rgba(255,255,255,0.9)',
-          boxShadow: '0 2px 12px rgba(0,0,0,0.05)',
-          border: '1px solid rgba(255,255,255,0.8)',
+          background: 'linear-gradient(135deg, rgba(0,0,0,0.03) 0%, rgba(0,0,0,0.01) 100%)',
+          boxShadow: '0 4px 20px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.8)',
+          border: '1px solid rgba(0,0,0,0.06)',
         }}
       >
-        <div className="flex items-center gap-2">
+        <div className="px-3 py-2 flex items-center gap-2 border-b border-black/[0.04]">
           <div 
-            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-            style={{ background: `linear-gradient(135deg, ${color} 0%, ${color}cc 100%)` }}
+            className="w-5 h-5 rounded-md flex items-center justify-center"
+            style={{ background: `linear-gradient(135deg, ${color} 0%, ${color}dd 100%)` }}
           >
-            <Bot className="w-3.5 h-3.5 text-white" />
+            <Sparkles className="w-2.5 h-2.5 text-white" />
           </div>
-          <input
-            type="text"
-            value={chatInput}
-            onChange={(e) => setChatInput(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && handleAskAI()}
-            placeholder={`${person.name}에 대해 물어보세요`}
-            className="flex-1 bg-transparent text-[13px] text-foreground placeholder:text-foreground/35 focus:outline-none"
-            data-testid="person-chat-input"
-          />
-          <motion.button
-            onClick={handleAskAI}
-            disabled={!chatInput.trim()}
-            className="w-7 h-7 rounded-lg flex items-center justify-center transition-all"
-            style={{ 
-              background: chatInput.trim() ? color : 'rgba(0,0,0,0.05)',
-            }}
-            whileTap={{ scale: 0.9 }}
-            data-testid="person-chat-send"
-          >
-            <Send className="w-3.5 h-3.5" style={{ color: chatInput.trim() ? '#fff' : 'rgba(0,0,0,0.25)' }} />
-          </motion.button>
+          <span className="text-[10px] font-semibold text-foreground/50">AI 관계 코치</span>
         </div>
-
-        <AnimatePresence>
-          {(isTyping || chatResponse) && (
-            <motion.div
-              initial={{ opacity: 0, height: 0, marginTop: 0 }}
-              animate={{ opacity: 1, height: 'auto', marginTop: 8 }}
-              exit={{ opacity: 0, height: 0, marginTop: 0 }}
-              className="overflow-hidden"
+        
+        <div className="p-2.5">
+          <div 
+            className="flex items-center gap-2 px-3 py-2 rounded-xl"
+            style={{ 
+              background: 'rgba(255,255,255,0.85)',
+              border: '1px solid rgba(0,0,0,0.05)',
+            }}
+          >
+            <input
+              type="text"
+              value={chatInput}
+              onChange={(e) => setChatInput(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleAskAI()}
+              placeholder={`${person.name}님과의 관계에서 도움이 필요하신가요?`}
+              className="flex-1 bg-transparent text-[12px] text-foreground placeholder:text-foreground/40 focus:outline-none"
+              data-testid="person-chat-input"
+            />
+            <motion.button
+              onClick={handleAskAI}
+              disabled={!chatInput.trim()}
+              className="w-7 h-7 rounded-lg flex items-center justify-center transition-all"
+              style={{ 
+                background: chatInput.trim() 
+                  ? `linear-gradient(135deg, ${color} 0%, ${color}dd 100%)`
+                  : 'rgba(0,0,0,0.04)',
+                boxShadow: chatInput.trim() ? '0 2px 8px rgba(0,0,0,0.12)' : 'none',
+              }}
+              whileTap={{ scale: 0.9 }}
+              data-testid="person-chat-send"
             >
-              <div 
-                className="p-2.5 rounded-lg"
-                style={{ background: `${color}08` }}
+              <Send className="w-3.5 h-3.5" style={{ color: chatInput.trim() ? '#fff' : 'rgba(0,0,0,0.2)' }} />
+            </motion.button>
+          </div>
+
+          <AnimatePresence>
+            {(isTyping || chatResponse) && (
+              <motion.div
+                initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                animate={{ opacity: 1, height: 'auto', marginTop: 10 }}
+                exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                className="overflow-hidden"
               >
-                {isTyping ? (
-                  <div className="flex items-center gap-2">
-                    <div className="flex gap-1">
-                      {[0, 0.15, 0.3].map((delay, i) => (
-                        <motion.div 
-                          key={i}
-                          animate={{ opacity: [0.3, 1, 0.3] }} 
-                          transition={{ repeat: Infinity, duration: 0.8, delay }} 
-                          className="w-1.5 h-1.5 rounded-full" 
-                          style={{ background: color }} 
-                        />
-                      ))}
+                <div 
+                  className="p-3 rounded-xl"
+                  style={{ 
+                    background: 'rgba(255,255,255,0.9)',
+                    border: '1px solid rgba(0,0,0,0.04)',
+                  }}
+                >
+                  {isTyping ? (
+                    <div className="flex items-center gap-2.5">
+                      <div 
+                        className="w-6 h-6 rounded-lg flex items-center justify-center"
+                        style={{ background: `${color}15` }}
+                      >
+                        <Bot className="w-3 h-3" style={{ color }} />
+                      </div>
+                      <div className="flex gap-1">
+                        {[0, 0.15, 0.3].map((delay, i) => (
+                          <motion.div 
+                            key={i}
+                            animate={{ opacity: [0.3, 1, 0.3] }} 
+                            transition={{ repeat: Infinity, duration: 0.8, delay }} 
+                            className="w-1.5 h-1.5 rounded-full" 
+                            style={{ background: color }} 
+                          />
+                        ))}
+                      </div>
                     </div>
-                    <span className="text-[10px] text-foreground/40">답변 준비 중...</span>
-                  </div>
-                ) : (
-                  <div className="flex gap-2">
-                    <Sparkles className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color }} />
-                    <p className="text-[12px] text-foreground/75 leading-relaxed">{chatResponse}</p>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                  ) : (
+                    <div className="flex gap-2.5">
+                      <div 
+                        className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0"
+                        style={{ background: `${color}15` }}
+                      >
+                        <Sparkles className="w-3 h-3" style={{ color }} />
+                      </div>
+                      <p className="text-[12px] text-foreground/80 leading-relaxed pt-0.5">{chatResponse}</p>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto">
