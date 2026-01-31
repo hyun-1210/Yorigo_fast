@@ -49,8 +49,8 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
       angle,
       x: centerX + Math.cos(angle) * pointRadius,
       y: centerY + Math.sin(angle) * pointRadius,
-      labelX: centerX + Math.cos(angle) * maxRadius,
-      labelY: centerY + Math.sin(angle) * maxRadius,
+      labelX: centerX + Math.cos(angle) * (maxRadius + 35),
+      labelY: centerY + Math.sin(angle) * (maxRadius + 35),
     };
   });
 
@@ -198,7 +198,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                 }}
                 onMouseEnter={() => setHoveredGroup(point.group.id)}
                 onMouseLeave={() => setHoveredGroup(null)}
-                className="absolute flex flex-col items-center justify-center z-20"
+                className="absolute flex items-center justify-center z-20"
                 style={{
                   left: point.labelX,
                   top: point.labelY,
@@ -208,29 +208,22 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.4, delay: 0.5 + index * 0.06, ease: [0.25, 0.46, 0.45, 0.94] }}
               >
-                <motion.div
-                  className="w-11 h-11 rounded-full flex items-center justify-center backdrop-blur-md cursor-pointer"
+                <motion.span
+                  className="text-xs font-semibold whitespace-nowrap cursor-pointer px-2 py-1 rounded-full"
                   style={{
+                    color: isSelected || isHovered ? colors.fill : 'rgba(255,255,255,0.85)',
                     background: isSelected || isHovered 
-                      ? `linear-gradient(135deg, ${colors.fill} 0%, ${colors.fill}cc 100%)`
-                      : `linear-gradient(135deg, ${colors.fill}50 0%, ${colors.fill}30 100%)`,
-                    boxShadow: isSelected || isHovered
-                      ? `0 4px 20px ${colors.glow}`
-                      : `0 2px 12px ${colors.fill}30`,
-                    border: `2px solid ${isSelected ? '#fff' : 'rgba(255,255,255,0.4)'}`,
+                      ? `${colors.fill}20`
+                      : 'transparent',
+                    textShadow: '0 1px 3px rgba(0,0,0,0.4)',
                   }}
                   animate={{
-                    scale: isSelected ? 1.12 : isHovered ? 1.06 : 1,
+                    scale: isSelected ? 1.1 : isHovered ? 1.05 : 1,
                   }}
-                  transition={{ duration: 0.25, ease: [0.25, 0.46, 0.45, 0.94] }}
+                  transition={{ duration: 0.2 }}
                 >
-                  <span 
-                    className="text-[10px] font-bold whitespace-nowrap text-white"
-                    style={{ textShadow: '0 1px 2px rgba(0,0,0,0.3)' }}
-                  >
-                    {point.group.name}
-                  </span>
-                </motion.div>
+                  {point.group.name}
+                </motion.span>
               </motion.button>
             );
           })}
