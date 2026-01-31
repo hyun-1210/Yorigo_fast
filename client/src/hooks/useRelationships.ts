@@ -57,38 +57,6 @@ export function useUpdatePerson() {
   });
 }
 
-export function useCreatePerson() {
-  return useMutation({
-    mutationFn: async (data: {
-      groupId: string;
-      subCategoryId?: string | null;
-      name: string;
-      role?: string;
-      satisfaction?: number;
-      goal?: 'minimal' | 'casual' | 'regular' | 'close' | 'priority';
-    }) => {
-      const res = await apiRequest("POST", "/api/people", data);
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/relationships"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/people"] });
-    },
-  });
-}
-
-export function useDeletePerson() {
-  return useMutation({
-    mutationFn: async (id: string) => {
-      return apiRequest("DELETE", `/api/people/${id}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/relationships"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/people"] });
-    },
-  });
-}
-
 export function useMarkNotificationRead() {
   return useMutation({
     mutationFn: async (id: string) => {
