@@ -10,6 +10,14 @@ interface RelationshipHubProps {
   onSelectGroup: (groupId: string | null) => void;
 }
 
+const wedgeColors = [
+  { fill: '#A78BFA', light: '#A78BFA40' },
+  { fill: '#60A5FA', light: '#60A5FA40' },
+  { fill: '#34D399', light: '#34D39940' },
+  { fill: '#F472B6', light: '#F472B640' },
+  { fill: '#FBBF24', light: '#FBBF2440' },
+];
+
 export default function RelationshipHub({ selectedGroup, onSelectGroup }: RelationshipHubProps) {
   const [hoveredGroup, setHoveredGroup] = useState<string | null>(null);
   
@@ -45,6 +53,8 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
     };
   });
 
+  const pentagonPath = vertices.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z';
+
   return (
     <div className="px-4 py-4">
       <div className="relative h-[280px] flex items-center justify-center">
@@ -54,21 +64,15 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
             viewBox="0 0 280 280"
           >
             <defs>
-              {relationshipGroups.slice(0, 5).map((group, index) => (
-                <linearGradient 
-                  key={`gradient-${index}`} 
-                  id={`wedgeGradient-${index}`} 
-                  x1="50%" 
-                  y1="50%" 
-                  x2="100%" 
-                  y2="0%"
-                >
-                  <stop offset="0%" stopColor={`${group.color}15`} />
-                  <stop offset="100%" stopColor={`${group.color}35`} />
-                </linearGradient>
-              ))}
-              <filter id="glow">
-                <feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
+              <linearGradient id="borderGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="rgba(167, 139, 250, 0.4)" />
+                <stop offset="25%" stopColor="rgba(96, 165, 250, 0.3)" />
+                <stop offset="50%" stopColor="rgba(52, 211, 153, 0.3)" />
+                <stop offset="75%" stopColor="rgba(244, 114, 182, 0.3)" />
+                <stop offset="100%" stopColor="rgba(251, 191, 36, 0.4)" />
+              </linearGradient>
+              <filter id="softGlow">
+                <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
                 <feMerge>
                   <feMergeNode in="coloredBlur"/>
                   <feMergeNode in="SourceGraphic"/>
@@ -80,6 +84,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
               const nextIndex = (index + 1) % 5;
               const isSelected = selectedGroup === group.id;
               const isHovered = hoveredGroup === group.id;
+              const colors = wedgeColors[index];
               
               const pathD = `
                 M ${centerX} ${centerY}
@@ -92,14 +97,14 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                 <motion.path
                   key={`wedge-${index}`}
                   d={pathD}
-                  fill={isSelected || isHovered ? `${group.color}50` : `${group.color}30`}
-                  stroke={isSelected ? group.color : 'rgba(255,255,255,0.2)'}
-                  strokeWidth={isSelected ? 2 : 1}
-                  filter="url(#glow)"
+                  fill={isSelected || isHovered ? colors.fill : colors.light}
+                  stroke="transparent"
                   className="cursor-pointer"
                   initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  whileHover={{ opacity: 1 }}
+                  animate={{ 
+                    opacity: isSelected || isHovered ? 0.85 : 0.6, 
+                    scale: 1,
+                  }}
                   transition={{ duration: 0.4, delay: index * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
                   onClick={() => onSelectGroup(isSelected ? null : group.id)}
                   onMouseEnter={() => setHoveredGroup(group.id)}
@@ -109,6 +114,17 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
               );
             })}
 
+            <motion.path
+              d={pentagonPath}
+              fill="none"
+              stroke="url(#borderGradient)"
+              strokeWidth="2"
+              filter="url(#softGlow)"
+              initial={{ pathLength: 0, opacity: 0 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={{ duration: 1, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+            />
+
             {vertices.map((vertex, index) => (
               <motion.line
                 key={`line-${index}`}
@@ -116,7 +132,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                 y1={centerY}
                 x2={vertex.x}
                 y2={vertex.y}
-                stroke="rgba(255,255,255,0.12)"
+                stroke="rgba(255,255,255,0.08)"
                 strokeWidth="1"
                 initial={{ pathLength: 0, opacity: 0 }}
                 animate={{ pathLength: 1, opacity: 1 }}
@@ -146,9 +162,8 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                 <span 
                   className="text-xs font-bold whitespace-nowrap"
                   style={{ 
-                    color: isSelected || isHovered ? group.color : 'var(--foreground)',
-                    textShadow: '0 1px 3px rgba(0,0,0,0.2)',
-                    opacity: isSelected || isHovered ? 1 : 0.85,
+                    color: isSelected || isHovered ? '#fff' : 'rgba(255,255,255,0.9)',
+                    textShadow: '0 1px 4px rgba(0,0,0,0.4)',
                   }}
                 >
                   {group.name}
@@ -160,9 +175,9 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
           <motion.div 
             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full flex flex-col items-center justify-center backdrop-blur-xl"
             style={{
-              background: 'linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.08) 100%)',
-              boxShadow: '0 8px 32px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.25)',
-              border: '1px solid rgba(255,255,255,0.18)',
+              background: 'linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.08) 100%)',
+              boxShadow: '0 8px 32px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.3)',
+              border: '1px solid rgba(255,255,255,0.2)',
             }}
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -178,7 +193,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                   transition={{ duration: 0.25 }}
                   className="text-center"
                 >
-                  <p className="text-lg font-bold" style={{ color: selectedGroupData.color }}>
+                  <p className="text-lg font-bold text-white" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>
                     {selectedGroupData.satisfaction}%
                   </p>
                 </motion.div>
@@ -191,7 +206,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                   transition={{ duration: 0.25 }}
                   className="text-center"
                 >
-                  <p className="text-xl font-bold bg-gradient-to-br from-purple-400 to-violet-500 bg-clip-text text-transparent">
+                  <p className="text-xl font-bold text-white" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>
                     {totalScore}
                   </p>
                 </motion.div>
@@ -213,9 +228,9 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
             <div 
               className="rounded-2xl overflow-hidden backdrop-blur-xl p-4"
               style={{
-                background: `linear-gradient(135deg, ${selectedGroupData.color}15 0%, ${selectedGroupData.color}08 100%)`,
+                background: `linear-gradient(135deg, ${selectedGroupData.color}20 0%, ${selectedGroupData.color}10 100%)`,
                 boxShadow: '0 4px 24px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.15)',
-                border: `1px solid ${selectedGroupData.color}30`,
+                border: `1px solid ${selectedGroupData.color}40`,
               }}
             >
               <div className="flex items-start justify-between mb-3">
@@ -223,9 +238,9 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                   <div 
                     className="w-10 h-10 rounded-xl flex items-center justify-center font-semibold backdrop-blur-xl"
                     style={{ 
-                      background: `linear-gradient(135deg, ${selectedGroupData.color}50 0%, ${selectedGroupData.color}30 100%)`,
+                      background: `linear-gradient(135deg, ${selectedGroupData.color}60 0%, ${selectedGroupData.color}40 100%)`,
                       color: '#fff',
-                      border: `1px solid ${selectedGroupData.color}50`,
+                      border: `1px solid ${selectedGroupData.color}60`,
                     }}
                   >
                     {selectedGroupData.name.charAt(0)}
