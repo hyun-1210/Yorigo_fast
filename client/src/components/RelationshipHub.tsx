@@ -1,10 +1,11 @@
 import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { relationshipGroups } from '@/lib/data';
+import { relationshipGroups as allRelationshipGroups } from '@/lib/data';
 
 interface RelationshipHubProps {
   selectedGroup: string | null;
   onSelectGroup: (groupId: string | null) => void;
+  selectedCategories?: string[];
 }
 
 const summaryMessages = [
@@ -24,14 +25,22 @@ const getNodeColor = (color: string) => {
   };
 };
 
-export default function RelationshipHub({ selectedGroup, onSelectGroup }: RelationshipHubProps) {
+export default function RelationshipHub({ selectedGroup, onSelectGroup, selectedCategories }: RelationshipHubProps) {
   const [hoveredGroup, setHoveredGroup] = useState<string | null>(null);
   const [messageIndex, setMessageIndex] = useState(0);
+  
+  // Filter groups based on selected categories from onboarding
+  const relationshipGroups = useMemo(() => {
+    if (!selectedCategories || selectedCategories.length === 0) {
+      return allRelationshipGroups;
+    }
+    return allRelationshipGroups.filter(g => selectedCategories.includes(g.id));
+  }, [selectedCategories]);
   
   const totalScore = useMemo(() => {
     const weightedSum = relationshipGroups.reduce((sum, g) => sum + (g.satisfaction * g.percent / 100), 0);
     return Math.round(weightedSum);
-  }, []);
+  }, [relationshipGroups]);
 
   useEffect(() => {
     const interval = setInterval(() => {

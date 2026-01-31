@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import RelationshipHub from '@/components/RelationshipHub';
 import NotificationCarousel from '@/components/NotificationCarousel';
 import ChatInput from '@/components/ChatInput';
@@ -10,6 +10,21 @@ interface HomeProps {
 
 export default function Home({ onNavigate }: HomeProps) {
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+
+  useEffect(() => {
+    const stored = localStorage.getItem('selected_categories');
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setSelectedCategories(parsed);
+        }
+      } catch (e) {
+        // Use default if parsing fails
+      }
+    }
+  }, []);
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
@@ -17,6 +32,7 @@ export default function Home({ onNavigate }: HomeProps) {
         <RelationshipHub 
           selectedGroup={selectedGroup}
           onSelectGroup={setSelectedGroup}
+          selectedCategories={selectedCategories}
         />
       </div>
 
