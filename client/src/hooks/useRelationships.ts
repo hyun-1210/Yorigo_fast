@@ -118,10 +118,10 @@ export function useChatSession(sessionId: string) {
 }
 
 export function useCreateChatSession() {
-  return useMutation({
-    mutationFn: async (data: { personId?: string; groupId?: string; preview?: string }) => {
+  return useMutation<ChatSession, Error, { personId?: string; groupId?: string; preview?: string }>({
+    mutationFn: async (data) => {
       const res = await apiRequest("POST", "/api/chat-sessions", data);
-      return res.json();
+      return res.json() as Promise<ChatSession>;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/chat-sessions"] });
@@ -130,10 +130,10 @@ export function useCreateChatSession() {
 }
 
 export function useUpdateChatSession() {
-  return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: Partial<ChatSession> }) => {
+  return useMutation<ChatSession, Error, { id: string; data: Partial<ChatSession> }>({
+    mutationFn: async ({ id, data }) => {
       const res = await apiRequest("PATCH", `/api/chat-sessions/${id}`, data);
-      return res.json();
+      return res.json() as Promise<ChatSession>;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/chat-sessions"] });
@@ -142,8 +142,8 @@ export function useUpdateChatSession() {
 }
 
 export function useDeleteChatSession() {
-  return useMutation({
-    mutationFn: async (id: string) => {
+  return useMutation<Response, Error, string>({
+    mutationFn: async (id) => {
       return apiRequest("DELETE", `/api/chat-sessions/${id}`);
     },
     onSuccess: () => {
@@ -153,10 +153,10 @@ export function useDeleteChatSession() {
 }
 
 export function useCreateChatMessage() {
-  return useMutation({
-    mutationFn: async ({ sessionId, role, content }: { sessionId: string; role: 'user' | 'assistant'; content: string }) => {
+  return useMutation<ChatMessage, Error, { sessionId: string; role: 'user' | 'assistant'; content: string }>({
+    mutationFn: async ({ sessionId, role, content }) => {
       const res = await apiRequest("POST", `/api/chat-sessions/${sessionId}/messages`, { role, content });
-      return res.json();
+      return res.json() as Promise<ChatMessage>;
     },
   });
 }

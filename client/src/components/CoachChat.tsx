@@ -5,15 +5,34 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Send, Sparkles, AtSign } from 'lucide-react';
+import { sendMessageToCoach } from '@/lib/coachApi';
+import { useCreateChatSession, useCreateChatMessage } from '@/hooks/useRelationships';
+import { queryClient } from '@/lib/queryClient';
+
+interface LocalMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  tags?: string[];
+}
 
 export default function CoachChat() {
-  const [messages, setMessages] = useState<ChatMessage[]>(demoChat);
+  const [messages, setMessages] = useState<LocalMessage[]>(demoChat.map(m => ({
+    id: m.id,
+    role: m.role as 'user' | 'assistant',
+    content: m.content,
+    tags: m.tags
+  })));
   const [inputValue, setInputValue] = useState('');
   const [showMentions, setShowMentions] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [sessionId, setSessionId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  
+  const createSession = useCreateChatSession();
+  const createMessage = useCreateChatMessage();
 
   useEffect(() => {
     if (chatContainerRef.current) {
@@ -44,36 +63,76 @@ export default function CoachChat() {
     setSelectedTags(selectedTags.filter(t => t !== tag));
   };
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!inputValue.trim() && selectedTags.length === 0) return;
 
-    const userMessage: ChatMessage = {
+    const userMessage: LocalMessage = {
       id: `user-${Date.now()}`,
       role: 'user',
       content: inputValue,
       tags: selectedTags.length > 0 ? selectedTags : undefined
     };
 
+    const currentInput = inputValue;
     setMessages(prev => [...prev, userMessage]);
     setInputValue('');
     setSelectedTags([]);
     setIsTyping(true);
 
-    setTimeout(() => {
-      setIsTyping(false);
-      const response: ChatMessage = {
+    try {
+      let currentSessionId: string | null = sessionId;
+      
+      if (!currentSessionId) {
+        const preview = currentInput.slice(0, 30) + (currentInput.length > 30 ? '...' : '');
+        const newSession = await createSession.mutateAsync({ preview });
+        if (!newSession?.id) {
+          throw new Error('Failed to create chat session');
+        }
+        currentSessionId = newSession.id;
+        setSessionId(currentSessionId);
+      }
+      
+      if (!currentSessionId) {
+        throw new Error('Session ID is required');
+      }
+      
+      await createMessage.mutateAsync({
+        sessionId: currentSessionId,
+        role: 'user',
+        content: currentInput,
+      });
+      
+      const aiResponseContent = await sendMessageToCoach(currentInput, messages.map(m => ({
+        id: m.id,
+        role: m.role,
+        content: m.content
+      })));
+      
+      const response: LocalMessage = {
         id: `assistant-${Date.now()}`,
         role: 'assistant',
-        content: selectedTags.includes('엄마') || selectedTags.includes('가족')
-          ? '"엄마, 오늘 날씨가 좋아서 엄마 생각이 났어요. 건강하시죠? 조만간 찾아뵐게요."'
-          : selectedTags.includes('교수님') || selectedTags.includes('멘토')
-          ? '"교수님, 안녕하세요. 요즘 잘 지내고 계신지 궁금해서 연락드립니다. 근황을 간단히 공유드려도 될까요?"'
-          : selectedTags.includes('여자친구') || selectedTags.includes('연인')
-          ? '"자기야, 요즘 바빠서 많이 못 챙겼네. 이번 주말에 맛있는 거 먹으러 가자."'
-          : '무엇을 도와드릴까요? 대화 상대를 @로 태그해주시면 더 맞춤화된 답변을 드릴 수 있어요.'
+        content: aiResponseContent
       };
       setMessages(prev => [...prev, response]);
-    }, 1500);
+      
+      await createMessage.mutateAsync({
+        sessionId: currentSessionId,
+        role: 'assistant',
+        content: aiResponseContent,
+      });
+      
+      queryClient.invalidateQueries({ queryKey: ["/api/chat-sessions"] });
+    } catch (error) {
+      console.error('Chat error:', error);
+      const errorResponse: LocalMessage = {
+        id: `assistant-${Date.now()}`,
+        role: 'assistant',
+        content: '죄송해요, 잠시 문제가 생겼어요. 다시 시도해주세요.'
+      };
+      setMessages(prev => [...prev, errorResponse]);
+    } finally {
+      setIsTyping(false);
+    }
   };
 
   const handleQuickPrompt = (prompt: string) => {

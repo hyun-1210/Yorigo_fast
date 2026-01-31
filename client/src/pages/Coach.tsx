@@ -124,13 +124,20 @@ export default function Coach() {
     setShowGuide(false);
 
     try {
-      let sessionId: string = currentSessionId || '';
+      let sessionId: string | null = currentSessionId;
       
-      if (!currentSessionId) {
+      if (!sessionId) {
         const preview = currentInput.slice(0, 50) + (currentInput.length > 50 ? '...' : '');
         const newSession = await createSession.mutateAsync({ preview });
+        if (!newSession?.id) {
+          throw new Error('Failed to create chat session');
+        }
         sessionId = newSession.id;
         setCurrentSessionId(sessionId);
+      }
+      
+      if (!sessionId) {
+        throw new Error('Session ID is required');
       }
       
       await createMessage.mutateAsync({
