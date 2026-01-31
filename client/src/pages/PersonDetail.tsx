@@ -411,30 +411,51 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
                   <span className="text-[11px] font-semibold text-foreground/50">원하는 관계 수준</span>
                   <Edit2 className="w-3 h-3 text-foreground/25" />
                 </div>
-                <div className="grid grid-cols-5 gap-1.5">
+                <div className="flex justify-between items-center px-1">
                   {(Object.keys(relationshipGoalLabels) as RelationshipGoal[]).map((goalKey) => {
                     const goal = relationshipGoalLabels[goalKey];
                     const isSelected = currentGoal === goalKey;
-                    const purpleColor = '#8B5CF6';
                     return (
                       <motion.button
                         key={goalKey}
                         onClick={() => setSelectedGoal(goalKey)}
-                        className="py-2 rounded-lg text-center transition-all"
-                        style={{
-                          background: isSelected 
-                            ? `linear-gradient(135deg, ${purpleColor} 0%, #7C3AED 100%)`
-                            : 'rgba(0,0,0,0.03)',
-                          boxShadow: isSelected ? '0 2px 8px rgba(139,92,246,0.3)' : 'none',
-                        }}
-                        whileTap={{ scale: 0.95 }}
+                        className="flex flex-col items-center gap-1.5"
+                        whileTap={{ scale: 0.92 }}
+                        data-testid={`goal-${goalKey}`}
                       >
-                        <span 
-                          className="text-[9px] font-semibold"
-                          style={{ color: isSelected ? '#fff' : 'rgba(0,0,0,0.4)' }}
+                        <motion.div
+                          className="w-11 h-11 rounded-full flex items-center justify-center backdrop-blur-md"
+                          style={{
+                            background: isSelected 
+                              ? 'linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%)'
+                              : 'linear-gradient(145deg, rgba(255,255,255,0.9) 0%, rgba(248,250,252,0.8) 100%)',
+                            boxShadow: isSelected 
+                              ? '0 4px 15px rgba(139,92,246,0.4), inset 0 1px 0 rgba(255,255,255,0.3)'
+                              : '0 2px 8px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.8)',
+                            border: isSelected 
+                              ? '1.5px solid rgba(255,255,255,0.3)'
+                              : '1px solid rgba(0,0,0,0.06)',
+                          }}
+                          animate={{ 
+                            scale: isSelected ? 1.05 : 1,
+                          }}
+                          transition={{ type: 'spring', stiffness: 400, damping: 20 }}
                         >
-                          {goal.label.split(' ')[0]}
-                        </span>
+                          <span 
+                            className="text-[11px] font-bold"
+                            style={{ color: isSelected ? '#fff' : 'rgba(0,0,0,0.5)' }}
+                          >
+                            {goal.label.split(' ')[0]}
+                          </span>
+                        </motion.div>
+                        {isSelected && (
+                          <motion.div
+                            initial={{ scale: 0, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            className="w-1.5 h-1.5 rounded-full"
+                            style={{ background: '#8B5CF6' }}
+                          />
+                        )}
                       </motion.button>
                     );
                   })}
