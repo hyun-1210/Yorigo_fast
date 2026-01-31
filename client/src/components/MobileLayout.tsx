@@ -1,13 +1,23 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Home, User } from 'lucide-react';
+import { Home, Users, Bell, Sparkles, User } from 'lucide-react';
+
+export type TabType = 'home' | 'people' | 'alerts' | 'coach' | 'profile';
 
 interface MobileLayoutProps {
-  children: (activeTab: 'home' | 'profile') => React.ReactNode;
+  children: (activeTab: TabType) => React.ReactNode;
 }
 
+const tabs = [
+  { id: 'home' as const, icon: Home, label: '홈' },
+  { id: 'people' as const, icon: Users, label: '관계' },
+  { id: 'alerts' as const, icon: Bell, label: '알림' },
+  { id: 'coach' as const, icon: Sparkles, label: '코치' },
+  { id: 'profile' as const, icon: User, label: '프로필' },
+];
+
 export default function MobileLayout({ children }: MobileLayoutProps) {
-  const [activeTab, setActiveTab] = useState<'home' | 'profile'>('home');
+  const [activeTab, setActiveTab] = useState<TabType>('home');
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 flex items-center justify-center p-4">
@@ -38,9 +48,9 @@ export default function MobileLayout({ children }: MobileLayoutProps) {
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
-                initial={{ opacity: 0, x: activeTab === 'home' ? -20 : 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: activeTab === 'home' ? 20 : -20 }}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.2 }}
                 className="h-full"
               >
@@ -49,42 +59,30 @@ export default function MobileLayout({ children }: MobileLayoutProps) {
             </AnimatePresence>
           </div>
 
-          <nav className="h-20 bg-card/90 backdrop-blur-lg border-t border-border flex items-center justify-around px-8 shrink-0">
-            <button
-              onClick={() => setActiveTab('home')}
-              className={`flex flex-col items-center gap-1 px-6 py-2 rounded-xl transition-all ${
-                activeTab === 'home' 
-                  ? 'text-primary' 
-                  : 'text-muted-foreground'
-              }`}
-              data-testid="nav-home"
-            >
-              <motion.div
-                animate={{ scale: activeTab === 'home' ? 1.1 : 1 }}
-                className={`p-2 rounded-full ${activeTab === 'home' ? 'bg-primary/10' : ''}`}
-              >
-                <Home className="w-6 h-6" />
-              </motion.div>
-              <span className="text-xs font-medium">홈</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('profile')}
-              className={`flex flex-col items-center gap-1 px-6 py-2 rounded-xl transition-all ${
-                activeTab === 'profile' 
-                  ? 'text-primary' 
-                  : 'text-muted-foreground'
-              }`}
-              data-testid="nav-profile"
-            >
-              <motion.div
-                animate={{ scale: activeTab === 'profile' ? 1.1 : 1 }}
-                className={`p-2 rounded-full ${activeTab === 'profile' ? 'bg-primary/10' : ''}`}
-              >
-                <User className="w-6 h-6" />
-              </motion.div>
-              <span className="text-xs font-medium">프로필</span>
-            </button>
+          <nav className="h-20 bg-card/90 backdrop-blur-lg border-t border-border flex items-center justify-around px-2 shrink-0">
+            {tabs.map(tab => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-all ${
+                    isActive ? 'text-primary' : 'text-muted-foreground'
+                  }`}
+                  data-testid={`nav-${tab.id}`}
+                >
+                  <motion.div
+                    animate={{ scale: isActive ? 1.1 : 1 }}
+                    className={`p-1.5 rounded-full ${isActive ? 'bg-primary/10' : ''}`}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </motion.div>
+                  <span className="text-[10px] font-medium">{tab.label}</span>
+                </button>
+              );
+            })}
           </nav>
         </div>
       </div>

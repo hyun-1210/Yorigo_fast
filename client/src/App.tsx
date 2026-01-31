@@ -2,19 +2,37 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import MobileLayout from "@/components/MobileLayout";
+import MobileLayout, { TabType } from "@/components/MobileLayout";
 import Home from "@/pages/Home";
+import People from "@/pages/People";
+import Alerts from "@/pages/Alerts";
+import Coach from "@/pages/Coach";
 import Profile from "@/pages/Profile";
 
 function App() {
+  const renderTab = (activeTab: TabType) => {
+    switch (activeTab) {
+      case 'home':
+        return <Home />;
+      case 'people':
+        return <People />;
+      case 'alerts':
+        return <Alerts />;
+      case 'coach':
+        return <Coach />;
+      case 'profile':
+        return <Profile />;
+      default:
+        return <Home />;
+    }
+  };
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
         <MobileLayout>
-          {(activeTab) => (
-            activeTab === 'home' ? <Home /> : <Profile />
-          )}
+          {renderTab}
         </MobileLayout>
       </TooltipProvider>
     </QueryClientProvider>
