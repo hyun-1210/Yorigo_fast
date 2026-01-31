@@ -1,9 +1,6 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { relationshipGroups, getStatusFromSatisfaction, getStatusColor } from '@/lib/data';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { MessageSquare, X, ChevronRight } from 'lucide-react';
+import { relationshipGroups } from '@/lib/data';
 
 interface RelationshipHubProps {
   selectedGroup: string | null;
@@ -26,9 +23,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
     return Math.round(weightedSum);
   }, []);
 
-  const selectedGroupData = selectedGroup 
-    ? relationshipGroups.find(g => g.id === selectedGroup)
-    : null;
+  const selectedGroupData = relationshipGroups.find(g => g.id === selectedGroup);
 
   const nodeCount = 5;
   const angleStep = (2 * Math.PI) / nodeCount;
@@ -57,9 +52,9 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
   const radarPath = dataPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z';
 
   return (
-    <div className="px-5 py-2">
+    <div className="px-5 py-2 flex flex-col h-full">
       <motion.div 
-        className="flex items-center justify-between mb-2"
+        className="flex items-center justify-between mb-1 shrink-0"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.4 }}
@@ -115,8 +110,8 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
         </AnimatePresence>
       </motion.div>
 
-      <div className="relative flex items-center justify-center" style={{ height: '360px' }}>
-        <div className="relative" style={{ width: '360px', height: '360px' }}>
+      <div className="flex-1 relative flex items-center justify-center min-h-0">
+        <div className="relative" style={{ width: '320px', height: '320px' }}>
           <svg 
             className="absolute inset-0 w-full h-full"
             viewBox="0 0 360 360"
@@ -286,7 +281,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
           })}
 
           <motion.div 
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full"
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full"
             style={{
               background: 'linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%)',
               boxShadow: '0 2px 12px rgba(0,0,0,0.1)',
@@ -298,90 +293,6 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
           />
         </div>
       </div>
-
-      <AnimatePresence>
-        {selectedGroupData && (
-          <motion.div
-            initial={{ opacity: 0, y: 16, height: 0 }}
-            animate={{ opacity: 1, y: 0, height: 'auto' }}
-            exit={{ opacity: 0, y: 16, height: 0 }}
-            transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="mt-3"
-          >
-            <div 
-              className="rounded-2xl overflow-hidden p-4"
-              style={{
-                background: 'linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%)',
-                border: '1px solid rgba(255,255,255,0.08)',
-              }}
-            >
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-3">
-                  <div 
-                    className="w-10 h-10 rounded-xl flex items-center justify-center font-semibold text-white"
-                    style={{ 
-                      background: `linear-gradient(135deg, ${selectedGroupData.color} 0%, ${selectedGroupData.color}cc 100%)`,
-                    }}
-                  >
-                    {selectedGroupData.name.charAt(0)}
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-foreground text-[15px]">{selectedGroupData.name}</h3>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-[12px] text-foreground/50">{selectedGroupData.percent}% 비중</span>
-                      <span className="text-foreground/20">·</span>
-                      <Badge 
-                        variant="secondary"
-                        className={`text-[10px] px-1.5 py-0 ${getStatusColor(getStatusFromSatisfaction(selectedGroupData.satisfaction))}`}
-                      >
-                        {getStatusFromSatisfaction(selectedGroupData.satisfaction)}
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-                <button 
-                  onClick={() => onSelectGroup(null)}
-                  className="p-1.5 rounded-full transition-colors hover:bg-white/10"
-                  data-testid="button-close-detail"
-                >
-                  <X className="w-4 h-4 text-foreground/40" />
-                </button>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5 mb-4">
-                {selectedGroupData.members.map((member) => (
-                  <div 
-                    key={member.id}
-                    className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px]"
-                    style={{ 
-                      background: 'rgba(255,255,255,0.06)',
-                    }}
-                  >
-                    <span className="text-foreground/80 font-medium">{member.name}</span>
-                    {member.lastContact !== undefined && member.lastContact > 0 && (
-                      <span className="text-foreground/35">
-                        {member.lastContact}일
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              <Button 
-                className="w-full gap-2 rounded-xl h-11"
-                style={{
-                  background: `linear-gradient(135deg, ${selectedGroupData.color} 0%, ${selectedGroupData.color}dd 100%)`,
-                }}
-                data-testid="button-generate-message"
-              >
-                <MessageSquare className="w-4 h-4" />
-                <span className="font-medium">문자 초안 생성</span>
-                <ChevronRight className="w-4 h-4 ml-auto" />
-              </Button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
