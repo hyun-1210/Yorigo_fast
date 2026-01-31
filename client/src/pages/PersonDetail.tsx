@@ -47,7 +47,7 @@ const contactHistory = [
 
 export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
   const [activeTab, setActiveTab] = useState('overview');
-  const [selectedGoal, setSelectedGoal] = useState<RelationshipGoal | null>(null);
+  const [selectedGoal, setSelectedGoal] = useState<RelationshipGoal>('casual');
   const [chatInput, setChatInput] = useState('');
   const [chatResponse, setChatResponse] = useState<string | null>(null);
   const [isTyping, setIsTyping] = useState(false);
@@ -94,7 +94,7 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
   }
 
   const { person, color, subCategory } = data;
-  const currentGoal = selectedGoal || person.goal || 'casual';
+  const currentGoal = selectedGoal || person.goal;
   const goalInfo = relationshipGoalLabels[currentGoal];
 
   const getContactStatus = () => {
