@@ -34,9 +34,6 @@ export default function Landing() {
           <img src={ongiLogo} alt="ONGI" className="w-full h-full object-cover" />
         </motion.div>
         
-        <h1 className="text-3xl font-bold text-foreground tracking-tight">온기</h1>
-        <p className="text-xs text-foreground/40 tracking-widest mt-1 mb-3">ONGI</p>
-        
         <p className="text-sm text-foreground/50 leading-relaxed">
           소중한 관계를<br />체계적으로 관리하세요
         </p>
