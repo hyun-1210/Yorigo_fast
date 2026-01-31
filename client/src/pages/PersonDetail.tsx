@@ -71,14 +71,14 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
     }, 1000);
   };
 
-  const findPerson = (): { person: Person; color: string } | null => {
+  const findPerson = (): { person: Person; color: string; category: string; subCategory: string } | null => {
     for (const group of relationshipGroups) {
       for (const subCat of group.subCategories) {
         const person = subCat.members.find(m => m.id === personId);
-        if (person) return { person, color: group.color };
+        if (person) return { person, color: group.color, category: group.name, subCategory: subCat.name };
       }
       const person = group.members.find(m => m.id === personId);
-      if (person) return { person, color: group.color };
+      if (person) return { person, color: group.color, category: group.name, subCategory: group.name };
     }
     return null;
   };
@@ -93,7 +93,7 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
     );
   }
 
-  const { person, color } = data;
+  const { person, color, subCategory } = data;
   const currentGoal = selectedGoal || person.goal || 'casual';
   const goalInfo = relationshipGoalLabels[currentGoal];
 
@@ -199,7 +199,7 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <h1 className="text-lg font-bold text-foreground tracking-tight">{person.name}</h1>
-                <span className="text-xs text-foreground/40">{person.role}</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded-md text-foreground/50" style={{ background: `${color}10` }}>{subCategory}</span>
               </div>
               <div className="flex items-center gap-2 mt-1">
                 <div 
@@ -318,26 +318,29 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
         </AnimatePresence>
       </div>
 
-      <div className="flex gap-1 mx-5 mt-3 p-1 rounded-lg shrink-0" style={{ background: 'rgba(0,0,0,0.04)' }}>
-        {tabs.map(tab => (
-          <motion.button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className="flex-1 py-1.5 rounded-md text-[11px] font-semibold transition-all"
-            style={{
-              background: activeTab === tab.id ? 'white' : 'transparent',
-              color: activeTab === tab.id ? color : 'rgba(0,0,0,0.4)',
-              boxShadow: activeTab === tab.id ? '0 2px 6px rgba(0,0,0,0.05)' : 'none',
-            }}
-            whileTap={{ scale: 0.98 }}
-            data-testid={`tab-${tab.id}`}
-          >
-            {tab.label}
-          </motion.button>
-        ))}
-      </div>
+      <div className="flex-1 overflow-y-auto">
+        <div className="sticky top-0 z-10 px-5 pt-3 pb-2 bg-gradient-to-b from-background via-background to-transparent">
+          <div className="flex gap-1 p-1 rounded-lg" style={{ background: 'rgba(0,0,0,0.04)' }}>
+            {tabs.map(tab => (
+              <motion.button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className="flex-1 py-1.5 rounded-md text-[11px] font-semibold transition-all"
+                style={{
+                  background: activeTab === tab.id ? 'white' : 'transparent',
+                  color: activeTab === tab.id ? color : 'rgba(0,0,0,0.4)',
+                  boxShadow: activeTab === tab.id ? '0 2px 6px rgba(0,0,0,0.05)' : 'none',
+                }}
+                whileTap={{ scale: 0.98 }}
+                data-testid={`tab-${tab.id}`}
+              >
+                {tab.label}
+              </motion.button>
+            ))}
+          </div>
+        </div>
 
-      <div className="flex-1 overflow-y-auto px-5 py-3">
+        <div className="px-5 pb-5">
         <AnimatePresence mode="wait">
           {activeTab === 'overview' && (
             <motion.div
@@ -735,6 +738,7 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
             </motion.div>
           )}
         </AnimatePresence>
+        </div>
       </div>
     </div>
   );
