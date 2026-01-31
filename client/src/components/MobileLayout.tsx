@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Home, Users, Bell, Sparkles, User } from 'lucide-react';
+import { Home, Users, LayoutDashboard, Sparkles, User } from 'lucide-react';
 
 export type TabType = 'home' | 'people' | 'alerts' | 'coach' | 'profile';
 
@@ -16,7 +16,7 @@ interface MobileLayoutProps {
 const tabs = [
   { id: 'home' as const, icon: Home, label: '홈' },
   { id: 'people' as const, icon: Users, label: '관계' },
-  { id: 'alerts' as const, icon: Bell, label: '알림' },
+  { id: 'alerts' as const, icon: LayoutDashboard, label: '대시보드' },
   { id: 'coach' as const, icon: Sparkles, label: '코치' },
   { id: 'profile' as const, icon: User, label: '프로필' },
 ];
