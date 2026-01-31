@@ -46,16 +46,34 @@ export default function MobileLayout({ children }: MobileLayoutProps) {
         <div className="h-full flex flex-col overflow-hidden pt-12">
           <header className="absolute top-12 left-0 right-0 z-40 px-5 py-3 bg-background/80 backdrop-blur-md">
             <div className="flex items-center justify-between">
-              <span 
-                className="text-xl font-bold tracking-wide"
-                style={{
-                  color: '#8B5CF6',
-                  fontFamily: 'system-ui, -apple-system, sans-serif',
-                  letterSpacing: '0.05em',
-                }}
-              >
-                ONGI
-              </span>
+              <div className="flex items-center gap-1">
+                <div 
+                  className="w-7 h-7 rounded-lg overflow-hidden"
+                  style={{
+                    filter: 'drop-shadow(0 1px 2px rgba(139,92,246,0.2))',
+                  }}
+                >
+                  <img 
+                    src="/attached_assets/image_1769882677712.png" 
+                    alt="" 
+                    className="w-full h-full object-cover"
+                    style={{
+                      maskImage: 'radial-gradient(circle, black 60%, transparent 100%)',
+                      WebkitMaskImage: 'radial-gradient(circle, black 60%, transparent 100%)',
+                    }}
+                  />
+                </div>
+                <span 
+                  className="text-xl font-bold tracking-wide"
+                  style={{
+                    color: '#8B5CF6',
+                    fontFamily: 'system-ui, -apple-system, sans-serif',
+                    letterSpacing: '0.05em',
+                  }}
+                >
+                  ONGI
+                </span>
+              </div>
               <motion.button
                 onClick={() => setNavState({ tab: 'profile' })}
                 className="w-8 h-8 rounded-full flex items-center justify-center"
