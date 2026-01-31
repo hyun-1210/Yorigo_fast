@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, ChevronDown, TrendingUp, TrendingDown, Minus, Users, Zap, Heart, Plus, X, Lightbulb, Target, BookOpen, Sparkles } from 'lucide-react';
-import { relationshipGroups } from '@/lib/data';
-import type { RelationshipGroup, SubCategory, Person } from '@/lib/data';
+import { relationshipGroups, relationshipGoalLabels } from '@/lib/data';
+import type { RelationshipGroup, SubCategory, Person, RelationshipGoal } from '@/lib/data';
 
 const colorOptions = [
   'hsl(255, 85%, 65%)', 'hsl(200, 85%, 50%)', 'hsl(160, 70%, 45%)', 
@@ -463,6 +463,14 @@ export default function People() {
                       {selectedPerson.person.age && (
                         <span className="text-xs text-foreground/40">· {selectedPerson.person.age}세</span>
                       )}
+                      {selectedPerson.person.goal && (
+                        <span 
+                          className="text-[9px] px-1.5 py-0.5 rounded-full"
+                          style={{ background: `${selectedPerson.color}15`, color: selectedPerson.color }}
+                        >
+                          {relationshipGoalLabels[selectedPerson.person.goal].label}
+                        </span>
+                      )}
                     </div>
                   </div>
                   <motion.button
@@ -475,11 +483,53 @@ export default function People() {
                   </motion.button>
                 </div>
 
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mb-4"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="text-xs font-semibold text-foreground/60">원하는 관계 수준</h4>
+                    <span className="text-[10px] text-foreground/40">이 수준이면 만족!</span>
+                  </div>
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {(Object.keys(relationshipGoalLabels) as RelationshipGoal[]).map((goalKey) => {
+                      const goal = relationshipGoalLabels[goalKey];
+                      const isSelected = selectedPerson.person.goal === goalKey;
+                      return (
+                        <motion.button
+                          key={goalKey}
+                          className="p-2 rounded-xl text-center transition-all"
+                          style={{
+                            background: isSelected ? selectedPerson.color : 'rgba(0,0,0,0.03)',
+                            border: isSelected ? 'none' : '1px solid rgba(0,0,0,0.05)',
+                          }}
+                          whileTap={{ scale: 0.95 }}
+                          data-testid={`goal-${goalKey}`}
+                        >
+                          <span 
+                            className="text-[10px] font-semibold block"
+                            style={{ color: isSelected ? '#fff' : 'rgba(0,0,0,0.5)' }}
+                          >
+                            {goal.label.split(' ')[0]}
+                          </span>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                  {selectedPerson.person.goal && (
+                    <p className="text-[10px] text-foreground/50 mt-2 text-center">
+                      {relationshipGoalLabels[selectedPerson.person.goal].description}
+                    </p>
+                  )}
+                </motion.div>
+
                 {selectedPerson.person.insight ? (
                   <>
                     <motion.div 
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.1 }}
                       className="p-4 rounded-2xl mb-4"
                       style={{
                         background: `linear-gradient(135deg, ${selectedPerson.color}15 0%, ${selectedPerson.color}08 100%)`,

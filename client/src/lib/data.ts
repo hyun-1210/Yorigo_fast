@@ -22,6 +22,21 @@ export interface RelationshipInsight {
   tips?: string[];
 }
 
+export type RelationshipGoal = 
+  | 'minimal'      // 가끔 안부만
+  | 'casual'       // 편하게 연락
+  | 'regular'      // 정기적 만남
+  | 'close'        // 친밀한 관계
+  | 'priority';    // 최우선 관계
+
+export const relationshipGoalLabels: Record<RelationshipGoal, { label: string; description: string; contactDays: number }> = {
+  'minimal': { label: '가끔 안부', description: '명절/생일에 인사하면 OK', contactDays: 90 },
+  'casual': { label: '편하게 연락', description: '한 달에 한 번 연락', contactDays: 30 },
+  'regular': { label: '정기적 만남', description: '2주에 한 번 만남/통화', contactDays: 14 },
+  'close': { label: '친밀한 관계', description: '일주일에 한 번 이상', contactDays: 7 },
+  'priority': { label: '최우선 관계', description: '매일 소통하는 사이', contactDays: 1 },
+};
+
 export interface Person {
   id: string;
   name: string;
@@ -31,6 +46,7 @@ export interface Person {
   satisfaction?: number;
   age?: number;
   insight?: RelationshipInsight;
+  goal?: RelationshipGoal;
 }
 
 export interface Notification {
@@ -82,21 +98,21 @@ export const relationshipGroups: RelationshipGroup[] = [
     color: 'hsl(255, 85%, 65%)',
     subCategories: [
       { id: 'family-origin', name: '원가족', members: [
-        { id: 'mom', name: '엄마', role: '어머니', lastContact: 9, image: momImg, satisfaction: 72, insight: {
+        { id: 'mom', name: '엄마', role: '어머니', lastContact: 9, image: momImg, satisfaction: 72, goal: 'close', insight: {
           title: '어머니와의 정기적인 안부 연락',
           description: '연구에 따르면 주 1회 이상 부모님과 통화하는 성인 자녀는 그렇지 않은 경우보다 부모-자녀 관계 만족도가 35% 높습니다.',
           source: 'Journal of Family Psychology',
           activities: ['주말 영상통화 정기화', '맛집 발견하면 사진 공유', '어릴 적 추억 이야기 나누기'],
           tips: ['바쁘더라도 짧게라도 연락하기', '안부만 묻지 말고 엄마 이야기도 들어주기'],
         }},
-        { id: 'dad', name: '아빠', role: '아버지', lastContact: 5, image: dadImg, satisfaction: 68, insight: {
+        { id: 'dad', name: '아빠', role: '아버지', lastContact: 5, image: dadImg, satisfaction: 68, goal: 'regular', insight: {
           title: '아버지와의 관계 재정립 시기',
           description: '성인이 된 후 아버지와의 관계는 새로운 단계로 발전할 수 있어요. 같은 남성으로서 인생 경험을 공유하면 더 깊은 유대감이 형성됩니다.',
           source: 'American Psychological Association',
           activities: ['함께 등산/낚시 가기', '아빠의 젊은 시절 이야기 듣기', '술 한 잔 하며 대화'],
           tips: ['조언보다는 경험 공유 요청하기', '아빠의 취미에 관심 갖기'],
         }},
-        { id: 'brother', name: '형', role: '형제', lastContact: 14, image: brotherImg, satisfaction: 55, insight: {
+        { id: 'brother', name: '형', role: '형제', lastContact: 14, image: brotherImg, satisfaction: 55, goal: 'casual', insight: {
           title: '성인 형제 관계의 재발견',
           description: '성인이 되면 형제 관계는 선택적 관계가 됩니다. 정기적인 연락으로 어린 시절과는 다른 새로운 우정을 만들 수 있어요.',
           activities: ['한 달에 한 번 점심/저녁 약속', '부모님 관련 역할 분담 논의', '서로의 고민 나누기'],
@@ -104,14 +120,14 @@ export const relationshipGroups: RelationshipGroup[] = [
         }},
       ]},
       { id: 'family-mine', name: '내 가정', members: [
-        { id: 'wife', name: '아내', role: '배우자', lastContact: 0, image: wifeImg, satisfaction: 85, insight: {
+        { id: 'wife', name: '아내', role: '배우자', lastContact: 0, image: wifeImg, satisfaction: 85, goal: 'priority', insight: {
           title: '배우자와의 깊은 대화가 필요한 시기',
           description: '결혼 생활 7년차에는 일상에 매몰되기 쉬워요. 연구에 따르면 이 시기에 주 1회 이상 30분 깊은 대화를 나누는 부부의 만족도가 40% 더 높습니다.',
           source: 'Gottman Institute 2023',
           activities: ['주말 데이트 계획하기', '서로의 꿈 이야기 나누기', '함께 새로운 취미 시작하기'],
           tips: ['비난 대신 "나는~"으로 시작하는 표현 사용', '하루 중 스마트폰 없는 시간 만들기'],
         }},
-        { id: 'son', name: '아들', role: '자녀', lastContact: 0, image: sonImg, satisfaction: 90, age: 14, insight: {
+        { id: 'son', name: '아들', role: '자녀', lastContact: 0, image: sonImg, satisfaction: 90, age: 14, goal: 'priority', insight: {
           title: '사춘기 자녀와의 관계 황금기',
           description: '14세는 뇌의 전두엽이 급격히 발달하는 시기예요. 하버드 연구에 따르면 이 시기에 아버지와 함께하는 활동이 아이의 자존감과 학업 성취에 결정적 영향을 미칩니다.',
           source: 'Harvard Graduate School of Education',
@@ -120,8 +136,8 @@ export const relationshipGroups: RelationshipGroup[] = [
         }},
       ]},
       { id: 'family-extended', name: '확장가족', members: [
-        { id: 'father-in-law', name: '장인어른', role: '장인', lastContact: 30, image: fatherInLawImg, satisfaction: 70 },
-        { id: 'mother-in-law', name: '장모님', role: '장모', lastContact: 14, image: motherInLawImg, satisfaction: 75 },
+        { id: 'father-in-law', name: '장인어른', role: '장인', lastContact: 30, image: fatherInLawImg, satisfaction: 70, goal: 'casual' },
+        { id: 'mother-in-law', name: '장모님', role: '장모', lastContact: 14, image: motherInLawImg, satisfaction: 75, goal: 'regular' },
       ]},
     ],
     members: [],
@@ -155,7 +171,7 @@ export const relationshipGroups: RelationshipGroup[] = [
     color: 'hsl(340, 85%, 60%)',
     subCategories: [
       { id: 'lover-current', name: '현재', members: [
-        { id: 'gf', name: '수진', role: '여자친구', lastContact: 21, image: girlfriendImg, satisfaction: 42, insight: {
+        { id: 'gf', name: '수진', role: '여자친구', lastContact: 21, image: girlfriendImg, satisfaction: 42, goal: 'close', insight: {
           title: '연락 공백 해소가 시급해요',
           description: '21일간 연락이 없었어요. 연구에 따르면 연인 사이 2주 이상 의미 있는 대화가 없으면 관계 만족도가 급격히 하락합니다.',
           source: 'Journal of Social and Personal Relationships',
