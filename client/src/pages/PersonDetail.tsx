@@ -994,21 +994,19 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
                       border: `1px solid ${color}15`,
                     }}
                   >
-                    <div className="flex items-start gap-3 mb-3">
+                    <div className="flex flex-col items-center text-center mb-3">
                       <div 
-                        className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                        className="w-10 h-10 rounded-xl flex items-center justify-center mb-2"
                         style={{ background: `linear-gradient(135deg, ${color} 0%, ${color}cc 100%)` }}
                       >
                         <Sparkles className="w-5 h-5 text-white" />
                       </div>
-                      <div>
-                        <h3 className="font-bold text-sm text-foreground">{person.insight.title}</h3>
-                        {person.insight.source && (
-                          <span className="text-[10px] text-foreground/40">{person.insight.source}</span>
-                        )}
-                      </div>
+                      <h3 className="font-bold text-sm text-foreground">{person.insight.title}</h3>
+                      {person.insight.source && (
+                        <span className="text-[10px] text-foreground/40">{person.insight.source}</span>
+                      )}
                     </div>
-                    <p className="text-[13px] text-foreground/70 leading-relaxed">
+                    <p className="text-[13px] text-foreground/70 leading-relaxed text-center">
                       {person.insight.description}
                     </p>
                   </div>
