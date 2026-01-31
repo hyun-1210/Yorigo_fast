@@ -208,6 +208,29 @@ export default function Coach() {
         </AnimatePresence>
 
         <div className="space-y-3">
+          {messages.length === 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center py-8"
+            >
+              <div 
+                className="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(139,92,246,0.15) 0%, rgba(236,72,153,0.1) 100%)',
+                }}
+              >
+                <Sparkles className="w-7 h-7 text-violet-400" />
+              </div>
+              <h3 className="text-[13px] font-semibold text-foreground/70 mb-1">
+                ONGI AI 코치와 대화를 시작하세요
+              </h3>
+              <p className="text-[11px] text-foreground/40 leading-relaxed px-4">
+                관계 고민이나 조언이 필요할 때<br />
+                언제든 물어보세요
+              </p>
+            </motion.div>
+          )}
           <AnimatePresence>
             {messages.map((message, index) => (
               <motion.div
