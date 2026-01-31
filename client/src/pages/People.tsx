@@ -234,7 +234,7 @@ export default function People({ onSelectPerson, groups: apiGroups }: PeopleProp
   };
 
   return (
-    <div className="h-full flex flex-col overflow-hidden">
+    <div className="h-full flex flex-col overflow-hidden relative">
       <div className="px-5 pt-3 pb-3 shrink-0">
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -789,7 +789,7 @@ export default function People({ onSelectPerson, groups: apiGroups }: PeopleProp
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] flex items-center justify-center px-4"
+            className="absolute inset-0 z-[60] flex items-center justify-center px-4"
             onClick={() => setShowEventModal(false)}
           >
             <div 
