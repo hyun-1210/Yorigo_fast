@@ -428,9 +428,11 @@ export default function Coach() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+            onFocus={() => inputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
             placeholder="#그룹 @이름으로 질문하세요"
             className="flex-1 bg-transparent text-[12px] text-foreground placeholder:text-foreground/35 focus:outline-none"
             data-testid="coach-input"
+            autoFocus
           />
           <motion.button
             onClick={handleSend}
