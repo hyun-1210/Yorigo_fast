@@ -4,8 +4,13 @@ import { Home, Users, Bell, Sparkles, User } from 'lucide-react';
 
 export type TabType = 'home' | 'people' | 'alerts' | 'coach' | 'profile';
 
+export interface NavigationState {
+  tab: TabType;
+  personId?: string;
+}
+
 interface MobileLayoutProps {
-  children: (activeTab: TabType, setActiveTab: (tab: TabType) => void) => React.ReactNode;
+  children: (navState: NavigationState, setNavState: (state: NavigationState) => void) => React.ReactNode;
 }
 
 const tabs = [
@@ -17,7 +22,8 @@ const tabs = [
 ];
 
 export default function MobileLayout({ children }: MobileLayoutProps) {
-  const [activeTab, setActiveTab] = useState<TabType>('home');
+  const [navState, setNavState] = useState<NavigationState>({ tab: 'home' });
+  const activeTab = navState.tab;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 flex items-center justify-center p-4">
@@ -47,14 +53,14 @@ export default function MobileLayout({ children }: MobileLayoutProps) {
           <div className="flex-1 overflow-y-auto overflow-x-hidden pt-12">
             <AnimatePresence mode="wait">
               <motion.div
-                key={activeTab}
+                key={`${activeTab}-${navState.personId || ''}`}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.2 }}
                 className="h-full"
               >
-                {children(activeTab, setActiveTab)}
+                {children(navState, setNavState)}
               </motion.div>
             </AnimatePresence>
           </div>
@@ -67,7 +73,7 @@ export default function MobileLayout({ children }: MobileLayoutProps) {
               return (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => setNavState({ tab: tab.id })}
                   className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-all ${
                     isActive ? 'text-primary' : 'text-muted-foreground'
                   }`}

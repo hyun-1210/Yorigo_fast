@@ -11,7 +11,11 @@ const colorOptions = [
   'hsl(120, 60%, 45%)', 'hsl(220, 80%, 55%)', 'hsl(60, 70%, 50%)',
 ];
 
-export default function People() {
+interface PeopleProps {
+  onSelectPerson?: (personId: string) => void;
+}
+
+export default function People({ onSelectPerson }: PeopleProps) {
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set(['family', 'work']));
   const [showAddModal, setShowAddModal] = useState(false);
@@ -73,6 +77,7 @@ export default function People() {
           }}
           whileHover={{ x: 4 }}
           whileTap={{ scale: 0.99 }}
+          onClick={() => onSelectPerson?.(person.id)}
           data-testid={`person-card-${person.id}`}
         >
           <div className="flex items-center gap-2.5">
