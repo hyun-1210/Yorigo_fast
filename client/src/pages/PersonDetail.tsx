@@ -3,10 +3,29 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ChevronLeft, Phone, MessageCircle, Calendar, Gift, Heart, 
   Sparkles, Target, Lightbulb, Clock, Edit2, MoreHorizontal, 
-  Bell, Send, Bot, Check, ArrowRight
+  Bell, Send, Bot, Check, ArrowRight, Brain, User, Cpu
 } from 'lucide-react';
 import { relationshipGroups, relationshipGoalLabels } from '@/lib/data';
-import type { Person, RelationshipGoal } from '@/lib/data';
+import type { Person, RelationshipGoal, PersonMBTI } from '@/lib/data';
+
+const mbtiDescriptions: Record<string, { label: string; color: string }> = {
+  'INTJ': { label: '전략가', color: '#8B5CF6' },
+  'INTP': { label: '논리술사', color: '#6366F1' },
+  'ENTJ': { label: '통솔자', color: '#7C3AED' },
+  'ENTP': { label: '변론가', color: '#8B5CF6' },
+  'INFJ': { label: '옹호자', color: '#10B981' },
+  'INFP': { label: '중재자', color: '#14B8A6' },
+  'ENFJ': { label: '선도자', color: '#059669' },
+  'ENFP': { label: '활동가', color: '#10B981' },
+  'ISTJ': { label: '현실주의자', color: '#3B82F6' },
+  'ISFJ': { label: '수호자', color: '#0EA5E9' },
+  'ESTJ': { label: '경영자', color: '#2563EB' },
+  'ESFJ': { label: '집정관', color: '#3B82F6' },
+  'ISTP': { label: '장인', color: '#F59E0B' },
+  'ISFP': { label: '모험가', color: '#F97316' },
+  'ESTP': { label: '사업가', color: '#EAB308' },
+  'ESFP': { label: '연예인', color: '#F59E0B' },
+};
 
 interface PersonDetailProps {
   personId: string;
@@ -411,6 +430,133 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
                   })}
                 </div>
               </div>
+
+              {person.mbti && (
+                <div 
+                  className="p-4 rounded-2xl"
+                  style={{ 
+                    background: 'rgba(255,255,255,0.8)',
+                    boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
+                    border: '1px solid rgba(0,0,0,0.04)',
+                  }}
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <Brain className="w-4 h-4" style={{ color }} />
+                      <span className="text-xs font-semibold text-foreground/50">MBTI 성격 유형</span>
+                    </div>
+                    <Edit2 className="w-3.5 h-3.5 text-foreground/25" />
+                  </div>
+                  
+                  <div className="space-y-3">
+                    {person.mbti.userInput && (
+                      <div className="flex items-center justify-between p-3 rounded-xl" style={{ background: 'rgba(0,0,0,0.02)' }}>
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${color}15` }}>
+                            <User className="w-4 h-4" style={{ color }} />
+                          </div>
+                          <div>
+                            <span className="text-[10px] text-foreground/40 block">내가 생각하는</span>
+                            <span className="text-xs font-medium text-foreground/70">직접 입력</span>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <span 
+                            className="text-sm font-bold"
+                            style={{ color: mbtiDescriptions[person.mbti.userInput]?.color || color }}
+                          >
+                            {person.mbti.userInput}
+                          </span>
+                          <span className="text-[10px] text-foreground/40 block">
+                            {mbtiDescriptions[person.mbti.userInput]?.label || ''}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {person.mbti.claimed && (
+                      <div className="flex items-center justify-between p-3 rounded-xl" style={{ background: 'rgba(0,0,0,0.02)' }}>
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'rgba(236,72,153,0.1)' }}>
+                            <MessageCircle className="w-4 h-4 text-pink-500" />
+                          </div>
+                          <div>
+                            <span className="text-[10px] text-foreground/40 block">본인이 주장하는</span>
+                            <span className="text-xs font-medium text-foreground/70">{person.name}님 주장</span>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <span 
+                            className="text-sm font-bold"
+                            style={{ color: mbtiDescriptions[person.mbti.claimed]?.color || '#EC4899' }}
+                          >
+                            {person.mbti.claimed}
+                          </span>
+                          <span className="text-[10px] text-foreground/40 block">
+                            {mbtiDescriptions[person.mbti.claimed]?.label || ''}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {person.mbti.aiAnalyzed && (
+                      <div 
+                        className="flex items-center justify-between p-3 rounded-xl"
+                        style={{ 
+                          background: `linear-gradient(135deg, ${color}08 0%, ${color}04 100%)`,
+                          border: `1px solid ${color}15`,
+                        }}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <div 
+                            className="w-8 h-8 rounded-lg flex items-center justify-center"
+                            style={{ background: `linear-gradient(135deg, ${color} 0%, ${color}cc 100%)` }}
+                          >
+                            <Cpu className="w-4 h-4 text-white" />
+                          </div>
+                          <div>
+                            <span className="text-[10px] text-foreground/40 block">AI가 분석한</span>
+                            <span className="text-xs font-medium text-foreground/70">대화 기반 분석</span>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="flex items-center gap-1.5">
+                            <span 
+                              className="text-sm font-bold"
+                              style={{ color: mbtiDescriptions[person.mbti.aiAnalyzed]?.color || color }}
+                            >
+                              {person.mbti.aiAnalyzed}
+                            </span>
+                            {person.mbti.aiConfidence && (
+                              <span 
+                                className="text-[9px] px-1.5 py-0.5 rounded font-medium"
+                                style={{ background: `${color}15`, color }}
+                              >
+                                {person.mbti.aiConfidence}%
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[10px] text-foreground/40 block">
+                            {mbtiDescriptions[person.mbti.aiAnalyzed]?.label || ''}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {person.mbti.userInput !== person.mbti.claimed && person.mbti.claimed && (
+                    <div 
+                      className="mt-3 p-2.5 rounded-lg flex items-start gap-2"
+                      style={{ background: 'rgba(251,191,36,0.08)' }}
+                    >
+                      <Lightbulb className="w-3.5 h-3.5 text-amber-500 mt-0.5 shrink-0" />
+                      <p className="text-[11px] text-amber-700/80 leading-relaxed">
+                        본인이 주장하는 MBTI와 다르게 보이시나요? 대화를 통해 AI가 더 정확히 분석해드릴게요.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div 
                 className="p-4 rounded-2xl"
