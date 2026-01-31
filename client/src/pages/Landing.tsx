@@ -27,8 +27,8 @@ export default function Landing() {
               <Sparkles className="w-10 h-10 text-white" />
             </div>
             
-            <h1 className="text-2xl font-bold text-foreground mb-2">ANBU</h1>
-            <p className="text-sm text-foreground/60 mb-1">관계 코치</p>
+            <h1 className="text-2xl font-bold text-foreground mb-2">온기</h1>
+            <p className="text-sm text-foreground/60 mb-1">ONGI</p>
             <p className="text-xs text-foreground/40">소중한 관계를 체계적으로 관리하세요</p>
           </motion.div>
 

@@ -1,4 +1,4 @@
-# Relationship Coach - 관계 코치
+# 온기 ONGI - 관계 관리 앱
 
 ## Overview
 

@@ -355,7 +355,7 @@ export default function Profile() {
       </div>
 
       <div className="px-4 py-4 text-center">
-        <p className="text-[10px] text-foreground/30">ANBU v1.0.0</p>
+        <p className="text-[10px] text-foreground/30">ONGI v1.0.0</p>
       </div>
     </div>
   );

@@ -47,7 +47,7 @@ export default function MobileLayout({ children }: MobileLayoutProps) {
           <header className="absolute top-12 left-0 right-0 z-40 px-5 py-3 bg-background/80 backdrop-blur-md">
             <div className="flex items-center">
               <span className="text-xl font-bold bg-gradient-to-r from-purple-500 via-violet-500 to-purple-600 bg-clip-text text-transparent tracking-tight">
-                ANBU
+                온기
               </span>
             </div>
           </header>

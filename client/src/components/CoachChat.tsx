@@ -86,7 +86,7 @@ export default function CoachChat() {
       <Card className="overflow-hidden">
         <CardHeader className="p-4 pb-2 flex flex-row items-center gap-2">
           <Sparkles className="w-5 h-5 text-primary" />
-          <h2 className="font-semibold text-foreground">관계 코치와 대화</h2>
+          <h2 className="font-semibold text-foreground">온기 코치와 대화</h2>
         </CardHeader>
         <CardContent className="p-4 pt-2">
           <div 

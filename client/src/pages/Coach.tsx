@@ -115,7 +115,7 @@ export default function Coach() {
             <Sparkles className="w-4 h-4 text-white" />
           </div>
           <div className="flex-1 min-w-0">
-            <h1 className="text-[13px] font-bold text-foreground">AI 관계 코치</h1>
+            <h1 className="text-[13px] font-bold text-foreground">온기 AI 코치</h1>
             <p className="text-[10px] text-foreground/50">관계 고민 상담</p>
           </div>
           <motion.button
