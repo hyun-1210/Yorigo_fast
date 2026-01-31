@@ -25,8 +25,16 @@ export default function MobileLayout({ children }: MobileLayoutProps) {
           <div className="w-3 h-3 rounded-full bg-slate-700 mr-8" />
         </div>
         
-        <div className="h-full flex flex-col overflow-hidden pt-6">
-          <div className="flex-1 overflow-y-auto overflow-x-hidden">
+        <div className="h-full flex flex-col overflow-hidden pt-12">
+          <header className="absolute top-12 left-0 right-0 z-40 px-5 py-3 bg-background/80 backdrop-blur-md">
+            <div className="flex items-center">
+              <span className="text-xl font-bold bg-gradient-to-r from-purple-500 via-violet-500 to-purple-600 bg-clip-text text-transparent tracking-tight">
+                ANBU
+              </span>
+            </div>
+          </header>
+          
+          <div className="flex-1 overflow-y-auto overflow-x-hidden pt-12">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
