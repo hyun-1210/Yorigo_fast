@@ -359,7 +359,7 @@ export default function Coach() {
                       exit={{ opacity: 0, x: -10 }}
                       className="space-y-2"
                     >
-                      {sortedEvents.slice(0, 5).map((event, idx) => {
+                      {sortedEvents.map((event, idx) => {
                         const EventIcon = eventTypeIcons[event.type] || Calendar;
                         const eventColor = eventTypeColors[event.type];
                         const groupColor = relationshipGroups.find(g => g.id === event.groupId)?.color || '#6B7280';
@@ -418,17 +418,6 @@ export default function Coach() {
                         );
                       })}
                       
-                      {sortedEvents.length > 5 && (
-                        <motion.button
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          className="w-full py-2 text-[11px] font-medium text-violet-600 text-center rounded-lg"
-                          style={{ background: 'rgba(139,92,246,0.08)' }}
-                          whileTap={{ scale: 0.98 }}
-                        >
-                          더 보기 (+{sortedEvents.length - 5})
-                        </motion.button>
-                      )}
                     </motion.div>
                   )}
                 </AnimatePresence>
