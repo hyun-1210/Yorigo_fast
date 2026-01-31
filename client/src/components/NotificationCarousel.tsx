@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { notifications as staticNotifications, relationshipGroups as staticGroups, Notification, RelationshipGroup } from '@/lib/data';
-import { ChevronRight, Mail, Heart, BookOpen, BarChart3, Gift, MessageSquare } from 'lucide-react';
+import { ChevronRight, Mail, Heart, BookOpen, BarChart3, Gift, MessageSquare, Phone, Users, Target, Compass, Send, Calendar, Briefcase, Clock, MessageCircle, Reply, AlertTriangle, AlertCircle, TrendingDown, Cake, HelpCircle, Sunset, Moon, Sun, Trophy, Award, Star, Zap } from 'lucide-react';
 
 export interface NotificationContext {
   message: string;
@@ -17,16 +17,40 @@ interface NotificationCarouselProps {
   groups?: RelationshipGroup[];
 }
 
+const iconMap: Record<string, any> = {
+  'mail': Mail,
+  'heart': Heart,
+  'book-open': BookOpen,
+  'bar-chart': BarChart3,
+  'gift': Gift,
+  'phone': Phone,
+  'users': Users,
+  'target': Target,
+  'compass': Compass,
+  'send': Send,
+  'calendar': Calendar,
+  'briefcase': Briefcase,
+  'clock': Clock,
+  'message-circle': MessageCircle,
+  'reply': Reply,
+  'alert-triangle': AlertTriangle,
+  'alert-circle': AlertCircle,
+  'trending-down': TrendingDown,
+  'cake': Cake,
+  'help-circle': HelpCircle,
+  'sunset': Sunset,
+  'moon': Moon,
+  'sun': Sun,
+  'trophy': Trophy,
+  'award': Award,
+  'star': Star,
+  'zap': Zap,
+};
+
 const getNotificationIcon = (iconType: string) => {
   const iconClass = "w-4 h-4";
-  switch (iconType) {
-    case 'mail': return <Mail className={iconClass} />;
-    case 'heart': return <Heart className={iconClass} />;
-    case 'book-open': return <BookOpen className={iconClass} />;
-    case 'bar-chart': return <BarChart3 className={iconClass} />;
-    case 'gift': return <Gift className={iconClass} />;
-    default: return <MessageSquare className={iconClass} />;
-  }
+  const Icon = iconMap[iconType] || MessageSquare;
+  return <Icon className={iconClass} />;
 };
 
 export default function NotificationCarousel({ filterGroupId, onViewAll, onNotificationChange, notifications: apiNotifications, groups: apiGroups }: NotificationCarouselProps) {

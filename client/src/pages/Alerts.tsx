@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, Mail, Heart, BookOpen, BarChart3, Gift, Check, ChevronRight, AlertTriangle, Clock, Sparkles, X, Calendar, MessageSquare, TrendingUp, User, CalendarDays, Cake, PartyPopper, Users, Briefcase, HeartHandshake, GraduationCap, Globe, Archive, LayoutDashboard, Plus, Repeat } from 'lucide-react';
+import { Bell, Mail, Heart, BookOpen, BarChart3, Gift, Check, ChevronRight, AlertTriangle, Clock, Sparkles, X, Calendar, MessageSquare, TrendingUp, User, CalendarDays, Cake, PartyPopper, Users, Briefcase, HeartHandshake, GraduationCap, Globe, Archive, LayoutDashboard, Plus, Repeat, Phone, Target, Compass, Send, MessageCircle, Reply, AlertCircle, TrendingDown, HelpCircle, Sunset, Moon, Sun, Trophy, Award, Star, Zap } from 'lucide-react';
 import { notifications as staticNotifications, relationshipGroups as staticRelationshipGroups, upcomingEvents as staticUpcomingEvents } from '@/lib/data';
 import type { Notification, RelationshipGroup, UpcomingEvent } from '@/lib/data';
 import { useLocation } from 'wouter';
@@ -19,11 +19,43 @@ const categoryIcons: Record<string, any> = {
 };
 
 const iconMap: Record<string, any> = {
+  // 기본
   'mail': Mail,
   'heart': Heart,
   'book-open': BookOpen,
   'bar-chart': BarChart3,
   'gift': Gift,
+  // 관계 유지
+  'phone': Phone,
+  'users': Users,
+  // 목표 대비 괴리
+  'target': Target,
+  'compass': Compass,
+  // 행동 제안
+  'send': Send,
+  'calendar': Calendar,
+  'briefcase': Briefcase,
+  // 답장 미루기 방지
+  'clock': Clock,
+  'message-circle': MessageCircle,
+  'reply': Reply,
+  // 관계 위험 신호
+  'alert-triangle': AlertTriangle,
+  'alert-circle': AlertCircle,
+  'trending-down': TrendingDown,
+  // 중요한 날 대비
+  'cake': Cake,
+  // 감정 체크 질문
+  'help-circle': HelpCircle,
+  // 하루 회고
+  'sunset': Sunset,
+  'moon': Moon,
+  'sun': Sun,
+  // 관계 리워드
+  'trophy': Trophy,
+  'award': Award,
+  'star': Star,
+  'zap': Zap,
 };
 
 const eventTypeIcons: Record<string, any> = {
