@@ -905,7 +905,7 @@ export default function Alerts({ initialTab = 'overview' }: AlertsProps) {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => setShowAddEventModal(true)}
-          className="absolute bottom-3 right-4 w-14 h-14 rounded-full flex items-center justify-center shadow-lg z-40"
+          className="absolute bottom-5 right-4 w-14 h-14 rounded-full flex items-center justify-center shadow-lg z-40"
           style={{
             background: 'linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%)',
             boxShadow: '0 8px 24px rgba(139,92,246,0.4)',
