@@ -84,7 +84,8 @@ export default function ChatInput({ onNavigateToCoach, notificationContext }: Ch
         <motion.div
           className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
           style={{
-            background: 'linear-gradient(135deg, rgba(167,139,250,0.25) 0%, rgba(96,165,250,0.15) 100%)',
+            background: 'linear-gradient(135deg, #8B5CF6 0%, #A855F7 50%, #7C3AED 100%)',
+            boxShadow: '0 2px 8px rgba(139, 92, 246, 0.4)',
           }}
           animate={isFocused ? {
             boxShadow: [
