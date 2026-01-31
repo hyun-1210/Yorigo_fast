@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { Plus } from 'lucide-react';
 import RelationshipHub from '@/components/RelationshipHub';
 import NotificationCarousel, { NotificationContext } from '@/components/NotificationCarousel';
 import ChatInput from '@/components/ChatInput';
+import AddPersonModal from '@/components/AddPersonModal';
 import { NavigationState } from '@/components/MobileLayout';
 import { useRelationships, useNotifications, useSeedDemoData } from '@/hooks/useRelationships';
 import { useProfile } from '@/hooks/useProfile';
@@ -20,6 +23,7 @@ interface HomeProps {
 export default function Home({ onNavigate }: HomeProps) {
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [currentNotification, setCurrentNotification] = useState<NotificationContext | null>(null);
+  const [showAddPersonModal, setShowAddPersonModal] = useState(false);
   
   const { data: profile } = useProfile();
   const { data: apiGroups, isLoading: groupsLoading } = useRelationships();
@@ -41,7 +45,7 @@ export default function Home({ onNavigate }: HomeProps) {
 
 
   return (
-    <div className="h-full flex flex-col overflow-hidden">
+    <div className="h-full flex flex-col overflow-hidden relative">
       <div className="flex-1 flex flex-col min-h-0">
         <RelationshipHub 
           selectedGroup={selectedGroup}
@@ -68,6 +72,25 @@ export default function Home({ onNavigate }: HomeProps) {
           notificationContext={currentNotification}
         />
       </div>
+
+      <motion.button
+        onClick={() => setShowAddPersonModal(true)}
+        className="absolute bottom-24 right-4 w-12 h-12 rounded-full flex items-center justify-center shadow-lg z-30"
+        style={{
+          background: 'linear-gradient(135deg, hsl(255, 85%, 65%) 0%, hsl(280, 85%, 55%) 100%)',
+        }}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        data-testid="button-add-person-fab"
+      >
+        <Plus className="w-6 h-6 text-white" />
+      </motion.button>
+
+      <AddPersonModal
+        isOpen={showAddPersonModal}
+        onClose={() => setShowAddPersonModal(false)}
+        preselectedGroupId={selectedGroup || undefined}
+      />
     </div>
   );
 }
