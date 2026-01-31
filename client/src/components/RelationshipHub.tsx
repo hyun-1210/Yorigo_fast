@@ -342,47 +342,40 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup, selected
               transition={{ duration: 0.4, delay: 0.25 }}
             />
 
-            <motion.path
-              d={radarPath}
-              fill="url(#radarFillGradient)"
-              stroke="none"
-              filter="url(#radarGlow)"
-              style={{ transformOrigin: 'center' }}
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ 
-                opacity: [0.85, 1, 0.85],
-                scale: [0.98, 1.02, 0.98],
-              }}
-              transition={{ 
-                opacity: { duration: 3, repeat: Infinity, ease: "easeInOut" },
-                scale: { duration: 4, repeat: Infinity, ease: "easeInOut" },
-              }}
-            />
-            
-            <motion.path
-              d={radarPath}
-              fill="url(#innerGlowGradient)"
-              stroke="url(#radarStrokeGradient)"
-              strokeWidth="2.5"
-              strokeLinejoin="round"
-              filter="url(#softGlow)"
-              style={{ transformOrigin: 'center' }}
+            <motion.g
+              style={{ transformOrigin: '140px 140px' }}
               initial={{ opacity: 0, scale: 0.6 }}
               animate={{ 
                 opacity: 1,
-                scale: [0.99, 1.01, 0.99],
-                filter: [
-                  'url(#softGlow) brightness(1)',
-                  'url(#softGlow) brightness(1.1)',
-                  'url(#softGlow) brightness(1)',
-                ],
+                scale: [1, 1.03, 1],
               }}
               transition={{ 
-                opacity: { duration: 0.7, delay: 0.35 },
-                scale: { duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 },
-                filter: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+                opacity: { duration: 0.7, delay: 0.3 },
+                scale: { duration: 4, repeat: Infinity, ease: "easeInOut" },
               }}
-            />
+            >
+              <motion.path
+                d={radarPath}
+                fill="url(#radarFillGradient)"
+                stroke="none"
+                filter="url(#radarGlow)"
+                animate={{ 
+                  opacity: [0.7, 1, 0.7],
+                }}
+                transition={{ 
+                  opacity: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+                }}
+              />
+              
+              <motion.path
+                d={radarPath}
+                fill="url(#innerGlowGradient)"
+                stroke="url(#radarStrokeGradient)"
+                strokeWidth="2.5"
+                strokeLinejoin="round"
+                filter="url(#softGlow)"
+              />
+            </motion.g>
 
             {dataPoints.map((point, index) => {
               const isSelected = selectedGroup === point.group.id;
