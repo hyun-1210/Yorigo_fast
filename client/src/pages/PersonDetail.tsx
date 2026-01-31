@@ -303,14 +303,34 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
     setCurrentConversation([]);
   };
 
+  // Helper to find insight from static demo data by name (since API IDs differ from demo IDs)
+  const findStaticInsightByName = (name: string) => {
+    for (const group of staticRelationshipGroups) {
+      for (const subCat of group.subCategories) {
+        const person = subCat.members.find(m => m.name === name);
+        if (person?.insight) return person.insight;
+      }
+      const person = group.members.find(m => m.name === name);
+      if (person?.insight) return person.insight;
+    }
+    return null;
+  };
+
   const findPerson = (): { person: Person; color: string; category: string; subCategory: string } | null => {
     for (const group of relationshipGroups) {
       for (const subCat of group.subCategories) {
         const person = subCat.members.find(m => m.id === personId);
-        if (person) return { person, color: group.color, category: group.name, subCategory: subCat.name };
+        if (person) {
+          // Merge insight from static data if not present in API data (match by name)
+          const mergedPerson = person.insight ? person : { ...person, insight: findStaticInsightByName(person.name) };
+          return { person: mergedPerson, color: group.color, category: group.name, subCategory: subCat.name };
+        }
       }
       const person = group.members.find(m => m.id === personId);
-      if (person) return { person, color: group.color, category: group.name, subCategory: group.name };
+      if (person) {
+        const mergedPerson = person.insight ? person : { ...person, insight: findStaticInsightByName(person.name) };
+        return { person: mergedPerson, color: group.color, category: group.name, subCategory: group.name };
+      }
     }
     return null;
   };
