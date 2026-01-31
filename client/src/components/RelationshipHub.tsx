@@ -231,7 +231,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
             const colors = nodeColors[index];
             const isActive = isSelected || isHovered;
             
-            const labelOffset = 35;
+            const labelOffset = 18;
             const labelX = centerX + Math.cos(point.angle) * (maxRadius + labelOffset);
             const labelY = centerY + Math.sin(point.angle) * (maxRadius + labelOffset);
             
