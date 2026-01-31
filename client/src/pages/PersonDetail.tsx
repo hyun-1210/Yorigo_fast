@@ -102,8 +102,11 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedGoal, setSelectedGoal] = useState<RelationshipGoal | null>(null);
   const [chatInput, setChatInput] = useState('');
-  const [chatResponse, setChatResponse] = useState<string | null>(null);
   const [isTyping, setIsTyping] = useState(false);
+  
+  // Active conversation state
+  const [showChatPanel, setShowChatPanel] = useState(false);
+  const [currentConversation, setCurrentConversation] = useState<{query: string; response: string | null}[]>([]);
   
   // AI Chat History state
   const [showChatHistory, setShowChatHistory] = useState(false);
@@ -138,8 +141,12 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
   const handleAskAI = () => {
     if (!chatInput.trim()) return;
     const userQuery = chatInput.trim();
+    
+    // Open chat panel and add user message
+    setShowChatPanel(true);
+    setCurrentConversation(prev => [...prev, { query: userQuery, response: null }]);
     setIsTyping(true);
-    setChatResponse(null);
+    setChatInput('');
     
     setTimeout(() => {
       const responses: Record<string, string> = {
@@ -150,9 +157,16 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
         'gf': `지금 솔직한 대화가 필요한 시점이에요. 변명보다 진심 어린 사과로 시작해보세요.`,
       };
       const response = responses[personId] || `이 관계에서 가장 중요한 건 진심을 담아 소통하는 거예요.`;
-      setChatResponse(response);
+      
+      // Update the last message with response
+      setCurrentConversation(prev => {
+        const updated = [...prev];
+        if (updated.length > 0) {
+          updated[updated.length - 1] = { ...updated[updated.length - 1], response };
+        }
+        return updated;
+      });
       setIsTyping(false);
-      setChatInput('');
       
       // Save to history
       const newSession: PersonChatSession = {
@@ -164,6 +178,11 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
       };
       setPersonChatHistory(prev => [newSession, ...prev]);
     }, 1000);
+  };
+  
+  const closeChatPanel = () => {
+    setShowChatPanel(false);
+    setCurrentConversation([]);
   };
 
   const findPerson = (): { person: Person; color: string; category: string; subCategory: string } | null => {
@@ -953,43 +972,164 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
             <Send className="w-3.5 h-3.5" style={{ color: chatInput.trim() ? '#fff' : 'rgba(139,92,246,0.5)' }} />
           </motion.button>
 
-          <AnimatePresence>
-            {(isTyping || chatResponse) && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="overflow-hidden px-3 pb-2"
-              >
+          </div>
+      </div>
+      
+      {/* Chat Conversation Panel */}
+      <AnimatePresence>
+        {showChatPanel && (
+          <motion.div
+            initial={{ opacity: 0, y: 100 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 100 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            className="absolute bottom-0 left-0 right-0 z-40"
+            style={{ height: '60%' }}
+          >
+            <div 
+              className="h-full rounded-t-[28px] overflow-hidden flex flex-col"
+              style={{
+                background: 'linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(248,250,252,0.96) 100%)',
+                boxShadow: '0 -8px 32px rgba(139,92,246,0.2), inset 0 1px 0 rgba(255,255,255,0.8)',
+                border: '1px solid rgba(139,92,246,0.15)',
+                backdropFilter: 'blur(20px)',
+              }}
+            >
+              {/* Chat Header */}
+              <div className="px-4 pt-3 pb-2 flex items-center justify-between border-b border-violet-100/50">
+                <div className="flex items-center gap-2">
+                  <div 
+                    className="w-7 h-7 rounded-lg flex items-center justify-center"
+                    style={{ background: `linear-gradient(135deg, ${color}20 0%, ${color}10 100%)` }}
+                  >
+                    <Sparkles className="w-3.5 h-3.5" style={{ color }} />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-[13px] text-foreground">{person.name}님 AI 상담</h3>
+                  </div>
+                </div>
+                <motion.button
+                  onClick={closeChatPanel}
+                  className="w-7 h-7 rounded-full flex items-center justify-center"
+                  style={{ background: 'rgba(0,0,0,0.05)' }}
+                  whileTap={{ scale: 0.9 }}
+                  data-testid="close-chat-panel"
+                >
+                  <X className="w-4 h-4 text-foreground/60" />
+                </motion.button>
+              </div>
+
+              {/* Chat Messages */}
+              <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
+                {currentConversation.map((msg, idx) => (
+                  <div key={idx} className="space-y-2">
+                    {/* User message */}
+                    <div className="flex justify-end">
+                      <div 
+                        className="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-br-lg"
+                        style={{ 
+                          background: `linear-gradient(135deg, ${color} 0%, ${color}dd 100%)`,
+                          boxShadow: `0 2px 8px ${color}30`,
+                        }}
+                      >
+                        <p className="text-[13px] text-white leading-relaxed">{msg.query}</p>
+                      </div>
+                    </div>
+                    
+                    {/* AI response */}
+                    {msg.response ? (
+                      <div className="flex justify-start">
+                        <div className="flex items-start gap-2 max-w-[85%]">
+                          <div 
+                            className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5"
+                            style={{ background: 'linear-gradient(135deg, #8B5CF6 0%, #A855F7 50%, #EC4899 100%)' }}
+                          >
+                            <Sparkles className="w-3 h-3 text-white" />
+                          </div>
+                          <div 
+                            className="px-3.5 py-2.5 rounded-2xl rounded-tl-lg"
+                            style={{ 
+                              background: 'rgba(255,255,255,0.9)',
+                              boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+                              border: '1px solid rgba(0,0,0,0.04)',
+                            }}
+                          >
+                            <p className="text-[13px] text-foreground/80 leading-relaxed">{msg.response}</p>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      /* Typing indicator */
+                      <div className="flex justify-start">
+                        <div className="flex items-start gap-2">
+                          <div 
+                            className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5"
+                            style={{ background: 'linear-gradient(135deg, #8B5CF6 0%, #A855F7 50%, #EC4899 100%)' }}
+                          >
+                            <Sparkles className="w-3 h-3 text-white" />
+                          </div>
+                          <div 
+                            className="px-4 py-3 rounded-2xl rounded-tl-lg"
+                            style={{ 
+                              background: 'rgba(255,255,255,0.9)',
+                              border: '1px solid rgba(0,0,0,0.04)',
+                            }}
+                          >
+                            <div className="flex gap-1">
+                              {[0, 0.15, 0.3].map((delay, i) => (
+                                <motion.div 
+                                  key={i}
+                                  animate={{ opacity: [0.3, 1, 0.3] }} 
+                                  transition={{ repeat: Infinity, duration: 0.8, delay }} 
+                                  className="w-2 h-2 rounded-full bg-purple-400" 
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* Chat Input inside panel */}
+              <div className="px-4 pb-4 pt-2 border-t border-violet-100/30">
                 <div 
-                  className="p-2.5 rounded-xl mt-1"
+                  className="flex items-center gap-2 px-3 py-2 rounded-2xl"
                   style={{ 
-                    background: 'rgba(255,255,255,0.85)',
+                    background: 'rgba(139,92,246,0.06)',
                     border: '1px solid rgba(139,92,246,0.1)',
                   }}
                 >
-                  {isTyping ? (
-                    <div className="flex items-center gap-2">
-                      <div className="flex gap-1">
-                        {[0, 0.15, 0.3].map((delay, i) => (
-                          <motion.div 
-                            key={i}
-                            animate={{ opacity: [0.3, 1, 0.3] }} 
-                            transition={{ repeat: Infinity, duration: 0.8, delay }} 
-                            className="w-1.5 h-1.5 rounded-full bg-purple-500" 
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="text-[11px] text-foreground/75 leading-relaxed">{chatResponse}</p>
-                  )}
+                  <input
+                    type="text"
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && handleAskAI()}
+                    placeholder="추가 질문을 입력하세요..."
+                    className="flex-1 bg-transparent text-[13px] text-foreground placeholder:text-foreground/40 focus:outline-none"
+                    data-testid="person-chat-panel-input"
+                  />
+                  <motion.button
+                    onClick={handleAskAI}
+                    disabled={!chatInput.trim() || isTyping}
+                    className="w-7 h-7 rounded-full flex items-center justify-center"
+                    style={{ 
+                      background: chatInput.trim() && !isTyping
+                        ? 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)'
+                        : 'rgba(139,92,246,0.15)',
+                    }}
+                    whileTap={{ scale: 0.9 }}
+                  >
+                    <Send className="w-3.5 h-3.5" style={{ color: chatInput.trim() && !isTyping ? '#fff' : 'rgba(139,92,246,0.5)' }} />
+                  </motion.button>
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       
       {/* AI Chat History Panel */}
       <AnimatePresence>
