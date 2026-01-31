@@ -20,7 +20,7 @@ interface MobileLayoutProps {
 const tabs = [
   { id: 'home' as const, icon: Home, label: '홈' },
   { id: 'people' as const, icon: Users, label: '관계' },
-  { id: 'alerts' as const, icon: LayoutDashboard, label: '대시보드' },
+  { id: 'alerts' as const, icon: LayoutDashboard, label: '온기허브' },
   { id: 'coach' as const, icon: Sparkles, label: '코치' },
   { id: 'profile' as const, icon: User, label: '프로필' },
 ];
