@@ -126,14 +126,25 @@ export default function People() {
                   />
 
                   <div className="flex items-center gap-3">
-                    <div 
-                      className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-sm shrink-0"
-                      style={{ 
-                        background: `linear-gradient(135deg, ${person.groupColor} 0%, ${person.groupColor}bb 100%)`,
-                      }}
-                    >
-                      {person.name.charAt(0)}
-                    </div>
+                    {person.image ? (
+                      <img 
+                        src={person.image} 
+                        alt={person.name}
+                        className="w-10 h-10 rounded-xl object-cover shrink-0"
+                        style={{ 
+                          border: `2px solid ${person.groupColor}40`,
+                        }}
+                      />
+                    ) : (
+                      <div 
+                        className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-sm shrink-0"
+                        style={{ 
+                          background: `linear-gradient(135deg, ${person.groupColor} 0%, ${person.groupColor}bb 100%)`,
+                        }}
+                      >
+                        {person.name.charAt(0)}
+                      </div>
+                    )}
                     
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">

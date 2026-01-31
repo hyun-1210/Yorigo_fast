@@ -12,6 +12,8 @@ export interface Person {
   name: string;
   role: string;
   lastContact?: number;
+  image?: string;
+  satisfaction?: number;
 }
 
 export interface Notification {
@@ -32,6 +34,13 @@ export interface ChatMessage {
   tags?: string[];
 }
 
+import momImg from '@/assets/personas/mom.jpg';
+import dadImg from '@/assets/personas/dad.jpg';
+import girlfriendImg from '@/assets/personas/girlfriend.jpg';
+import friend1Img from '@/assets/personas/friend1.jpg';
+import mentorImg from '@/assets/personas/mentor.jpg';
+import bossImg from '@/assets/personas/boss.jpg';
+
 export const relationshipGroups: RelationshipGroup[] = [
   {
     id: 'family',
@@ -40,12 +49,12 @@ export const relationshipGroups: RelationshipGroup[] = [
     satisfaction: 74,
     color: 'hsl(255, 85%, 65%)',
     members: [
-      { id: 'mom', name: '엄마', role: '어머니', lastContact: 9 },
-      { id: 'dad', name: '아빠', role: '아버지', lastContact: 5 },
-      { id: 'brother', name: '형', role: '형제', lastContact: 14 },
-      { id: 'wife', name: '아내', role: '배우자', lastContact: 0 },
-      { id: 'son', name: '아들', role: '자녀', lastContact: 0 },
-      { id: 'daughter', name: '딸', role: '자녀', lastContact: 0 },
+      { id: 'mom', name: '엄마', role: '어머니', lastContact: 9, image: momImg, satisfaction: 72 },
+      { id: 'dad', name: '아빠', role: '아버지', lastContact: 5, image: dadImg, satisfaction: 68 },
+      { id: 'brother', name: '형', role: '형제', lastContact: 14, satisfaction: 55 },
+      { id: 'wife', name: '아내', role: '배우자', lastContact: 0, satisfaction: 85 },
+      { id: 'son', name: '아들', role: '자녀', lastContact: 0, satisfaction: 90 },
+      { id: 'daughter', name: '딸', role: '자녀', lastContact: 0, satisfaction: 88 },
     ]
   },
   {
@@ -55,9 +64,9 @@ export const relationshipGroups: RelationshipGroup[] = [
     satisfaction: 58,
     color: 'hsl(200, 85%, 50%)',
     members: [
-      { id: 'boss', name: '김부장님', role: '상사', lastContact: 1 },
-      { id: 'colleague1', name: '이대리', role: '동료', lastContact: 0 },
-      { id: 'colleague2', name: '박과장', role: '동료', lastContact: 2 },
+      { id: 'boss', name: '김부장님', role: '상사', lastContact: 1, image: bossImg, satisfaction: 62 },
+      { id: 'colleague1', name: '이대리', role: '동료', lastContact: 0, satisfaction: 70 },
+      { id: 'colleague2', name: '박과장', role: '동료', lastContact: 2, satisfaction: 58 },
     ]
   },
   {
@@ -67,9 +76,9 @@ export const relationshipGroups: RelationshipGroup[] = [
     satisfaction: 61,
     color: 'hsl(160, 70%, 45%)',
     members: [
-      { id: 'friend1', name: '민수', role: '친구', lastContact: 7 },
-      { id: 'friend2', name: '지연', role: '친구', lastContact: 12 },
-      { id: 'friend3', name: '현우', role: '친구', lastContact: 20 },
+      { id: 'friend1', name: '민수', role: '친구', lastContact: 7, image: friend1Img, satisfaction: 82 },
+      { id: 'friend2', name: '지연', role: '친구', lastContact: 12, satisfaction: 65 },
+      { id: 'friend3', name: '현우', role: '친구', lastContact: 20, satisfaction: 48 },
     ]
   },
   {
@@ -79,7 +88,7 @@ export const relationshipGroups: RelationshipGroup[] = [
     satisfaction: 42,
     color: 'hsl(340, 85%, 60%)',
     members: [
-      { id: 'gf', name: '여자친구', role: '연인', lastContact: 21 },
+      { id: 'gf', name: '수진', role: '여자친구', lastContact: 21, image: girlfriendImg, satisfaction: 42 },
     ]
   },
   {
@@ -89,7 +98,7 @@ export const relationshipGroups: RelationshipGroup[] = [
     satisfaction: 55,
     color: 'hsl(45, 90%, 55%)',
     members: [
-      { id: 'professor', name: '교수님', role: '멘토', lastContact: 30 },
+      { id: 'professor', name: '교수님', role: '멘토', lastContact: 30, image: mentorImg, satisfaction: 55 },
     ]
   }
 ];
