@@ -512,35 +512,62 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
                   border: '1px solid rgba(0,0,0,0.04)',
                 }}
               >
-                {contactHistory.map((item, idx) => (
-                  <motion.div
-                    key={item.id}
-                    initial={{ opacity: 0, x: -8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: idx * 0.05 }}
-                    className="flex gap-3 py-3"
-                    style={{ borderTop: idx > 0 ? '1px solid rgba(0,0,0,0.04)' : 'none' }}
-                  >
-                    <div 
-                      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ background: `${color}10` }}
+                <div className="relative">
+                  {/* 연결선 */}
+                  <div 
+                    className="absolute left-5 top-6 bottom-6 w-0.5 rounded-full"
+                    style={{ background: `linear-gradient(180deg, ${color}40 0%, ${color}10 100%)` }}
+                  />
+                  
+                  {contactHistory.map((item, idx) => (
+                    <motion.div
+                      key={item.id}
+                      initial={{ opacity: 0, x: -8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: idx * 0.08 }}
+                      className="flex gap-3 py-3 relative"
                     >
-                      {item.type === 'call' && <Phone className="w-4.5 h-4.5" style={{ color }} />}
-                      {item.type === 'message' && <MessageCircle className="w-4.5 h-4.5" style={{ color }} />}
-                      {item.type === 'visit' && <Heart className="w-4.5 h-4.5" style={{ color }} />}
-                      {item.type === 'gift' && <Gift className="w-4.5 h-4.5" style={{ color }} />}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium text-foreground">{item.note}</span>
-                        {item.duration && (
-                          <span className="text-[11px] text-foreground/35 shrink-0">{item.duration}</span>
-                        )}
+                      {/* 타임라인 노드 */}
+                      <div className="relative z-10 shrink-0">
+                        <div 
+                          className="w-10 h-10 rounded-full flex items-center justify-center"
+                          style={{ 
+                            background: `linear-gradient(135deg, ${color}20 0%, ${color}10 100%)`,
+                            border: `2px solid ${color}30`,
+                            boxShadow: `0 0 0 4px rgba(255,255,255,1)`,
+                          }}
+                        >
+                          {item.type === 'call' && <Phone className="w-4 h-4" style={{ color }} />}
+                          {item.type === 'message' && <MessageCircle className="w-4 h-4" style={{ color }} />}
+                          {item.type === 'visit' && <Heart className="w-4 h-4" style={{ color }} />}
+                          {item.type === 'gift' && <Gift className="w-4 h-4" style={{ color }} />}
+                        </div>
                       </div>
-                      <span className="text-[11px] text-foreground/40">{item.date}</span>
-                    </div>
-                  </motion.div>
-                ))}
+                      
+                      {/* 내용 카드 */}
+                      <div 
+                        className="flex-1 min-w-0 p-2.5 rounded-xl"
+                        style={{ 
+                          background: idx === 0 ? `${color}08` : 'rgba(0,0,0,0.02)',
+                          border: idx === 0 ? `1px solid ${color}15` : '1px solid transparent',
+                        }}
+                      >
+                        <div className="flex items-center justify-between mb-0.5">
+                          <span className="text-[12px] font-semibold text-foreground">{item.note}</span>
+                          {item.duration && (
+                            <span 
+                              className="text-[10px] px-1.5 py-0.5 rounded-md shrink-0"
+                              style={{ background: `${color}10`, color }}
+                            >
+                              {item.duration}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[10px] text-foreground/40">{item.date}</span>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
               </div>
 
               <motion.button
