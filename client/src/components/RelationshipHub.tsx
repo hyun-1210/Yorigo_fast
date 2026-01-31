@@ -204,24 +204,6 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup, selected
                     exit={{ opacity: 0, x: 10 }}
                     className="flex items-center gap-3"
                   >
-                    <div 
-                      className="w-10 h-10 rounded-xl flex items-center justify-center"
-                      style={{ 
-                        background: 'linear-gradient(135deg, rgba(139,92,246,0.15) 0%, rgba(96,165,250,0.1) 100%)',
-                        border: '1.5px solid rgba(139,92,246,0.2)',
-                      }}
-                    >
-                      <span 
-                        className="text-[16px]"
-                        style={{ 
-                          background: 'linear-gradient(135deg, #8B5CF6 0%, #60A5FA 100%)',
-                          WebkitBackgroundClip: 'text',
-                          WebkitTextFillColor: 'transparent',
-                        }}
-                      >
-                        ✦
-                      </span>
-                    </div>
                     <div className="flex flex-col">
                       <span className="text-[16px] font-bold text-foreground leading-tight">관계 만족도</span>
                       <span className="text-[11px] text-foreground/40 font-medium">전체 평균</span>
