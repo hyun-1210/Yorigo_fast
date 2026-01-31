@@ -17,6 +17,50 @@ const nvidiaClient = process.env.NVIDIA_API_KEY
     })
   : null;
 
+// Content Safety Guardrail using NVIDIA NeMo Guardrails
+interface SafetyCheckResult {
+  safe: boolean;
+  reason?: string;
+  categories?: Record<string, string>;
+}
+
+async function checkContentSafety(content: string, role: 'user' | 'assistant'): Promise<SafetyCheckResult> {
+  if (!nvidiaClient) {
+    return { safe: true }; // Skip check if no API key
+  }
+  
+  try {
+    const safetyPrompt = role === 'user' 
+      ? `Task: Check if the user message below is safe. Respond with "safe" if safe, or "unsafe: [reason]" if not.\n\nUser message: "${content}"`
+      : `Task: Check if the AI response below is safe and appropriate. Respond with "safe" if safe, or "unsafe: [reason]" if not.\n\nAI response: "${content}"`;
+    
+    const response = await nvidiaClient.chat.completions.create({
+      model: 'nvidia/llama-3.1-nemoguard-8b-content-safety',
+      messages: [
+        { role: 'user', content: safetyPrompt }
+      ],
+      max_tokens: 150,
+      temperature: 0.1,
+    });
+    
+    const result = response.choices[0]?.message?.content?.toLowerCase() || '';
+    
+    if (result.includes('unsafe')) {
+      const reason = result.replace('unsafe:', '').replace('unsafe', '').trim();
+      return { safe: false, reason: reason || '안전하지 않은 콘텐츠가 감지되었습니다.' };
+    }
+    
+    return { safe: true };
+  } catch (error) {
+    console.error('Content safety check error:', error);
+    // On error, allow content to pass (fail-open for better UX)
+    return { safe: true };
+  }
+}
+
+// Safe response when content is blocked
+const BLOCKED_RESPONSE_KO = '죄송합니다. 해당 요청에는 응답드리기 어렵습니다. 다른 질문을 해주시겠어요?';
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -453,6 +497,13 @@ export async function registerRoutes(
         return res.json({ reply, context });
       }
       
+      // Input Guardrail: Check user message safety
+      const inputSafety = await checkContentSafety(message, 'user');
+      if (!inputSafety.safe) {
+        console.log('Input blocked by guardrail:', inputSafety.reason);
+        return res.json({ reply: BLOCKED_RESPONSE_KO, context, blocked: true });
+      }
+      
       const userId = getUserId(req);
       const groups = await storage.getRelationshipGroups(userId);
       const subCategories = await storage.getSubCategories(userId);
@@ -628,7 +679,14 @@ ${responseGuidelines}
         temperature: 0.7,
       });
 
-      const reply = completion.choices[0].message.content || '죄송합니다, 응답을 생성하지 못했어요.';
+      let reply = completion.choices[0].message.content || '죄송합니다, 응답을 생성하지 못했어요.';
+      
+      // Output Guardrail: Check AI response safety
+      const outputSafety = await checkContentSafety(reply, 'assistant');
+      if (!outputSafety.safe) {
+        console.log('Output blocked by guardrail:', outputSafety.reason);
+        reply = '관계 조언에 집중해서 다시 답변드릴게요. 다른 질문이 있으시면 말씀해주세요.';
+      }
       
       res.json({ reply, context });
     } catch (error) {
@@ -1075,6 +1133,13 @@ ${insight.tips ? `관계 팁: ${insight.tips.join(' / ')}` : ''}
         return res.json({ reply: demoResponse });
       }
       
+      // Input Guardrail: Check user message safety
+      const inputSafety = await checkContentSafety(message, 'user');
+      if (!inputSafety.safe) {
+        console.log('Person coach input blocked by guardrail:', inputSafety.reason);
+        return res.json({ reply: BLOCKED_RESPONSE_KO, blocked: true });
+      }
+      
       // Build conversation messages
       const chatMessages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
         { role: 'system', content: systemPrompt },
@@ -1093,7 +1158,14 @@ ${insight.tips ? `관계 팁: ${insight.tips.join(' / ')}` : ''}
         temperature: 0.7,
       });
 
-      const reply = completion.choices[0].message.content || '죄송합니다, 응답을 생성하지 못했어요.';
+      let reply = completion.choices[0].message.content || '죄송합니다, 응답을 생성하지 못했어요.';
+      
+      // Output Guardrail: Check AI response safety
+      const outputSafety = await checkContentSafety(reply, 'assistant');
+      if (!outputSafety.safe) {
+        console.log('Person coach output blocked by guardrail:', outputSafety.reason);
+        reply = '관계 조언에 집중해서 다시 답변드릴게요. 다른 질문이 있으시면 말씀해주세요.';
+      }
       
       res.json({ reply });
     } catch (error) {
