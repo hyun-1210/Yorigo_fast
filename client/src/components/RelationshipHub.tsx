@@ -188,7 +188,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
             const colors = nodeColors[index];
             const isActive = isSelected || isHovered;
             
-            const labelOffset = 26;
+            const labelOffset = 30;
             const labelX = centerX + Math.cos(point.angle) * (maxRadius + labelOffset);
             const labelY = centerY + Math.sin(point.angle) * (maxRadius + labelOffset);
             
@@ -212,17 +212,27 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.4, delay: 0.6 + index * 0.05 }}
               >
-                <motion.span
-                  className="text-[11px] font-semibold whitespace-nowrap cursor-pointer px-2 py-0.5 rounded-md transition-colors duration-200"
+                <motion.div
+                  className="px-2.5 py-1 rounded-full cursor-pointer"
                   style={{
-                    color: isActive ? colors.fill : 'rgba(255,255,255,0.6)',
-                    background: isActive ? `${colors.fill}18` : 'transparent',
+                    background: isActive 
+                      ? `linear-gradient(135deg, ${colors.fill} 0%, ${colors.fill}cc 100%)`
+                      : `linear-gradient(135deg, ${colors.fill}40 0%, ${colors.fill}25 100%)`,
+                    boxShadow: isActive 
+                      ? `0 2px 12px ${colors.glow}`
+                      : `0 2px 8px ${colors.fill}20`,
+                    border: `1.5px solid ${isActive ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.15)'}`,
                   }}
-                  animate={{ scale: isActive ? 1.05 : 1 }}
+                  animate={{ scale: isActive ? 1.08 : 1 }}
                   transition={{ duration: 0.2 }}
                 >
-                  {point.group.name}
-                </motion.span>
+                  <span 
+                    className="text-[11px] font-bold whitespace-nowrap text-white"
+                    style={{ textShadow: '0 1px 2px rgba(0,0,0,0.3)' }}
+                  >
+                    {point.group.name}
+                  </span>
+                </motion.div>
               </motion.button>
             );
           })}
