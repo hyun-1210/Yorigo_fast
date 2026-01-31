@@ -33,6 +33,8 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
 
   const gridLevels = [0.33, 0.66, 1];
 
+  const lineExtend = 35;
+  
   const dataPoints = relationshipGroups.slice(0, 5).map((group, index) => {
     const angle = angleStep * index - Math.PI / 2;
     const satisfactionRatio = group.satisfaction / 100;
@@ -46,6 +48,8 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
       y: centerY + Math.sin(angle) * pointRadius,
       outerX: centerX + Math.cos(angle) * maxRadius,
       outerY: centerY + Math.sin(angle) * maxRadius,
+      lineEndX: centerX + Math.cos(angle) * (maxRadius + lineExtend),
+      lineEndY: centerY + Math.sin(angle) * (maxRadius + lineExtend),
     };
   });
 
@@ -170,9 +174,9 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                 key={`axis-${index}`}
                 x1={centerX}
                 y1={centerY}
-                x2={point.outerX}
-                y2={point.outerY}
-                stroke="rgba(0,0,0,0.25)"
+                x2={point.lineEndX}
+                y2={point.lineEndY}
+                stroke="rgba(0,0,0,0.2)"
                 strokeWidth="1"
                 initial={{ pathLength: 0, opacity: 0 }}
                 animate={{ pathLength: 1, opacity: 1 }}
@@ -242,8 +246,8 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
             const colors = nodeColors[index];
             const isActive = isSelected || isHovered;
             
-            const labelX = point.outerX;
-            const labelY = point.outerY;
+            const labelX = point.lineEndX;
+            const labelY = point.lineEndY;
             
             return (
               <motion.button
