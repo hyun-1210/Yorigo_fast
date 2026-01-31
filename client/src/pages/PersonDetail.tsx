@@ -695,6 +695,7 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
             value={chatInput}
             onChange={(e) => setChatInput(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleAskAI()}
+            onFocus={(e) => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' })}
             placeholder={`${person.name}님과의 관계에서 도움이 필요하신가요?`}
             className="flex-1 bg-transparent text-[12px] text-foreground placeholder:text-foreground/45 focus:outline-none"
             data-testid="person-chat-input"
