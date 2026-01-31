@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ChevronLeft, Phone, MessageCircle, Calendar, Gift, Heart, 
   Sparkles, Target, Lightbulb, Clock, TrendingUp, TrendingDown,
-  Edit2, MoreHorizontal, Bell, Star
+  Edit2, MoreHorizontal, Bell, Star, Send, Bot
 } from 'lucide-react';
 import { relationshipGroups, relationshipGoalLabels } from '@/lib/data';
 import type { Person, RelationshipGoal } from '@/lib/data';
@@ -30,6 +30,30 @@ const contactHistory = [
 export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedGoal, setSelectedGoal] = useState<RelationshipGoal | null>(null);
+  const [chatInput, setChatInput] = useState('');
+  const [chatResponse, setChatResponse] = useState<string | null>(null);
+  const [isTyping, setIsTyping] = useState(false);
+
+  const handleAskAI = () => {
+    if (!chatInput.trim()) return;
+    
+    setIsTyping(true);
+    setChatResponse(null);
+    
+    setTimeout(() => {
+      const responses: Record<string, string> = {
+        'mom': `엄마와의 관계에서 "${chatInput}"에 대해 답변드릴게요.\n\n주 1회 이상 통화하면 관계 만족도가 35% 높아져요. 바쁘더라도 짧게라도 안부를 전해보세요.`,
+        'dad': `아빠와의 관계에서 "${chatInput}"에 대한 조언이에요.\n\n같은 남성으로서 인생 경험을 공유하면 더 깊은 유대감이 형성됩니다. 함께 등산이나 술 한 잔을 제안해보세요.`,
+        'son': `14세 사춘기 아들과의 관계에서 "${chatInput}"에 대해 알려드릴게요.\n\n이 시기에는 설교보다 경청이 중요해요. 아이의 관심사에 진심으로 관심을 보여주세요.`,
+        'wife': `배우자와의 관계에서 "${chatInput}"에 대한 답변이에요.\n\n주 1회 30분 이상 깊은 대화를 나누는 부부의 만족도가 40% 더 높아요.`,
+        'gf': `연인 관계에서 "${chatInput}"에 대해 조언드릴게요.\n\n21일간 연락이 없었어요. 지금 솔직한 대화가 필요한 시점이에요. 변명보다 진심 어린 사과로 시작해보세요.`,
+      };
+      
+      setChatResponse(responses[personId] || `"${chatInput}"에 대해 답변드릴게요.\n\n이 관계에서 가장 중요한 건 진심을 담아 소통하는 거예요. 정기적인 연락으로 관계를 유지해보세요.`);
+      setIsTyping(false);
+      setChatInput('');
+    }, 1200);
+  };
 
   const findPerson = (): { person: Person; color: string } | null => {
     for (const group of relationshipGroups) {
@@ -168,7 +192,71 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
         </div>
       </div>
 
-      <div className="px-5 py-2 shrink-0 border-b border-border/30">
+      <div className="px-5 py-3 shrink-0 border-b border-border/30">
+        <div className="mb-3">
+          <div className="flex items-center gap-2 p-2 rounded-xl" style={{ background: 'rgba(0,0,0,0.03)' }}>
+            <div 
+              className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+              style={{ background: `linear-gradient(135deg, ${color} 0%, ${color}cc 100%)` }}
+            >
+              <Bot className="w-3.5 h-3.5 text-white" />
+            </div>
+            <input
+              type="text"
+              value={chatInput}
+              onChange={(e) => setChatInput(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleAskAI()}
+              placeholder={`${person.name}에 대해 물어보세요...`}
+              className="flex-1 bg-transparent text-sm text-foreground placeholder:text-foreground/40 focus:outline-none"
+              data-testid="person-chat-input"
+            />
+            <motion.button
+              onClick={handleAskAI}
+              disabled={!chatInput.trim()}
+              className="w-7 h-7 rounded-full flex items-center justify-center"
+              style={{ 
+                background: chatInput.trim() ? color : 'rgba(0,0,0,0.1)',
+                opacity: chatInput.trim() ? 1 : 0.5,
+              }}
+              whileTap={{ scale: 0.9 }}
+              data-testid="person-chat-send"
+            >
+              <Send className="w-3.5 h-3.5 text-white" />
+            </motion.button>
+          </div>
+
+          <AnimatePresence>
+            {(isTyping || chatResponse) && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="mt-2 p-3 rounded-xl"
+                style={{ background: `${color}08`, border: `1px solid ${color}15` }}
+              >
+                {isTyping ? (
+                  <div className="flex items-center gap-2">
+                    <div className="flex gap-1">
+                      <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0 }} className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />
+                      <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0.2 }} className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />
+                      <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1, delay: 0.4 }} className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />
+                    </div>
+                    <span className="text-[11px] text-foreground/50">AI가 답변을 준비하고 있어요...</span>
+                  </div>
+                ) : chatResponse && (
+                  <div>
+                    <div className="flex items-center gap-1.5 mb-1">
+                      <Sparkles className="w-3 h-3" style={{ color }} />
+                      <span className="text-[10px] font-semibold" style={{ color }}>AI 코치</span>
+                    </div>
+                    <p className="text-xs text-foreground/80 leading-relaxed whitespace-pre-line">{chatResponse}</p>
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
         <div className="flex gap-1">
           {tabs.map(tab => (
             <motion.button
