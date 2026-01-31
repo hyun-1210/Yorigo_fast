@@ -5,7 +5,7 @@ import {
   Sparkles, Target, Lightbulb, Clock, Edit2, MoreHorizontal, 
   Bell, Send, Bot, Check, ArrowRight, Brain, User, Cpu
 } from 'lucide-react';
-import { relationshipGroups, relationshipGoalLabels } from '@/lib/data';
+import { relationshipGroups as staticRelationshipGroups, relationshipGoalLabels, RelationshipGroup } from '@/lib/data';
 import type { Person, RelationshipGoal, PersonMBTI } from '@/lib/data';
 
 const mbtiDescriptions: Record<string, { label: string; color: string }> = {
@@ -30,6 +30,7 @@ const mbtiDescriptions: Record<string, { label: string; color: string }> = {
 interface PersonDetailProps {
   personId: string;
   onBack: () => void;
+  groups?: RelationshipGroup[];
 }
 
 const tabs = [
@@ -45,12 +46,14 @@ const contactHistory = [
   { id: 4, type: 'call', date: '12월 25일', duration: '10분', note: '크리스마스 인사' },
 ];
 
-export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
+export default function PersonDetail({ personId, onBack, groups: apiGroups }: PersonDetailProps) {
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedGoal, setSelectedGoal] = useState<RelationshipGoal | null>(null);
   const [chatInput, setChatInput] = useState('');
   const [chatResponse, setChatResponse] = useState<string | null>(null);
   const [isTyping, setIsTyping] = useState(false);
+
+  const relationshipGroups = (apiGroups && apiGroups.length > 0) ? apiGroups : staticRelationshipGroups;
 
   const handleAskAI = () => {
     if (!chatInput.trim()) return;

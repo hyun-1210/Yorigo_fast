@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, ChevronDown, TrendingUp, TrendingDown, Minus, Users, Zap, Heart, Plus, X, Lightbulb, Target, BookOpen, Sparkles } from 'lucide-react';
-import { relationshipGroups, relationshipGoalLabels } from '@/lib/data';
+import { relationshipGroups as staticRelationshipGroups, relationshipGoalLabels } from '@/lib/data';
 import type { RelationshipGroup, SubCategory, Person, RelationshipGoal } from '@/lib/data';
 
 const colorOptions = [
@@ -13,9 +13,11 @@ const colorOptions = [
 
 interface PeopleProps {
   onSelectPerson?: (personId: string) => void;
+  groups?: RelationshipGroup[];
 }
 
-export default function People({ onSelectPerson }: PeopleProps) {
+export default function People({ onSelectPerson, groups: apiGroups }: PeopleProps) {
+  const relationshipGroups = (apiGroups && apiGroups.length > 0) ? apiGroups : staticRelationshipGroups;
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set(['family', 'work']));
   const [showAddModal, setShowAddModal] = useState(false);

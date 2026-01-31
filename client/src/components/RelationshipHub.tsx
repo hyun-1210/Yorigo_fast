@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { relationshipGroups as allRelationshipGroups } from '@/lib/data';
+import { relationshipGroups as staticRelationshipGroups, RelationshipGroup } from '@/lib/data';
 
 interface CategorySettings {
   goal: string;
@@ -13,6 +13,7 @@ interface RelationshipHubProps {
   onSelectGroup: (groupId: string | null) => void;
   selectedCategories?: string[];
   categorySettings?: Record<string, CategorySettings>;
+  groups?: RelationshipGroup[];
 }
 
 const summaryMessages = [
@@ -32,16 +33,17 @@ const getNodeColor = (color: string) => {
   };
 };
 
-export default function RelationshipHub({ selectedGroup, onSelectGroup, selectedCategories, categorySettings }: RelationshipHubProps) {
+export default function RelationshipHub({ selectedGroup, onSelectGroup, selectedCategories, categorySettings, groups: apiGroups }: RelationshipHubProps) {
   const [hoveredGroup, setHoveredGroup] = useState<string | null>(null);
   const [messageIndex, setMessageIndex] = useState(0);
   
   // Filter groups based on selected categories from onboarding and apply user's satisfaction values
   const relationshipGroups = useMemo(() => {
-    let groups = allRelationshipGroups;
+    // Use API groups if available, otherwise fall back to static data
+    let groups = (apiGroups && apiGroups.length > 0) ? apiGroups : staticRelationshipGroups;
     
     if (selectedCategories && selectedCategories.length > 0) {
-      groups = allRelationshipGroups.filter(g => selectedCategories.includes(g.id));
+      groups = groups.filter(g => selectedCategories.includes(g.id));
     }
     
     // Override satisfaction with user's settings if available
@@ -53,7 +55,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup, selected
     }
     
     return groups;
-  }, [selectedCategories, categorySettings]);
+  }, [selectedCategories, categorySettings, apiGroups]);
   
   const totalScore = useMemo(() => {
     if (relationshipGroups.length === 0) return 0;

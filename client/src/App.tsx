@@ -13,10 +13,13 @@ import PersonDetail from "@/pages/PersonDetail";
 import Landing from "@/pages/Landing";
 import Onboarding from "@/pages/Onboarding";
 import { useAuth } from "@/hooks/use-auth";
+import { useRelationships } from "@/hooks/useRelationships";
+import { RelationshipGroup } from "@/lib/data";
 
 function AppContent() {
   const { user, isLoading, isAuthenticated } = useAuth();
   const [onboardingComplete, setOnboardingComplete] = useState<boolean | null>(null);
+  const { data: apiGroups } = useRelationships();
 
   useEffect(() => {
     const completed = localStorage.getItem('onboarding_complete') === 'true';
@@ -29,14 +32,14 @@ function AppContent() {
 
   const renderContent = (navState: NavigationState, setNavState: (state: NavigationState) => void) => {
     if (navState.personId) {
-      return <PersonDetail personId={navState.personId} onBack={() => setNavState({ tab: 'people' })} />;
+      return <PersonDetail personId={navState.personId} onBack={() => setNavState({ tab: 'people' })} groups={(apiGroups ?? undefined) as RelationshipGroup[] | undefined} />;
     }
 
     switch (navState.tab) {
       case 'home':
         return <Home onNavigate={(state) => setNavState({ tab: state.tab || 'home', ...state })} />;
       case 'people':
-        return <People onSelectPerson={(id) => setNavState({ tab: 'people', personId: id })} />;
+        return <People onSelectPerson={(id) => setNavState({ tab: 'people', personId: id })} groups={(apiGroups ?? undefined) as RelationshipGroup[] | undefined} />;
       case 'alerts':
         return <Alerts initialTab={navState.alertsSubTab || 'overview'} />;
       case 'coach':

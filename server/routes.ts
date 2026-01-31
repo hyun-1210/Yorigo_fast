@@ -1,53 +1,506 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { isAuthenticated } from "./replit_integrations/auth";
+import OpenAI from "openai";
 
-interface ChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
+function getUserId(req: Request): string {
+  const user = req.user as any;
+  return user?.claims?.sub || '';
 }
 
-interface CoachChatRequest {
-  message: string;
-  context: {
-    groupTag?: string;
-    personMention?: string;
-    isGeneralQuery: boolean;
-  };
-  history: ChatMessage[];
-}
+const openai = process.env.OPENAI_API_KEY 
+  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  : null;
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  
-  // Coach Chat API - Ready for LLM integration
-  app.post('/api/coach/chat', async (req, res) => {
+
+  // ==================== User Profile ====================
+  app.get('/api/profile', isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { message, context, history } = req.body as CoachChatRequest;
+      const userId = getUserId(req);
+      const profile = await storage.getUserProfile(userId);
+      res.json(profile);
+    } catch (error) {
+      console.error('Get profile error:', error);
+      res.status(500).json({ error: 'Failed to get profile' });
+    }
+  });
+
+  app.post('/api/profile', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const profile = await storage.upsertUserProfile({ userId, ...req.body });
+      res.json(profile);
+    } catch (error) {
+      console.error('Update profile error:', error);
+      res.status(500).json({ error: 'Failed to update profile' });
+    }
+  });
+
+  // ==================== Seed Demo Data ====================
+  app.post('/api/seed-demo', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      await storage.seedDemoData(userId);
+      res.json({ success: true, message: 'Demo data seeded successfully' });
+    } catch (error) {
+      console.error('Seed demo data error:', error);
+      res.status(500).json({ error: 'Failed to seed demo data' });
+    }
+  });
+
+  // ==================== Relationship Groups ====================
+  app.get('/api/groups', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const groups = await storage.getRelationshipGroups(userId);
+      res.json(groups);
+    } catch (error) {
+      console.error('Get groups error:', error);
+      res.status(500).json({ error: 'Failed to get groups' });
+    }
+  });
+
+  app.get('/api/groups/:id', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const group = await storage.getRelationshipGroup(userId, req.params.id as string);
+      if (!group) {
+        return res.status(404).json({ error: 'Group not found' });
+      }
+      res.json(group);
+    } catch (error) {
+      console.error('Get group error:', error);
+      res.status(500).json({ error: 'Failed to get group' });
+    }
+  });
+
+  app.post('/api/groups', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const group = await storage.createRelationshipGroup({ userId, ...req.body });
+      res.status(201).json(group);
+    } catch (error) {
+      console.error('Create group error:', error);
+      res.status(500).json({ error: 'Failed to create group' });
+    }
+  });
+
+  app.put('/api/groups/:id', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const group = await storage.updateRelationshipGroup(userId, req.params.id as string, req.body);
+      if (!group) {
+        return res.status(404).json({ error: 'Group not found' });
+      }
+      res.json(group);
+    } catch (error) {
+      console.error('Update group error:', error);
+      res.status(500).json({ error: 'Failed to update group' });
+    }
+  });
+
+  app.delete('/api/groups/:id', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const deleted = await storage.deleteRelationshipGroup(userId, req.params.id as string);
+      if (!deleted) {
+        return res.status(404).json({ error: 'Group not found' });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete group error:', error);
+      res.status(500).json({ error: 'Failed to delete group' });
+    }
+  });
+
+  // ==================== Sub Categories ====================
+  app.get('/api/subcategories', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const groupId = req.query.groupId as string | undefined;
+      const subCategories = await storage.getSubCategories(userId, groupId);
+      res.json(subCategories);
+    } catch (error) {
+      console.error('Get subcategories error:', error);
+      res.status(500).json({ error: 'Failed to get subcategories' });
+    }
+  });
+
+  app.post('/api/subcategories', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const subCategory = await storage.createSubCategory({ userId, ...req.body });
+      res.status(201).json(subCategory);
+    } catch (error) {
+      console.error('Create subcategory error:', error);
+      res.status(500).json({ error: 'Failed to create subcategory' });
+    }
+  });
+
+  app.put('/api/subcategories/:id', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const subCategory = await storage.updateSubCategory(userId, req.params.id as string, req.body);
+      if (!subCategory) {
+        return res.status(404).json({ error: 'Subcategory not found' });
+      }
+      res.json(subCategory);
+    } catch (error) {
+      console.error('Update subcategory error:', error);
+      res.status(500).json({ error: 'Failed to update subcategory' });
+    }
+  });
+
+  app.delete('/api/subcategories/:id', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const deleted = await storage.deleteSubCategory(userId, req.params.id as string);
+      if (!deleted) {
+        return res.status(404).json({ error: 'Subcategory not found' });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete subcategory error:', error);
+      res.status(500).json({ error: 'Failed to delete subcategory' });
+    }
+  });
+
+  // ==================== People ====================
+  app.get('/api/people', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const groupId = req.query.groupId as string | undefined;
+      const subCategoryId = req.query.subCategoryId as string | undefined;
+      const people = await storage.getPeople(userId, groupId, subCategoryId);
+      res.json(people);
+    } catch (error) {
+      console.error('Get people error:', error);
+      res.status(500).json({ error: 'Failed to get people' });
+    }
+  });
+
+  app.get('/api/people/:id', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const person = await storage.getPerson(userId, req.params.id as string);
+      if (!person) {
+        return res.status(404).json({ error: 'Person not found' });
+      }
+      res.json(person);
+    } catch (error) {
+      console.error('Get person error:', error);
+      res.status(500).json({ error: 'Failed to get person' });
+    }
+  });
+
+  app.post('/api/people', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const person = await storage.createPerson({ userId, ...req.body });
+      res.status(201).json(person);
+    } catch (error) {
+      console.error('Create person error:', error);
+      res.status(500).json({ error: 'Failed to create person' });
+    }
+  });
+
+  app.put('/api/people/:id', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const person = await storage.updatePerson(userId, req.params.id as string, req.body);
+      if (!person) {
+        return res.status(404).json({ error: 'Person not found' });
+      }
+      res.json(person);
+    } catch (error) {
+      console.error('Update person error:', error);
+      res.status(500).json({ error: 'Failed to update person' });
+    }
+  });
+
+  app.delete('/api/people/:id', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const deleted = await storage.deletePerson(userId, req.params.id as string);
+      if (!deleted) {
+        return res.status(404).json({ error: 'Person not found' });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete person error:', error);
+      res.status(500).json({ error: 'Failed to delete person' });
+    }
+  });
+
+  // ==================== Events ====================
+  app.get('/api/events', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const fromDate = req.query.from ? new Date(req.query.from as string) : undefined;
+      const toDate = req.query.to ? new Date(req.query.to as string) : undefined;
+      const events = await storage.getEvents(userId, fromDate, toDate);
+      res.json(events);
+    } catch (error) {
+      console.error('Get events error:', error);
+      res.status(500).json({ error: 'Failed to get events' });
+    }
+  });
+
+  app.get('/api/events/:id', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const event = await storage.getEvent(userId, req.params.id as string);
+      if (!event) {
+        return res.status(404).json({ error: 'Event not found' });
+      }
+      res.json(event);
+    } catch (error) {
+      console.error('Get event error:', error);
+      res.status(500).json({ error: 'Failed to get event' });
+    }
+  });
+
+  app.post('/api/events', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const { date, ...rest } = req.body;
+      const event = await storage.createEvent({ 
+        userId, 
+        ...rest,
+        date: new Date(date),
+      });
+      res.status(201).json(event);
+    } catch (error) {
+      console.error('Create event error:', error);
+      res.status(500).json({ error: 'Failed to create event' });
+    }
+  });
+
+  app.put('/api/events/:id', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const { date, ...rest } = req.body;
+      const updateData = date ? { ...rest, date: new Date(date) } : rest;
+      const event = await storage.updateEvent(userId, req.params.id as string, updateData);
+      if (!event) {
+        return res.status(404).json({ error: 'Event not found' });
+      }
+      res.json(event);
+    } catch (error) {
+      console.error('Update event error:', error);
+      res.status(500).json({ error: 'Failed to update event' });
+    }
+  });
+
+  app.delete('/api/events/:id', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const deleted = await storage.deleteEvent(userId, req.params.id as string);
+      if (!deleted) {
+        return res.status(404).json({ error: 'Event not found' });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete event error:', error);
+      res.status(500).json({ error: 'Failed to delete event' });
+    }
+  });
+
+  // ==================== Notifications ====================
+  app.get('/api/notifications', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const unreadOnly = req.query.unread === 'true';
+      const notifications = await storage.getNotifications(userId, unreadOnly);
+      res.json(notifications);
+    } catch (error) {
+      console.error('Get notifications error:', error);
+      res.status(500).json({ error: 'Failed to get notifications' });
+    }
+  });
+
+  app.post('/api/notifications', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const notification = await storage.createNotification({ userId, ...req.body });
+      res.status(201).json(notification);
+    } catch (error) {
+      console.error('Create notification error:', error);
+      res.status(500).json({ error: 'Failed to create notification' });
+    }
+  });
+
+  app.put('/api/notifications/:id/read', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const marked = await storage.markNotificationRead(userId, req.params.id as string);
+      if (!marked) {
+        return res.status(404).json({ error: 'Notification not found' });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Mark notification read error:', error);
+      res.status(500).json({ error: 'Failed to mark notification as read' });
+    }
+  });
+
+  app.delete('/api/notifications/:id', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const deleted = await storage.deleteNotification(userId, req.params.id as string);
+      if (!deleted) {
+        return res.status(404).json({ error: 'Notification not found' });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete notification error:', error);
+      res.status(500).json({ error: 'Failed to delete notification' });
+    }
+  });
+
+  // ==================== Full Data (for frontend compatibility) ====================
+  app.get('/api/relationships', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
       
-      // TODO: Replace with actual LLM API call
-      // Example integration with OpenAI:
-      // const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-      // const completion = await openai.chat.completions.create({
-      //   model: 'gpt-4',
-      //   messages: [
-      //     { role: 'system', content: COACH_SYSTEM_PROMPT },
-      //     ...history.map(m => ({ role: m.role, content: m.content })),
-      //     { role: 'user', content: message }
-      //   ],
-      // });
-      // const reply = completion.choices[0].message.content;
+      const groups = await storage.getRelationshipGroups(userId);
+      const subCategories = await storage.getSubCategories(userId);
+      const people = await storage.getPeople(userId);
       
-      // Demo response for now
-      const reply = generateDemoResponse(message, context);
+      const result = groups.map(group => {
+        const groupSubCategories = subCategories.filter(sc => sc.groupId === group.id);
+        const groupPeople = people.filter(p => p.groupId === group.id);
+        
+        return {
+          id: group.id,
+          name: group.name,
+          color: group.color,
+          percent: group.percent,
+          satisfaction: group.satisfaction,
+          subCategories: groupSubCategories.map(sc => ({
+            id: sc.id,
+            name: sc.name,
+            members: groupPeople
+              .filter(p => p.subCategoryId === sc.id)
+              .map(p => ({
+                id: p.id,
+                name: p.name,
+                role: p.role,
+                lastContact: p.lastContact,
+                image: p.image,
+                satisfaction: p.satisfaction,
+                age: p.age,
+                goal: p.goal,
+                mbti: {
+                  userInput: p.mbtiUserInput,
+                  claimed: p.mbtiClaimed,
+                  aiAnalyzed: p.mbtiAiAnalyzed,
+                  aiConfidence: p.mbtiAiConfidence,
+                },
+                insight: p.insightTitle ? {
+                  title: p.insightTitle,
+                  description: p.insightDescription,
+                  source: p.insightSource,
+                  activities: p.insightActivities,
+                  tips: p.insightTips,
+                } : undefined,
+              })),
+          })),
+          members: groupPeople
+            .filter(p => !p.subCategoryId)
+            .map(p => ({
+              id: p.id,
+              name: p.name,
+              role: p.role,
+              lastContact: p.lastContact,
+              image: p.image,
+              satisfaction: p.satisfaction,
+              age: p.age,
+              goal: p.goal,
+              mbti: {
+                userInput: p.mbtiUserInput,
+                claimed: p.mbtiClaimed,
+                aiAnalyzed: p.mbtiAiAnalyzed,
+                aiConfidence: p.mbtiAiConfidence,
+              },
+            })),
+        };
+      });
+      
+      res.json(result);
+    } catch (error) {
+      console.error('Get relationships error:', error);
+      res.status(500).json({ error: 'Failed to get relationships' });
+    }
+  });
+
+  // ==================== AI Coach Chat ====================
+  app.post('/api/coach/chat', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const { message, context, history } = req.body;
+      
+      if (!openai) {
+        const reply = generateDemoResponse(message, context);
+        return res.json({ reply, context });
+      }
+      
+      const userId = getUserId(req);
+      const groups = await storage.getRelationshipGroups(userId);
+      const people = await storage.getPeople(userId);
+      
+      const relationshipSummary = groups.map(g => 
+        `${g.name}: ${g.satisfaction}% 만족도`
+      ).join('\n');
+      
+      const peopleSummary = people.slice(0, 10).map(p =>
+        `${p.name} (${p.role}): 마지막 연락 ${p.lastContact}일 전, 만족도 ${p.satisfaction}%`
+      ).join('\n');
+      
+      const systemPrompt = `당신은 "온기"라는 관계 관리 앱의 AI 코치입니다.
+사용자의 인간 관계를 분석하고 개선을 위한 조언을 제공합니다.
+따뜻하고 공감적인 톤으로 대화하세요.
+한국어로 답변하세요.
+
+현재 사용자의 관계 현황:
+${relationshipSummary}
+
+주요 인물:
+${peopleSummary}
+
+지시사항:
+- 짧고 실용적인 조언을 제공하세요
+- 구체적인 행동 제안을 포함하세요
+- 이모지를 적절히 사용하세요
+- 관계 개선을 위한 메시지 예시를 제공할 때는 따옴표로 감싸세요`;
+
+      const chatMessages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
+        { role: 'system', content: systemPrompt },
+        ...history.slice(-10).map((m: { role: 'user' | 'assistant'; content: string }) => ({
+          role: m.role as 'user' | 'assistant',
+          content: m.content,
+        })),
+        { role: 'user', content: message },
+      ];
+
+      const completion = await openai.chat.completions.create({
+        model: 'gpt-4o',
+        messages: chatMessages,
+        max_tokens: 500,
+        temperature: 0.7,
+      });
+
+      const reply = completion.choices[0].message.content || '죄송합니다, 응답을 생성하지 못했어요.';
       
       res.json({ reply, context });
     } catch (error) {
       console.error('Coach chat error:', error);
-      res.status(500).json({ error: 'Failed to process chat message' });
+      const reply = generateDemoResponse(req.body.message, req.body.context);
+      res.json({ reply, context: req.body.context });
     }
   });
 
@@ -56,7 +509,7 @@ export async function registerRoutes(
 
 function generateDemoResponse(
   input: string, 
-  context: CoachChatRequest['context']
+  context: { groupTag?: string; personMention?: string; isGeneralQuery: boolean }
 ): string {
   if (context.groupTag === '가족' || input.includes('가족')) {
     return '가족 관계 분석 결과입니다.\n\n내 가정 (87%): 아내, 아들과의 관계가 매우 좋아요!\n\n원가족 (65%): 형과의 관계가 55%로 조금 낮아요.\n\n💡 이번 주말에 가족 식사를 제안해보세요!';

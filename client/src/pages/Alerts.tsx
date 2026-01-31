@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, Mail, Heart, BookOpen, BarChart3, Gift, Check, ChevronRight, AlertTriangle, Clock, Sparkles, X, Calendar, MessageSquare, TrendingUp, User, CalendarDays, Cake, PartyPopper, Users, Briefcase, HeartHandshake, GraduationCap, Globe, Archive, LayoutDashboard } from 'lucide-react';
-import { notifications, relationshipGroups, upcomingEvents } from '@/lib/data';
-import type { Notification } from '@/lib/data';
+import { notifications as staticNotifications, relationshipGroups as staticRelationshipGroups, upcomingEvents as staticUpcomingEvents } from '@/lib/data';
+import type { Notification, RelationshipGroup, UpcomingEvent } from '@/lib/data';
 import { useLocation } from 'wouter';
+import { useNotifications, useEvents, useRelationships } from '@/hooks/useRelationships';
 
 const categoryIcons: Record<string, any> = {
   'family': Heart,
@@ -95,6 +96,14 @@ export default function Alerts({ initialTab = 'overview' }: AlertsProps) {
   const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'notifications' | 'events'>(initialTab);
   const [, setLocation] = useLocation();
+
+  const { data: apiNotifications } = useNotifications();
+  const { data: apiEvents } = useEvents();
+  const { data: apiGroups } = useRelationships();
+
+  const notifications = (apiNotifications && apiNotifications.length > 0) ? apiNotifications : staticNotifications;
+  const upcomingEvents = (apiEvents && apiEvents.length > 0) ? apiEvents : staticUpcomingEvents;
+  const relationshipGroups = (apiGroups && apiGroups.length > 0) ? apiGroups : staticRelationshipGroups;
 
   const handleComplete = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();

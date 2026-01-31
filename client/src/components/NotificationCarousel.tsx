@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { notifications, relationshipGroups } from '@/lib/data';
+import { notifications as staticNotifications, relationshipGroups as staticGroups, Notification, RelationshipGroup } from '@/lib/data';
 import { ChevronRight, Mail, Heart, BookOpen, BarChart3, Gift, MessageSquare } from 'lucide-react';
 
 export interface NotificationContext {
@@ -13,6 +13,8 @@ interface NotificationCarouselProps {
   filterGroupId: string | null;
   onViewAll?: () => void;
   onNotificationChange?: (context: NotificationContext | null) => void;
+  notifications?: Notification[];
+  groups?: RelationshipGroup[];
 }
 
 const getNotificationIcon = (iconType: string) => {
@@ -27,19 +29,22 @@ const getNotificationIcon = (iconType: string) => {
   }
 };
 
-export default function NotificationCarousel({ filterGroupId, onViewAll, onNotificationChange }: NotificationCarouselProps) {
+export default function NotificationCarousel({ filterGroupId, onViewAll, onNotificationChange, notifications: apiNotifications, groups: apiGroups }: NotificationCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  const allNotifications = (apiNotifications && apiNotifications.length > 0) ? apiNotifications : staticNotifications;
+  const allGroups = (apiGroups && apiGroups.length > 0) ? apiGroups : staticGroups;
+
   const filteredNotifications = filterGroupId
-    ? notifications.filter(n => n.groupId === filterGroupId)
-    : notifications;
+    ? allNotifications.filter(n => n.groupId === filterGroupId)
+    : allNotifications;
 
   const getGroupColor = (groupId: string) => {
-    return relationshipGroups.find(g => g.id === groupId)?.color || 'hsl(var(--primary))';
+    return allGroups.find(g => g.id === groupId)?.color || 'hsl(var(--primary))';
   };
 
   const getGroupName = (groupId: string) => {
-    return relationshipGroups.find(g => g.id === groupId)?.name;
+    return allGroups.find(g => g.id === groupId)?.name;
   };
 
   useEffect(() => {

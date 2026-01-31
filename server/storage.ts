@@ -1,9 +1,14 @@
-// Storage interface - using auth storage from Replit integration
-// Additional app-specific storage operations can be added here
-
 import { db } from "./db";
-import { personas, type InsertPersona, type Persona, type ChatMessage } from "@shared/schema";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc, asc, gte, lte } from "drizzle-orm";
+import {
+  personas, type InsertPersona, type Persona, type ChatMessage,
+  relationshipGroups, type InsertRelationshipGroup, type RelationshipGroup,
+  subCategories, type InsertSubCategory, type SubCategory,
+  people, type InsertPerson, type Person,
+  events, type InsertEvent, type Event,
+  notifications, type InsertNotification, type Notification,
+  userProfiles, type InsertUserProfile, type UserProfile,
+} from "@shared/schema";
 
 export interface IStorage {
   // Persona storage methods
@@ -11,9 +16,51 @@ export interface IStorage {
   upsertPersona(data: InsertPersona): Promise<Persona>;
   updatePersonaChatHistory(userId: string, personId: string, history: ChatMessage[]): Promise<void>;
   updatePersonaInsights(userId: string, personId: string, insights: Partial<InsertPersona>): Promise<void>;
+
+  // Relationship Groups
+  getRelationshipGroups(userId: string): Promise<RelationshipGroup[]>;
+  getRelationshipGroup(userId: string, groupId: string): Promise<RelationshipGroup | null>;
+  createRelationshipGroup(data: InsertRelationshipGroup): Promise<RelationshipGroup>;
+  updateRelationshipGroup(userId: string, groupId: string, data: Partial<InsertRelationshipGroup>): Promise<RelationshipGroup | null>;
+  deleteRelationshipGroup(userId: string, groupId: string): Promise<boolean>;
+
+  // Sub Categories
+  getSubCategories(userId: string, groupId?: string): Promise<SubCategory[]>;
+  getSubCategory(userId: string, subCategoryId: string): Promise<SubCategory | null>;
+  createSubCategory(data: InsertSubCategory): Promise<SubCategory>;
+  updateSubCategory(userId: string, subCategoryId: string, data: Partial<InsertSubCategory>): Promise<SubCategory | null>;
+  deleteSubCategory(userId: string, subCategoryId: string): Promise<boolean>;
+
+  // People
+  getPeople(userId: string, groupId?: string, subCategoryId?: string): Promise<Person[]>;
+  getPerson(userId: string, personId: string): Promise<Person | null>;
+  createPerson(data: InsertPerson): Promise<Person>;
+  updatePerson(userId: string, personId: string, data: Partial<InsertPerson>): Promise<Person | null>;
+  deletePerson(userId: string, personId: string): Promise<boolean>;
+
+  // Events
+  getEvents(userId: string, fromDate?: Date, toDate?: Date): Promise<Event[]>;
+  getEvent(userId: string, eventId: string): Promise<Event | null>;
+  createEvent(data: InsertEvent): Promise<Event>;
+  updateEvent(userId: string, eventId: string, data: Partial<InsertEvent>): Promise<Event | null>;
+  deleteEvent(userId: string, eventId: string): Promise<boolean>;
+
+  // Notifications
+  getNotifications(userId: string, unreadOnly?: boolean): Promise<Notification[]>;
+  createNotification(data: InsertNotification): Promise<Notification>;
+  markNotificationRead(userId: string, notificationId: string): Promise<boolean>;
+  deleteNotification(userId: string, notificationId: string): Promise<boolean>;
+
+  // User Profile
+  getUserProfile(userId: string): Promise<UserProfile | null>;
+  upsertUserProfile(data: InsertUserProfile): Promise<UserProfile>;
+
+  // Seed demo data
+  seedDemoData(userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
+  // Persona methods
   async getPersona(userId: string, personId: string): Promise<Persona | null> {
     const result = await db
       .select()
@@ -76,67 +123,428 @@ export class DatabaseStorage implements IStorage {
         .where(eq(personas.id, existing.id));
     }
   }
-}
 
-// Fallback in-memory storage for when database is not available
-export class MemStorage implements IStorage {
-  private personas: Map<string, Persona> = new Map();
-
-  private getKey(userId: string, personId: string): string {
-    return `${userId}:${personId}`;
+  // Relationship Groups
+  async getRelationshipGroups(userId: string): Promise<RelationshipGroup[]> {
+    return db
+      .select()
+      .from(relationshipGroups)
+      .where(eq(relationshipGroups.userId, userId))
+      .orderBy(asc(relationshipGroups.sortOrder));
   }
 
-  async getPersona(userId: string, personId: string): Promise<Persona | null> {
-    return this.personas.get(this.getKey(userId, personId)) || null;
+  async getRelationshipGroup(userId: string, groupId: string): Promise<RelationshipGroup | null> {
+    const result = await db
+      .select()
+      .from(relationshipGroups)
+      .where(and(eq(relationshipGroups.userId, userId), eq(relationshipGroups.id, groupId)))
+      .limit(1);
+    return result[0] || null;
   }
 
-  async upsertPersona(data: InsertPersona): Promise<Persona> {
-    const key = this.getKey(data.userId, data.personId);
-    const existing = this.personas.get(key);
+  async createRelationshipGroup(data: InsertRelationshipGroup): Promise<RelationshipGroup> {
+    const inserted = await db.insert(relationshipGroups).values(data).returning();
+    return inserted[0];
+  }
+
+  async updateRelationshipGroup(userId: string, groupId: string, data: Partial<InsertRelationshipGroup>): Promise<RelationshipGroup | null> {
+    const updated = await db
+      .update(relationshipGroups)
+      .set({ ...data, updatedAt: new Date() })
+      .where(and(eq(relationshipGroups.userId, userId), eq(relationshipGroups.id, groupId)))
+      .returning();
+    return updated[0] || null;
+  }
+
+  async deleteRelationshipGroup(userId: string, groupId: string): Promise<boolean> {
+    const result = await db
+      .delete(relationshipGroups)
+      .where(and(eq(relationshipGroups.userId, userId), eq(relationshipGroups.id, groupId)))
+      .returning();
+    return result.length > 0;
+  }
+
+  // Sub Categories
+  async getSubCategories(userId: string, groupId?: string): Promise<SubCategory[]> {
+    if (groupId) {
+      return db
+        .select()
+        .from(subCategories)
+        .where(and(eq(subCategories.userId, userId), eq(subCategories.groupId, groupId)))
+        .orderBy(asc(subCategories.sortOrder));
+    }
+    return db
+      .select()
+      .from(subCategories)
+      .where(eq(subCategories.userId, userId))
+      .orderBy(asc(subCategories.sortOrder));
+  }
+
+  async getSubCategory(userId: string, subCategoryId: string): Promise<SubCategory | null> {
+    const result = await db
+      .select()
+      .from(subCategories)
+      .where(and(eq(subCategories.userId, userId), eq(subCategories.id, subCategoryId)))
+      .limit(1);
+    return result[0] || null;
+  }
+
+  async createSubCategory(data: InsertSubCategory): Promise<SubCategory> {
+    const inserted = await db.insert(subCategories).values(data).returning();
+    return inserted[0];
+  }
+
+  async updateSubCategory(userId: string, subCategoryId: string, data: Partial<InsertSubCategory>): Promise<SubCategory | null> {
+    const updated = await db
+      .update(subCategories)
+      .set({ ...data, updatedAt: new Date() })
+      .where(and(eq(subCategories.userId, userId), eq(subCategories.id, subCategoryId)))
+      .returning();
+    return updated[0] || null;
+  }
+
+  async deleteSubCategory(userId: string, subCategoryId: string): Promise<boolean> {
+    const result = await db
+      .delete(subCategories)
+      .where(and(eq(subCategories.userId, userId), eq(subCategories.id, subCategoryId)))
+      .returning();
+    return result.length > 0;
+  }
+
+  // People
+  async getPeople(userId: string, groupId?: string, subCategoryId?: string): Promise<Person[]> {
+    if (subCategoryId) {
+      return db
+        .select()
+        .from(people)
+        .where(and(eq(people.userId, userId), eq(people.subCategoryId, subCategoryId)))
+        .orderBy(asc(people.sortOrder));
+    }
+    if (groupId) {
+      return db
+        .select()
+        .from(people)
+        .where(and(eq(people.userId, userId), eq(people.groupId, groupId)))
+        .orderBy(asc(people.sortOrder));
+    }
+    return db
+      .select()
+      .from(people)
+      .where(eq(people.userId, userId))
+      .orderBy(asc(people.sortOrder));
+  }
+
+  async getPerson(userId: string, personId: string): Promise<Person | null> {
+    const result = await db
+      .select()
+      .from(people)
+      .where(and(eq(people.userId, userId), eq(people.id, personId)))
+      .limit(1);
+    return result[0] || null;
+  }
+
+  async createPerson(data: InsertPerson): Promise<Person> {
+    const inserted = await db.insert(people).values(data as typeof people.$inferInsert).returning();
+    return inserted[0];
+  }
+
+  async updatePerson(userId: string, personId: string, data: Partial<InsertPerson>): Promise<Person | null> {
+    const { goal, ...rest } = data;
+    const updateData: Record<string, unknown> = { ...rest, updatedAt: new Date() };
+    if (goal) updateData.goal = goal;
     
-    const persona: Persona = {
-      id: existing?.id || crypto.randomUUID(),
-      userId: data.userId,
-      personId: data.personId,
-      personName: data.personName,
-      mbtiAnalyzed: data.mbtiAnalyzed || null,
-      mbtiConfidence: data.mbtiConfidence || null,
-      communicationStyle: data.communicationStyle || null,
-      preferredTopics: data.preferredTopics || null,
-      avoidTopics: data.avoidTopics || null,
-      relationshipInsights: data.relationshipInsights || null,
-      improvementSuggestions: data.improvementSuggestions || null,
-      chatHistory: data.chatHistory || null,
-      createdAt: existing?.createdAt || new Date(),
-      updatedAt: new Date(),
-    };
-    
-    this.personas.set(key, persona);
-    return persona;
+    const updated = await db
+      .update(people)
+      .set(updateData as Partial<typeof people.$inferInsert>)
+      .where(and(eq(people.userId, userId), eq(people.id, personId)))
+      .returning();
+    return updated[0] || null;
   }
 
-  async updatePersonaChatHistory(userId: string, personId: string, history: ChatMessage[]): Promise<void> {
-    const key = this.getKey(userId, personId);
-    const existing = this.personas.get(key);
+  async deletePerson(userId: string, personId: string): Promise<boolean> {
+    const result = await db
+      .delete(people)
+      .where(and(eq(people.userId, userId), eq(people.id, personId)))
+      .returning();
+    return result.length > 0;
+  }
+
+  // Events
+  async getEvents(userId: string, fromDate?: Date, toDate?: Date): Promise<Event[]> {
+    let query = db.select().from(events).where(eq(events.userId, userId));
+    
+    if (fromDate && toDate) {
+      return db
+        .select()
+        .from(events)
+        .where(and(
+          eq(events.userId, userId),
+          gte(events.date, fromDate),
+          lte(events.date, toDate)
+        ))
+        .orderBy(asc(events.date));
+    }
+    
+    return db
+      .select()
+      .from(events)
+      .where(eq(events.userId, userId))
+      .orderBy(asc(events.date));
+  }
+
+  async getEvent(userId: string, eventId: string): Promise<Event | null> {
+    const result = await db
+      .select()
+      .from(events)
+      .where(and(eq(events.userId, userId), eq(events.id, eventId)))
+      .limit(1);
+    return result[0] || null;
+  }
+
+  async createEvent(data: InsertEvent): Promise<Event> {
+    const inserted = await db.insert(events).values(data as typeof events.$inferInsert).returning();
+    return inserted[0];
+  }
+
+  async updateEvent(userId: string, eventId: string, data: Partial<InsertEvent>): Promise<Event | null> {
+    const { type, ...rest } = data;
+    const updateData: Record<string, unknown> = { ...rest, updatedAt: new Date() };
+    if (type) updateData.type = type;
+    
+    const updated = await db
+      .update(events)
+      .set(updateData as Partial<typeof events.$inferInsert>)
+      .where(and(eq(events.userId, userId), eq(events.id, eventId)))
+      .returning();
+    return updated[0] || null;
+  }
+
+  async deleteEvent(userId: string, eventId: string): Promise<boolean> {
+    const result = await db
+      .delete(events)
+      .where(and(eq(events.userId, userId), eq(events.id, eventId)))
+      .returning();
+    return result.length > 0;
+  }
+
+  // Notifications
+  async getNotifications(userId: string, unreadOnly?: boolean): Promise<Notification[]> {
+    if (unreadOnly) {
+      return db
+        .select()
+        .from(notifications)
+        .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)))
+        .orderBy(desc(notifications.createdAt));
+    }
+    return db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt));
+  }
+
+  async createNotification(data: InsertNotification): Promise<Notification> {
+    const inserted = await db.insert(notifications).values(data as typeof notifications.$inferInsert).returning();
+    return inserted[0];
+  }
+
+  async markNotificationRead(userId: string, notificationId: string): Promise<boolean> {
+    const result = await db
+      .update(notifications)
+      .set({ isRead: true })
+      .where(and(eq(notifications.userId, userId), eq(notifications.id, notificationId)))
+      .returning();
+    return result.length > 0;
+  }
+
+  async deleteNotification(userId: string, notificationId: string): Promise<boolean> {
+    const result = await db
+      .delete(notifications)
+      .where(and(eq(notifications.userId, userId), eq(notifications.id, notificationId)))
+      .returning();
+    return result.length > 0;
+  }
+
+  // User Profile
+  async getUserProfile(userId: string): Promise<UserProfile | null> {
+    const result = await db
+      .select()
+      .from(userProfiles)
+      .where(eq(userProfiles.userId, userId))
+      .limit(1);
+    return result[0] || null;
+  }
+
+  async upsertUserProfile(data: InsertUserProfile): Promise<UserProfile> {
+    const existing = await this.getUserProfile(data.userId);
+    
     if (existing) {
-      existing.chatHistory = history;
-      existing.updatedAt = new Date();
+      const updated = await db
+        .update(userProfiles)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(userProfiles.id, existing.id))
+        .returning();
+      return updated[0];
+    }
+    
+    const inserted = await db.insert(userProfiles).values(data).returning();
+    return inserted[0];
+  }
+
+  // Seed demo data for new users
+  async seedDemoData(userId: string): Promise<void> {
+    const existingGroups = await this.getRelationshipGroups(userId);
+    if (existingGroups.length > 0) return;
+
+    const demoGroups = [
+      { name: '가족', color: 'hsl(255, 85%, 65%)', percent: 25, satisfaction: 74, sortOrder: 0 },
+      { name: '직장', color: 'hsl(200, 85%, 50%)', percent: 30, satisfaction: 58, sortOrder: 1 },
+      { name: '연인', color: 'hsl(340, 85%, 60%)', percent: 15, satisfaction: 42, sortOrder: 2 },
+      { name: '친구', color: 'hsl(160, 70%, 45%)', percent: 15, satisfaction: 61, sortOrder: 3 },
+      { name: '멘토', color: 'hsl(45, 90%, 55%)', percent: 5, satisfaction: 55, sortOrder: 4 },
+      { name: '사회', color: 'hsl(180, 60%, 45%)', percent: 5, satisfaction: 65, sortOrder: 5 },
+      { name: '과거', color: 'hsl(0, 0%, 50%)', percent: 5, satisfaction: 40, sortOrder: 6 },
+    ];
+
+    const createdGroups: Record<string, string> = {};
+
+    for (const group of demoGroups) {
+      const created = await this.createRelationshipGroup({ userId, ...group });
+      createdGroups[group.name] = created.id;
+    }
+
+    const demoSubCategories = [
+      { groupName: '가족', name: '원가족', sortOrder: 0 },
+      { groupName: '가족', name: '내 가정', sortOrder: 1 },
+      { groupName: '가족', name: '확장가족', sortOrder: 2 },
+      { groupName: '직장', name: '현직', sortOrder: 0 },
+      { groupName: '직장', name: '전직', sortOrder: 1 },
+      { groupName: '직장', name: '외부', sortOrder: 2 },
+      { groupName: '연인', name: '현재', sortOrder: 0 },
+      { groupName: '친구', name: '절친', sortOrder: 0 },
+      { groupName: '친구', name: '학교 친구', sortOrder: 1 },
+      { groupName: '친구', name: '취미 친구', sortOrder: 2 },
+      { groupName: '멘토', name: '학교', sortOrder: 0 },
+      { groupName: '멘토', name: '직장', sortOrder: 1 },
+      { groupName: '사회', name: '네트워크', sortOrder: 0 },
+      { groupName: '사회', name: '커뮤니티', sortOrder: 1 },
+      { groupName: '과거', name: '전 연인', sortOrder: 0 },
+      { groupName: '과거', name: '연락 끊긴', sortOrder: 1 },
+    ];
+
+    const createdSubCategories: Record<string, string> = {};
+
+    for (const subCat of demoSubCategories) {
+      const groupId = createdGroups[subCat.groupName];
+      if (groupId) {
+        const created = await this.createSubCategory({
+          userId,
+          groupId,
+          name: subCat.name,
+          sortOrder: subCat.sortOrder,
+        });
+        createdSubCategories[`${subCat.groupName}-${subCat.name}`] = created.id;
+      }
+    }
+
+    const demoPeople = [
+      { groupName: '가족', subCatName: '원가족', name: '엄마', role: '어머니', satisfaction: 72, lastContact: 9, goal: 'close' as const, mbtiUserInput: 'ISFJ', mbtiClaimed: 'ESFJ', mbtiAiAnalyzed: 'ISFJ', mbtiAiConfidence: 87 },
+      { groupName: '가족', subCatName: '원가족', name: '아빠', role: '아버지', satisfaction: 68, lastContact: 5, goal: 'regular' as const, mbtiUserInput: 'ISTJ', mbtiClaimed: 'ISTJ', mbtiAiAnalyzed: 'INTJ', mbtiAiConfidence: 72 },
+      { groupName: '가족', subCatName: '원가족', name: '형', role: '형제', satisfaction: 55, lastContact: 14, goal: 'casual' as const, mbtiUserInput: 'ESTP', mbtiClaimed: 'ESTP', mbtiAiAnalyzed: 'ESTP', mbtiAiConfidence: 88 },
+      { groupName: '가족', subCatName: '내 가정', name: '아내', role: '배우자', satisfaction: 85, lastContact: 0, goal: 'priority' as const, mbtiUserInput: 'ENFP', mbtiClaimed: 'ENFP', mbtiAiAnalyzed: 'ENFJ', mbtiAiConfidence: 78 },
+      { groupName: '가족', subCatName: '내 가정', name: '아들', role: '자녀', satisfaction: 90, lastContact: 0, goal: 'priority' as const, age: 14, mbtiClaimed: 'INTP', mbtiAiAnalyzed: 'ISTP', mbtiAiConfidence: 65 },
+      { groupName: '가족', subCatName: '확장가족', name: '장인어른', role: '장인', satisfaction: 70, lastContact: 30, goal: 'casual' as const, mbtiUserInput: 'ISTJ', mbtiAiAnalyzed: 'ISTJ', mbtiAiConfidence: 75 },
+      { groupName: '가족', subCatName: '확장가족', name: '장모님', role: '장모', satisfaction: 75, lastContact: 14, goal: 'regular' as const, mbtiUserInput: 'ESFJ', mbtiClaimed: 'ESFJ', mbtiAiAnalyzed: 'ESFJ', mbtiAiConfidence: 85 },
+      { groupName: '직장', subCatName: '현직', name: '김부장님', role: '상사', satisfaction: 62, lastContact: 1, goal: 'regular' as const, mbtiUserInput: 'ENTJ', mbtiAiAnalyzed: 'ESTJ', mbtiAiConfidence: 82 },
+      { groupName: '직장', subCatName: '현직', name: '이대리', role: '팀원', satisfaction: 70, lastContact: 0, goal: 'regular' as const, mbtiClaimed: 'ENFP', mbtiAiAnalyzed: 'ESFP', mbtiAiConfidence: 70 },
+      { groupName: '직장', subCatName: '현직', name: '박과장', role: '협업', satisfaction: 58, lastContact: 2, goal: 'casual' as const, mbtiUserInput: 'INTJ', mbtiAiAnalyzed: 'ISTJ', mbtiAiConfidence: 68 },
+      { groupName: '직장', subCatName: '전직', name: '전 팀장님', role: '전 상사', satisfaction: 55, lastContact: 60, goal: 'minimal' as const, mbtiUserInput: 'ENFJ', mbtiAiAnalyzed: 'ENFJ', mbtiAiConfidence: 80 },
+      { groupName: '직장', subCatName: '외부', name: '이사님', role: '클라이언트', satisfaction: 65, lastContact: 7, goal: 'regular' as const, mbtiAiAnalyzed: 'ESTJ', mbtiAiConfidence: 62 },
+      { groupName: '연인', subCatName: '현재', name: '수진', role: '여자친구', satisfaction: 42, lastContact: 21, goal: 'close' as const, mbtiUserInput: 'INFP', mbtiClaimed: 'INFJ', mbtiAiAnalyzed: 'INFP', mbtiAiConfidence: 91 },
+      { groupName: '친구', subCatName: '절친', name: '민수', role: '베프', satisfaction: 82, lastContact: 7, goal: 'close' as const, mbtiUserInput: 'ENTP', mbtiClaimed: 'ENTP', mbtiAiAnalyzed: 'ENTP', mbtiAiConfidence: 95 },
+      { groupName: '친구', subCatName: '학교 친구', name: '지연', role: '대학 동기', satisfaction: 65, lastContact: 12, goal: 'casual' as const, mbtiClaimed: 'INFJ', mbtiAiAnalyzed: 'ISFJ', mbtiAiConfidence: 72 },
+      { groupName: '친구', subCatName: '취미 친구', name: '현우', role: '러닝 크루', satisfaction: 48, lastContact: 20, goal: 'regular' as const, mbtiUserInput: 'ISTP', mbtiAiAnalyzed: 'ISTP', mbtiAiConfidence: 88 },
+      { groupName: '멘토', subCatName: '학교', name: '교수님', role: '지도교수', satisfaction: 55, lastContact: 30, goal: 'minimal' as const, mbtiUserInput: 'INTP', mbtiAiAnalyzed: 'INTJ', mbtiAiConfidence: 78 },
+      { groupName: '멘토', subCatName: '직장', name: '김선배', role: '직장 선배', satisfaction: 60, lastContact: 45, goal: 'casual' as const, mbtiUserInput: 'ESFJ', mbtiAiAnalyzed: 'ENFJ', mbtiAiConfidence: 74 },
+      { groupName: '사회', subCatName: '네트워크', name: '박대표', role: '업계 인맥', satisfaction: 60, lastContact: 30, goal: 'casual' as const, mbtiAiAnalyzed: 'ENTJ', mbtiAiConfidence: 70 },
+      { groupName: '사회', subCatName: '커뮤니티', name: '독서모임 회장', role: '모임장', satisfaction: 75, lastContact: 7, goal: 'regular' as const, mbtiClaimed: 'ENFJ', mbtiAiAnalyzed: 'ENFJ', mbtiAiConfidence: 90 },
+      { groupName: '과거', subCatName: '연락 끊긴', name: '영수', role: '고교 친구', satisfaction: 30, lastContact: 365, goal: 'minimal' as const, mbtiUserInput: 'ESFP', mbtiAiAnalyzed: 'ESFP', mbtiAiConfidence: 65 },
+    ];
+
+    const createdPeople: Record<string, string> = {};
+
+    for (const person of demoPeople) {
+      const groupId = createdGroups[person.groupName];
+      const subCategoryId = createdSubCategories[`${person.groupName}-${person.subCatName}`];
+      
+      if (groupId) {
+        const created = await this.createPerson({
+          userId,
+          groupId,
+          subCategoryId: subCategoryId || null,
+          name: person.name,
+          role: person.role,
+          satisfaction: person.satisfaction,
+          lastContact: person.lastContact,
+          goal: person.goal,
+          age: person.age,
+          mbtiUserInput: person.mbtiUserInput,
+          mbtiClaimed: person.mbtiClaimed,
+          mbtiAiAnalyzed: person.mbtiAiAnalyzed,
+          mbtiAiConfidence: person.mbtiAiConfidence,
+        });
+        createdPeople[person.name] = created.id;
+      }
+    }
+
+    const now = new Date();
+    const demoEvents = [
+      { personName: '민수', type: 'birthday' as const, title: '민수 생일', daysUntil: 5, note: '좋아하는 위스키 선물 준비하기' },
+      { personName: '수진', type: 'anniversary' as const, title: '100일 기념일', daysUntil: 12, note: '레스토랑 예약 완료' },
+      { personName: '엄마', type: 'birthday' as const, title: '엄마 생일', daysUntil: 23, note: '건강검진 선물 고려 중' },
+      { personName: '교수님', type: 'meeting' as const, title: '교수님 미팅', daysUntil: 3, note: '논문 진행상황 공유' },
+      { personName: '아내', type: 'anniversary' as const, title: '결혼기념일', daysUntil: 45 },
+      { personName: '김부장님', type: 'reminder' as const, title: '분기 보고 미팅', daysUntil: 7, note: '성과 자료 준비' },
+      { personName: '아빠', type: 'custom' as const, title: '아빠 정년퇴직', daysUntil: 60, note: '가족 파티 계획하기' },
+      { personName: '현우', type: 'meeting' as const, title: '현우 만남', daysUntil: 2, note: '강남역에서' },
+    ];
+
+    for (const event of demoEvents) {
+      const personId = createdPeople[event.personName];
+      const eventDate = new Date(now.getTime() + event.daysUntil * 24 * 60 * 60 * 1000);
+      
+      await this.createEvent({
+        userId,
+        personId: personId || null,
+        type: event.type,
+        title: event.title,
+        date: eventDate,
+        note: event.note,
+      });
+    }
+
+    const demoNotifications = [
+      { groupName: '가족', icon: 'mail', message: '엄마와 연락한 지 9일이 지났어요. 지금 한 마디가 가장 효과적이에요.', cta: '문자 생성', ctaAction: 'generate_message', priority: 'high' as const },
+      { groupName: '연인', icon: 'heart', message: '여자친구와 마지막 데이트가 3주 전이에요. 이번 주가 적기예요.', cta: '일정 잡기', ctaAction: 'schedule', priority: 'high' as const },
+      { groupName: '멘토', icon: 'book-open', message: '교수님께 근황 공유를 보내기 좋은 시점이에요.', cta: '문자 생성', ctaAction: 'generate_message', priority: 'medium' as const },
+      { groupName: '가족', icon: 'bar-chart', message: '가족 목표 비율 40% 대비 이번 주 22%에 머물렀어요.', cta: '추천 보기', ctaAction: 'view_recommendation', priority: 'low' as const },
+      { groupName: '친구', icon: 'gift', message: '민수의 생일이 다음 주예요. 미리 축하 메시지를 준비해볼까요?', cta: '메시지 준비', ctaAction: 'generate_message', priority: 'medium' as const },
+    ];
+
+    for (const notif of demoNotifications) {
+      const groupId = createdGroups[notif.groupName];
+      
+      await this.createNotification({
+        userId,
+        groupId: groupId || null,
+        icon: notif.icon,
+        message: notif.message,
+        cta: notif.cta,
+        ctaAction: notif.ctaAction,
+        priority: notif.priority,
+      });
     }
   }
-
-  async updatePersonaInsights(userId: string, personId: string, insights: Partial<InsertPersona>): Promise<void> {
-    const key = this.getKey(userId, personId);
-    const existing = this.personas.get(key);
-    if (existing) {
-      if (insights.mbtiAnalyzed) existing.mbtiAnalyzed = insights.mbtiAnalyzed;
-      if (insights.mbtiConfidence) existing.mbtiConfidence = insights.mbtiConfidence;
-      if (insights.communicationStyle) existing.communicationStyle = insights.communicationStyle;
-      if (insights.relationshipInsights) existing.relationshipInsights = insights.relationshipInsights;
-      if (insights.improvementSuggestions) existing.improvementSuggestions = insights.improvementSuggestions;
-      existing.updatedAt = new Date();
-    }
-  }
 }
 
-// Use database storage if available, otherwise fallback to memory
 export const storage = new DatabaseStorage();
