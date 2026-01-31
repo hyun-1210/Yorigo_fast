@@ -75,28 +75,28 @@ export default function Profile() {
     window.location.href = '/api/logout';
   };
 
-  // Calculate stats from user's actual data
-  const totalConnections = selectedCategories.length > 0 
-    ? selectedCategories.reduce((sum, cat) => {
-        const group = relationshipGroups.find(g => g.id === cat);
-        return sum + (group?.members.length || 0);
-      }, 0)
-    : relationshipGroups.reduce((sum, g) => sum + g.members.length, 0);
+  // Check if user has onboarding data
+  const hasUserData = selectedCategories.length > 0 && Object.keys(categorySettings).length > 0;
 
-  const avgSatisfaction = selectedCategories.length > 0 && Object.keys(categorySettings).length > 0
+  // Calculate stats from user's actual data (categories count as "connections")
+  const totalConnections = hasUserData 
+    ? selectedCategories.length
+    : relationshipGroups.length;
+
+  const avgSatisfaction = hasUserData
     ? Math.round(
         selectedCategories.reduce((sum, cat) => {
-          return sum + (categorySettings[cat]?.satisfaction || 60);
+          return sum + (categorySettings[cat]?.satisfaction || 0);
         }, 0) / selectedCategories.length
       )
     : Math.round(relationshipGroups.reduce((sum, g) => sum + g.satisfaction, 0) / relationshipGroups.length);
 
-  const groupCount = selectedCategories.length > 0 
+  const groupCount = hasUserData 
     ? selectedCategories.length 
     : relationshipGroups.length;
 
   // Calculate category distribution for user's selected categories
-  const userCategoryDistribution = selectedCategories.length > 0
+  const userCategoryDistribution = hasUserData
     ? selectedCategories.map(catId => {
         const settings = categorySettings[catId];
         const label = categoryLabels[catId] || { name: catId, color: '#8B5CF6' };
@@ -104,7 +104,8 @@ export default function Profile() {
           id: catId,
           name: label.name,
           color: label.color,
-          satisfaction: settings?.satisfaction || 60,
+          satisfaction: settings?.satisfaction || 0,
+          hasSetting: !!settings,
         };
       })
     : relationshipGroups.slice(0, 4).map(g => ({
@@ -112,18 +113,19 @@ export default function Profile() {
         name: g.name,
         color: g.color,
         satisfaction: g.satisfaction,
+        hasSetting: true,
       }));
 
   // Calculate weekly highlights from real data
   const getWeeklyHighlight = () => {
-    if (selectedCategories.length === 0) {
-      return { label: '가족 만족도 상승', value: '+5%', color: '#22C55E' };
+    if (!hasUserData) {
+      return { label: '데모 데이터', value: '-', color: '#9CA3AF' };
     }
     
     // Find highest satisfaction category
     let highest = { cat: '', satisfaction: 0 };
     selectedCategories.forEach(cat => {
-      const sat = categorySettings[cat]?.satisfaction || 60;
+      const sat = categorySettings[cat]?.satisfaction || 0;
       if (sat > highest.satisfaction) {
         highest = { cat, satisfaction: sat };
       }
@@ -139,12 +141,18 @@ export default function Profile() {
 
   const weeklyHighlight = getWeeklyHighlight();
 
-  // Calculate goal achievement rate
-  const goalAchievementRate = selectedCategories.length > 0
+  // Calculate goal achievement rate based on stored goals
+  const goalAchievementRate = hasUserData
     ? Math.round(
         selectedCategories.reduce((sum, cat) => {
-          const sat = categorySettings[cat]?.satisfaction || 60;
-          return sum + Math.min(100, sat + 10);
+          const settings = categorySettings[cat];
+          if (!settings) return sum;
+          const goal = settings.goal;
+          const sat = settings.satisfaction;
+          // Compare satisfaction against goal expectation
+          const goalTarget = goal === 'improve' ? 80 : goal === 'maintain' ? 60 : 50;
+          const achievement = Math.min(100, Math.round((sat / goalTarget) * 100));
+          return sum + achievement;
         }, 0) / selectedCategories.length
       )
     : 72;
