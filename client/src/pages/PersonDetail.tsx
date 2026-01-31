@@ -618,28 +618,28 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
                       <div 
                         className="w-[2px] flex-1"
                         style={{ 
-                          background: idx === 0 ? 'transparent' : `${color}40`,
+                          background: idx === 0 ? 'transparent' : color,
                           minHeight: '12px',
                         }}
                       />
                       {/* 노드 */}
                       <div 
-                        className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+                        className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
                         style={{ 
-                          background: `linear-gradient(135deg, ${color} 0%, ${color}CC 100%)`,
-                          boxShadow: `0 2px 8px ${color}40`,
+                          background: color,
+                          boxShadow: `0 3px 10px ${color}50`,
                         }}
                       >
-                        {item.type === 'call' && <Phone className="w-3.5 h-3.5 text-white" />}
-                        {item.type === 'message' && <MessageCircle className="w-3.5 h-3.5 text-white" />}
-                        {item.type === 'visit' && <Heart className="w-3.5 h-3.5 text-white" />}
-                        {item.type === 'gift' && <Gift className="w-3.5 h-3.5 text-white" />}
+                        {item.type === 'call' && <Phone className="w-4 h-4 text-white" />}
+                        {item.type === 'message' && <MessageCircle className="w-4 h-4 text-white" />}
+                        {item.type === 'visit' && <Heart className="w-4 h-4 text-white" />}
+                        {item.type === 'gift' && <Gift className="w-4 h-4 text-white" />}
                       </div>
                       {/* 하단 선 */}
                       <div 
                         className="w-[2px] flex-1"
                         style={{ 
-                          background: idx === contactHistory.length - 1 ? 'transparent' : `${color}40`,
+                          background: idx === contactHistory.length - 1 ? 'transparent' : color,
                           minHeight: '12px',
                         }}
                       />
