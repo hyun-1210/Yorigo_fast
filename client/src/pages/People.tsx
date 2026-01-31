@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, ChevronDown, TrendingUp, TrendingDown, Minus, Users, Zap, Heart, Plus, X, Lightbulb, Target, BookOpen, Sparkles, Home, Briefcase, GraduationCap, Globe, Clock, HeartHandshake, type LucideIcon } from 'lucide-react';
 import { relationshipGroups as staticRelationshipGroups, relationshipGoalLabels } from '@/lib/data';
@@ -41,12 +41,20 @@ interface PeopleProps {
 export default function People({ onSelectPerson, groups: apiGroups }: PeopleProps) {
   const relationshipGroups = (apiGroups && apiGroups.length > 0) ? apiGroups : staticRelationshipGroups;
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
-  // Expand only the first group by default
-  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(() => {
-    const firstGroupId = relationshipGroups[0]?.id;
-    return firstGroupId ? new Set([firstGroupId]) : new Set();
-  });
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   const [showAddModal, setShowAddModal] = useState(false);
+  
+  // Expand the first group when data loads
+  useEffect(() => {
+    if (relationshipGroups.length > 0) {
+      setExpandedGroups(prev => {
+        if (prev.size === 0) {
+          return new Set([relationshipGroups[0].id]);
+        }
+        return prev;
+      });
+    }
+  }, [relationshipGroups]);
   const [newCategoryName, setNewCategoryName] = useState('');
   const [selectedColor, setSelectedColor] = useState(colorOptions[0]);
   const [selectedPerson, setSelectedPerson] = useState<{ person: Person; color: string } | null>(null);
