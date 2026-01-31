@@ -555,17 +555,18 @@ export default function Coach() {
                 <div
                   className="max-w-[78%] px-3 py-2 text-[12px] leading-[1.5]"
                   style={message.role === 'user' ? {
-                    background: 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)',
-                    color: 'white',
+                    background: 'linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%)',
+                    color: '#FFFFFF',
                     borderRadius: '14px 14px 4px 14px',
-                    boxShadow: '0 2px 10px rgba(139,92,246,0.2)',
+                    boxShadow: '0 2px 12px rgba(124,58,237,0.35)',
+                    border: '1px solid rgba(124,58,237,0.5)',
                   } : {
-                    background: 'linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.75) 100%)',
+                    background: 'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.85) 100%)',
                     backdropFilter: 'blur(12px)',
-                    border: '1px solid rgba(255,255,255,0.6)',
-                    boxShadow: '0 2px 10px rgba(0,0,0,0.03)',
+                    border: '1px solid rgba(0,0,0,0.08)',
+                    boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
                     borderRadius: '14px 14px 14px 4px',
-                    color: 'rgba(0,0,0,0.8)',
+                    color: '#1a1a1a',
                   }}
                 >
                   {message.content.split('\n').map((line, i) => (
