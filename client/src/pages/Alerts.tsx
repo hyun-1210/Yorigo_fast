@@ -322,11 +322,11 @@ export default function Alerts({ initialTab = 'overview', eventPersonId, onClear
               boxShadow: '0 4px 12px rgba(139,92,246,0.3)',
             }}
           >
-            <LayoutDashboard className="w-5 h-5 text-white" />
+            <Heart className="w-5 h-5 text-white" />
           </div>
           <div className="flex-1">
-            <h1 className="text-base font-bold text-foreground">대시보드</h1>
-            <p className="text-[10px] text-foreground/50">관계 현황을 한눈에</p>
+            <h1 className="text-base font-bold text-foreground">온기 허브</h1>
+            <p className="text-[10px] text-foreground/50">관계 케어 중심</p>
           </div>
           <div className="flex items-center gap-2">
             <div 
