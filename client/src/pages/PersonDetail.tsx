@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ChevronLeft, Phone, MessageCircle, Calendar, Gift, Heart, 
@@ -8,9 +8,10 @@ import {
 } from 'lucide-react';
 import { relationshipGroups as staticRelationshipGroups, relationshipGoalLabels, RelationshipGroup } from '@/lib/data';
 import type { Person, RelationshipGoal, PersonMBTI, ChatMessage } from '@/lib/data';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiRequest } from '@/lib/queryClient';
+import { useMutation } from '@tanstack/react-query';
+import { apiRequest, queryClient } from '@/lib/queryClient';
 import { sendPersonCoachMessage, type PersonCoachData } from '@/lib/personCoachApi';
+import { useEvents, useChatSessions, useCreateChatSession, useCreateChatMessage, useUpdateChatSession } from '@/hooks/useRelationships';
 
 interface PersonChatSession {
   id: string;
@@ -112,7 +113,7 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
   // AI Chat History state
   const [showChatHistory, setShowChatHistory] = useState(false);
   const [chatHistoryFilter, setChatHistoryFilter] = useState<'all' | 'starred'>('all');
-  const [personChatHistory, setPersonChatHistory] = useState<PersonChatSession[]>([]);
+  const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
   
   // Event creation modal state
   const [showEventModal, setShowEventModal] = useState(false);
@@ -124,20 +125,87 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
     isRecurring: false,
   });
 
-  const queryClient = useQueryClient();
   const relationshipGroups = (apiGroups && apiGroups.length > 0) ? apiGroups : staticRelationshipGroups;
   
-  // Create event mutation
+  // DB hooks for chat persistence
+  const { data: apiChatSessions } = useChatSessions();
+  const createSession = useCreateChatSession();
+  const createMessage = useCreateChatMessage();
+  const updateSession = useUpdateChatSession();
+  
+  // Events from DB (auto-updates when cache is invalidated)
+  const { data: apiEvents } = useEvents();
+  
+  // Filter chat sessions for this person
+  const personChatHistory: PersonChatSession[] = (apiChatSessions || [])
+    .filter(s => s.personId === personId)
+    .map(s => ({
+      id: s.id,
+      date: s.createdAt ? new Date(s.createdAt) : new Date(),
+      preview: s.preview || '새 대화',
+      query: s.preview || '',
+      response: '',
+      starred: s.starred || false,
+    }));
+  
+  // Filter events for this person - auto-updates when cache is invalidated
+  const personEvents = (apiEvents || []).filter(e => e.personId === personId);
+  
+  // Create event mutation with proper cache invalidation
   const createEventMutation = useMutation({
     mutationFn: async (eventData: { type: string; personId: string; title: string; date: string; note: string; isRecurring: boolean }) => {
       return apiRequest('POST', '/api/events', eventData);
     },
     onSuccess: () => {
+      // Invalidate events cache to auto-refresh UI
       queryClient.invalidateQueries({ queryKey: ['/api/events'] });
       setShowEventModal(false);
       setEventForm({ type: 'meeting', title: '', date: '', note: '', isRecurring: false });
     },
   });
+  
+  // Load most recent session on mount if one exists for this person
+  useEffect(() => {
+    const loadExistingSession = async () => {
+      const existingSessions = (apiChatSessions || []).filter(s => s.personId === personId);
+      if (existingSessions.length > 0 && !currentSessionId) {
+        const latestSession = existingSessions[0];
+        try {
+          const res = await fetch(`/api/chat-sessions/${latestSession.id}`);
+          if (res.ok) {
+            const data = await res.json();
+            const messages = data.messages || [];
+            
+            if (messages.length > 0) {
+              const pairedConversation: {query: string; response: string | null}[] = [];
+              for (let i = 0; i < messages.length; i++) {
+                const msg = messages[i];
+                if (msg.role === 'user') {
+                  const nextMsg = messages[i + 1];
+                  pairedConversation.push({
+                    query: msg.content,
+                    response: nextMsg?.role === 'assistant' ? nextMsg.content : null,
+                  });
+                  if (nextMsg?.role === 'assistant') i++;
+                }
+              }
+              
+              if (pairedConversation.length > 0) {
+                setCurrentConversation(pairedConversation);
+                setCurrentSessionId(latestSession.id);
+              }
+            }
+          }
+        } catch (error) {
+          console.error('Failed to load existing session:', error);
+        }
+      }
+    };
+    
+    if (apiChatSessions && apiChatSessions.length > 0) {
+      loadExistingSession();
+    }
+  }, [apiChatSessions, personId, currentSessionId]);
 
   const handleAskAI = async () => {
     if (!chatInput.trim()) return;
@@ -150,6 +218,26 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
     setChatInput('');
     
     try {
+      // Create or use existing session for this person
+      let sessionId: string | null = currentSessionId;
+      
+      if (!sessionId) {
+        const preview = userQuery.slice(0, 40) + (userQuery.length > 40 ? '...' : '');
+        const newSession = await createSession.mutateAsync({ personId, preview });
+        if (!newSession?.id) {
+          throw new Error('Failed to create chat session');
+        }
+        sessionId = newSession.id;
+        setCurrentSessionId(sessionId);
+      }
+      
+      // Save user message to DB
+      await createMessage.mutateAsync({
+        sessionId,
+        role: 'user',
+        content: userQuery,
+      });
+      
       // Build person data for API
       const personCoachData: PersonCoachData = {
         name: person.name,
@@ -185,15 +273,15 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
         return updated;
       });
       
-      // Save to history
-      const newSession: PersonChatSession = {
-        id: `ph-${Date.now()}`,
-        date: new Date(),
-        preview: userQuery.slice(0, 20) + (userQuery.length > 20 ? '...' : ''),
-        query: userQuery,
-        response: response,
-      };
-      setPersonChatHistory(prev => [newSession, ...prev]);
+      // Save assistant response to DB
+      await createMessage.mutateAsync({
+        sessionId,
+        role: 'assistant',
+        content: response,
+      });
+      
+      // Invalidate chat sessions cache
+      queryClient.invalidateQueries({ queryKey: ["/api/chat-sessions"] });
     } catch (error) {
       console.error('AI Coach error:', error);
       // Fallback response
@@ -241,13 +329,10 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
   const currentGoal = selectedGoal || person.goal || 'casual';
   const goalInfo = relationshipGoalLabels[currentGoal];
 
-  // Initialize person chat history
-  if (personChatHistory.length === 0) {
-    const initialHistory = getPersonHistory(personId, person.name);
-    if (initialHistory.length > 0) {
-      setPersonChatHistory(initialHistory);
-    }
-  }
+  // Use demo history as fallback when API history is empty
+  const displayChatHistory = personChatHistory.length > 0 
+    ? personChatHistory 
+    : getPersonHistory(personId, person.name);
 
   // History helper functions
   const formatHistoryDate = (date: Date) => {
@@ -259,20 +344,53 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
     return `${date.getMonth() + 1}/${date.getDate()}`;
   };
 
-  const toggleHistoryStar = (sessionId: string) => {
-    setPersonChatHistory(prev => prev.map(session => 
-      session.id === sessionId ? { ...session, starred: !session.starred } : session
-    ));
+  const toggleHistoryStar = async (sessionId: string) => {
+    const session = apiChatSessions?.find(s => s.id === sessionId);
+    if (session) {
+      try {
+        await updateSession.mutateAsync({ id: sessionId, data: { starred: !session.starred } });
+      } catch (error) {
+        console.error('Failed to toggle star:', error);
+      }
+    }
   };
 
-  const loadHistorySession = (session: PersonChatSession) => {
-    setChatResponse(session.response);
+  const loadHistorySession = async (session: PersonChatSession) => {
+    try {
+      const res = await fetch(`/api/chat-sessions/${session.id}`);
+      if (res.ok) {
+        const data = await res.json();
+        const messages = data.messages || [];
+        
+        // Pair user messages with their assistant responses
+        const pairedConversation: {query: string; response: string | null}[] = [];
+        for (let i = 0; i < messages.length; i++) {
+          const msg = messages[i];
+          if (msg.role === 'user') {
+            const nextMsg = messages[i + 1];
+            pairedConversation.push({
+              query: msg.content,
+              response: nextMsg?.role === 'assistant' ? nextMsg.content : null,
+            });
+            if (nextMsg?.role === 'assistant') i++;
+          }
+        }
+        
+        if (pairedConversation.length > 0) {
+          setCurrentConversation(pairedConversation);
+          setCurrentSessionId(session.id);
+          setShowChatPanel(true);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load session:', error);
+    }
     setShowChatHistory(false);
   };
 
   const filteredChatHistory = chatHistoryFilter === 'starred' 
-    ? personChatHistory.filter(s => s.starred) 
-    : personChatHistory;
+    ? displayChatHistory.filter(s => s.starred) 
+    : displayChatHistory;
 
   const getContactStatus = () => {
     const days = person.lastContact || 0;
@@ -708,28 +826,35 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
                 }}
               >
                 <span className="text-[11px] font-semibold text-foreground/50 mb-2 block">다가오는 일정</span>
-                {[
-                  { label: '생신', date: '3월 15일', dday: 43 },
-                  { label: '어버이날', date: '5월 8일', dday: 97 },
-                ].map((event, idx) => (
-                  <motion.div 
-                    key={idx}
-                    className="flex items-center justify-between py-2"
-                    style={{ borderTop: idx > 0 ? '1px solid rgba(0,0,0,0.04)' : 'none' }}
-                    whileTap={{ x: 2 }}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-medium text-foreground">{event.label}</span>
-                      <span className="text-[10px] text-foreground/40">{event.date}</span>
-                    </div>
-                    <span 
-                      className="text-[10px] font-semibold px-1.5 py-0.5 rounded"
-                      style={{ background: `${color}10`, color }}
-                    >
-                      D-{event.dday}
-                    </span>
-                  </motion.div>
-                ))}
+                {personEvents.length > 0 ? (
+                  personEvents.slice(0, 3).map((event, idx) => {
+                    const eventDate = new Date(event.date);
+                    const today = new Date();
+                    const dday = Math.ceil((eventDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+                    const dateStr = `${eventDate.getMonth() + 1}월 ${eventDate.getDate()}일`;
+                    return (
+                      <motion.div 
+                        key={event.id || idx}
+                        className="flex items-center justify-between py-2"
+                        style={{ borderTop: idx > 0 ? '1px solid rgba(0,0,0,0.04)' : 'none' }}
+                        whileTap={{ x: 2 }}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-medium text-foreground">{event.title}</span>
+                          <span className="text-[10px] text-foreground/40">{dateStr}</span>
+                        </div>
+                        <span 
+                          className="text-[10px] font-semibold px-1.5 py-0.5 rounded"
+                          style={{ background: `${color}10`, color }}
+                        >
+                          D{dday > 0 ? `-${dday}` : dday === 0 ? '-Day' : `+${Math.abs(dday)}`}
+                        </span>
+                      </motion.div>
+                    );
+                  })
+                ) : (
+                  <span className="text-[10px] text-foreground/40">등록된 일정이 없습니다</span>
+                )}
               </div>
             </motion.div>
           )}
