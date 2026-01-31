@@ -451,32 +451,161 @@ export async function registerRoutes(
       
       const userId = getUserId(req);
       const groups = await storage.getRelationshipGroups(userId);
+      const subCategories = await storage.getSubCategories(userId);
       const people = await storage.getPeople(userId);
+      const events = await storage.getEvents(userId);
       
-      const relationshipSummary = groups.map(g => 
-        `${g.name}: ${g.satisfaction}% 만족도`
-      ).join('\n');
+      // Determine context type and build appropriate data
+      const { personMention, groupTag } = context || {};
+      let contextData = '';
+      let responseGuidelines = '';
       
-      const peopleSummary = people.slice(0, 10).map(p =>
-        `${p.name} (${p.role}): 마지막 연락 ${p.lastContact}일 전, 만족도 ${p.satisfaction}%`
-      ).join('\n');
+      // Helper to calculate days until event
+      const calcDaysUntil = (date: Date) => {
+        const now = new Date();
+        const diff = date.getTime() - now.getTime();
+        return Math.ceil(diff / (1000 * 60 * 60 * 24));
+      };
+      
+      if (personMention) {
+        // Individual person context (@mention)
+        const person = people.find(p => p.name === personMention || p.name.includes(personMention));
+        if (person) {
+          const group = groups.find(g => g.id === person.groupId);
+          const personEvents = events.filter(e => e.personId === person.id);
+          const hasMbti = person.mbtiUserInput || person.mbtiClaimed || person.mbtiAiAnalyzed;
+          
+          contextData = `
+【타겟 인물 정보】
+이름: ${person.name}
+관계: ${person.role || '미정'}
+소속 그룹: ${group?.name || '미분류'}
+만족도: ${person.satisfaction}%
+마지막 연락: ${person.lastContact || 0}일 전
+관계 목표: ${person.goal === 'priority' ? '최우선' : person.goal === 'close' ? '가깝게' : person.goal === 'regular' ? '정기적' : person.goal === 'casual' ? '가끔' : '최소한'}
+${person.age ? `나이: ${person.age}세` : ''}
+${hasMbti ? `
+MBTI 정보:
+- 사용자 입력: ${person.mbtiUserInput || '없음'}
+- 본인 주장: ${person.mbtiClaimed || '없음'}  
+- AI 분석: ${person.mbtiAiAnalyzed || '없음'} (신뢰도: ${person.mbtiAiConfidence || 0}%)
+` : ''}
+${personEvents.length > 0 ? `
+다가오는 이벤트:
+${personEvents.map(e => `- ${e.title} (${calcDaysUntil(e.date)}일 후)`).join('\n')}
+` : ''}`;
+
+          responseGuidelines = `
+【응답 지침 - 개인 맞춤】
+1. 이 사람과의 관계 상태를 진단하세요 (건강함/주의필요/위험)
+2. MBTI 기반 소통 팁을 제공하세요 (있는 경우)
+3. 지금 보낼 수 있는 구체적인 메시지 예시를 2-3개 제안하세요
+4. 연락하기 좋은 타이밍/채널을 추천하세요
+5. 대화 주제 아이디어를 제공하세요
+6. 관계 개선을 위한 다음 액션을 제안하세요`;
+        }
+      } else if (groupTag) {
+        // Group context (#tag)
+        const group = groups.find(g => g.name === groupTag || g.name.includes(groupTag));
+        if (group) {
+          const groupSubCats = subCategories.filter(sc => sc.groupId === group.id);
+          const groupPeople = people.filter(p => p.groupId === group.id);
+          const urgentPeople = groupPeople
+            .sort((a, b) => (b.lastContact || 0) - (a.lastContact || 0))
+            .slice(0, 5);
+          const lowSatisfaction = groupPeople
+            .filter(p => p.satisfaction < 50)
+            .sort((a, b) => a.satisfaction - b.satisfaction);
+          
+          contextData = `
+【타겟 그룹 정보】
+그룹명: ${group.name}
+전체 만족도: ${group.satisfaction}%
+시간 배분 목표: ${group.percent}%
+구성원 수: ${groupPeople.length}명
+
+하위 카테고리:
+${groupSubCats.map(sc => {
+  const members = groupPeople.filter(p => p.subCategoryId === sc.id);
+  const avgSat = members.length > 0 ? Math.round(members.reduce((sum, m) => sum + m.satisfaction, 0) / members.length) : 0;
+  return `- ${sc.name}: ${members.length}명, 평균 만족도 ${avgSat}%`;
+}).join('\n')}
+
+연락이 뜸한 사람 (긴급):
+${urgentPeople.map(p => `- ${p.name} (${p.role}): ${p.lastContact}일 전, 만족도 ${p.satisfaction}%`).join('\n')}
+
+${lowSatisfaction.length > 0 ? `
+만족도 낮은 관계 (주의):
+${lowSatisfaction.map(p => `- ${p.name}: ${p.satisfaction}%`).join('\n')}
+` : ''}`;
+
+          responseGuidelines = `
+【응답 지침 - 그룹 분석】
+1. 그룹 전체 건강도를 평가하세요 (좋음/보통/주의)
+2. 가장 시급하게 신경 써야 할 사람 1-2명을 선정하세요
+3. 이번 주 이 그룹에 할애할 시간/에너지 추천
+4. 그룹 내 관계 밸런스 분석 (특정 사람에 치우쳐있는지)
+5. 구체적인 주간 액션 플랜 제안 (누구에게, 어떤 방식으로)`;
+        }
+      } else {
+        // General context (전체)
+        const urgentPeople = people
+          .filter(p => (p.lastContact || 0) > 14 || p.satisfaction < 50)
+          .sort((a, b) => ((b.lastContact || 0) + (100 - b.satisfaction)) - ((a.lastContact || 0) + (100 - a.satisfaction)))
+          .slice(0, 5);
+        const eventsWithDays = events.map(e => ({ ...e, daysUntil: calcDaysUntil(e.date) }));
+        const upcomingEvents = eventsWithDays
+          .filter(e => e.daysUntil <= 14 && e.daysUntil >= 0)
+          .sort((a, b) => a.daysUntil - b.daysUntil)
+          .slice(0, 5);
+        const avgSatisfaction = groups.length > 0 ? Math.round(groups.reduce((sum, g) => sum + g.satisfaction, 0) / groups.length) : 0;
+        
+        contextData = `
+【전체 관계 현황】
+전체 평균 만족도: ${avgSatisfaction}%
+관리 중인 사람 수: ${people.length}명
+관계 그룹 수: ${groups.length}개
+
+그룹별 현황:
+${groups.map(g => {
+  const status = g.satisfaction >= 70 ? '🟢' : g.satisfaction >= 50 ? '🟡' : '🔴';
+  return `${status} ${g.name}: ${g.satisfaction}% (목표 비중: ${g.percent}%)`;
+}).join('\n')}
+
+시급한 관계 (연락 필요):
+${urgentPeople.map(p => {
+  const group = groups.find(g => g.id === p.groupId);
+  return `- ${p.name} (${group?.name}/${p.role}): ${p.lastContact || 0}일 전, ${p.satisfaction}%`;
+}).join('\n')}
+
+${upcomingEvents.length > 0 ? `
+다가오는 이벤트 (2주 이내):
+${upcomingEvents.map(e => `- ${e.title}: ${e.daysUntil}일 후`).join('\n')}
+` : ''}`;
+
+        responseGuidelines = `
+【응답 지침 - 전체 분석】
+1. 전반적인 관계 건강도를 평가하세요
+2. 가장 시급한 관계 1-2개를 강조하세요
+3. 시간/에너지 배분 추천 (어느 그룹에 더 신경 쓸지)
+4. 이번 주 TOP 3 우선순위 액션 제안
+5. 다가오는 이벤트 대비 조언 (있는 경우)
+6. 관계 밸런스 개선을 위한 장기적 조언`;
+      }
       
       const systemPrompt = `당신은 "온기"라는 관계 관리 앱의 AI 코치입니다.
-사용자의 인간 관계를 분석하고 개선을 위한 조언을 제공합니다.
-따뜻하고 공감적인 톤으로 대화하세요.
-한국어로 답변하세요.
+사용자의 인간관계를 분석하고, 따뜻하지만 실용적인 조언을 제공합니다.
+한국어로 답변하며, 공감하면서도 구체적인 행동을 제안하세요.
 
-현재 사용자의 관계 현황:
-${relationshipSummary}
+${contextData}
+${responseGuidelines}
 
-주요 인물:
-${peopleSummary}
-
-지시사항:
-- 짧고 실용적인 조언을 제공하세요
-- 구체적인 행동 제안을 포함하세요
-- 이모지를 적절히 사용하세요
-- 관계 개선을 위한 메시지 예시를 제공할 때는 따옴표로 감싸세요`;
+【공통 응답 스타일】
+- 이모지를 적절히 사용해 친근하게 표현
+- 메시지 예시는 "따옴표"로 감싸서 제공
+- 너무 길지 않게, 핵심만 전달 (3-5개 포인트)
+- 판단보다는 관찰과 제안 위주로
+- 사용자가 바로 행동할 수 있는 구체적 조언`;
 
       const chatMessages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
         { role: 'system', content: systemPrompt },
@@ -492,7 +621,7 @@ ${peopleSummary}
       const completion = await openai.chat.completions.create({
         model: 'gpt-5',
         messages: chatMessages,
-        max_completion_tokens: 500,
+        max_completion_tokens: 800,
       });
 
       const reply = completion.choices[0].message.content || '죄송합니다, 응답을 생성하지 못했어요.';
