@@ -281,6 +281,110 @@ export default function Profile() {
             <span className="text-[12px] font-bold text-foreground">관계 건강 인사이트</span>
           </div>
           
+          {/* Radar Chart */}
+          {userCategoryDistribution.length > 0 && (
+            <div className="flex justify-center mb-4">
+              <svg width="200" height="200" viewBox="-100 -100 200 200">
+                {/* Background circles */}
+                {[20, 40, 60, 80, 100].map((r) => (
+                  <circle
+                    key={r}
+                    cx="0"
+                    cy="0"
+                    r={r * 0.7}
+                    fill="none"
+                    stroke="rgba(0,0,0,0.06)"
+                    strokeWidth="1"
+                  />
+                ))}
+                
+                {/* Axis lines */}
+                {userCategoryDistribution.map((_, i) => {
+                  const angle = (i * 2 * Math.PI) / userCategoryDistribution.length - Math.PI / 2;
+                  const x = Math.cos(angle) * 70;
+                  const y = Math.sin(angle) * 70;
+                  return (
+                    <line
+                      key={i}
+                      x1="0"
+                      y1="0"
+                      x2={x}
+                      y2={y}
+                      stroke="rgba(0,0,0,0.08)"
+                      strokeWidth="1"
+                    />
+                  );
+                })}
+                
+                {/* Data polygon */}
+                <motion.polygon
+                  points={userCategoryDistribution.map((cat, i) => {
+                    const angle = (i * 2 * Math.PI) / userCategoryDistribution.length - Math.PI / 2;
+                    const r = (cat.satisfaction / 100) * 70;
+                    return `${Math.cos(angle) * r},${Math.sin(angle) * r}`;
+                  }).join(' ')}
+                  fill="url(#radarGradient)"
+                  stroke="#8B5CF6"
+                  strokeWidth="2"
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.6, delay: 0.3 }}
+                />
+                
+                {/* Gradient definition */}
+                <defs>
+                  <linearGradient id="radarGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.3" />
+                    <stop offset="100%" stopColor="#A855F7" stopOpacity="0.15" />
+                  </linearGradient>
+                </defs>
+                
+                {/* Data points */}
+                {userCategoryDistribution.map((cat, i) => {
+                  const angle = (i * 2 * Math.PI) / userCategoryDistribution.length - Math.PI / 2;
+                  const r = (cat.satisfaction / 100) * 70;
+                  const x = Math.cos(angle) * r;
+                  const y = Math.sin(angle) * r;
+                  return (
+                    <motion.circle
+                      key={cat.id}
+                      cx={x}
+                      cy={y}
+                      r="4"
+                      fill={cat.color}
+                      stroke="white"
+                      strokeWidth="2"
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ duration: 0.3, delay: 0.5 + i * 0.05 }}
+                    />
+                  );
+                })}
+                
+                {/* Labels */}
+                {userCategoryDistribution.map((cat, i) => {
+                  const angle = (i * 2 * Math.PI) / userCategoryDistribution.length - Math.PI / 2;
+                  const labelR = 85;
+                  const x = Math.cos(angle) * labelR;
+                  const y = Math.sin(angle) * labelR;
+                  return (
+                    <text
+                      key={`label-${cat.id}`}
+                      x={x}
+                      y={y}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      className="fill-foreground/70"
+                      style={{ fontSize: '9px', fontWeight: 600 }}
+                    >
+                      {cat.name}
+                    </text>
+                  );
+                })}
+              </svg>
+            </div>
+          )}
+          
           <div className="space-y-2.5">
             {userCategoryDistribution.map((cat) => {
               const needsAttention = cat.satisfaction < 50;
