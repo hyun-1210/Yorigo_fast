@@ -333,7 +333,7 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
                   <span className="text-[11px] font-semibold text-foreground/50">원하는 관계 수준</span>
                   <Edit2 className="w-3 h-3 text-foreground/25" />
                 </div>
-                <div className="flex gap-1.5">
+                <div className="flex gap-1 overflow-x-auto pb-1">
                   {(Object.keys(relationshipGoalLabels) as RelationshipGoal[]).map((goalKey) => {
                     const goal = relationshipGoalLabels[goalKey];
                     const isSelected = currentGoal === goalKey;
@@ -341,17 +341,18 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
                       <motion.button
                         key={goalKey}
                         onClick={() => setSelectedGoal(goalKey)}
-                        className="flex-1 py-1.5 rounded-lg text-center transition-all"
+                        className="shrink-0 px-2 py-1.5 rounded-lg text-center transition-all"
                         style={{
                           background: isSelected 
                             ? `linear-gradient(135deg, ${color} 0%, ${color}dd 100%)`
                             : 'rgba(0,0,0,0.03)',
                           boxShadow: isSelected ? `0 2px 8px ${color}25` : 'none',
+                          minWidth: 'fit-content',
                         }}
                         whileTap={{ scale: 0.95 }}
                       >
                         <span 
-                          className="text-[9px] font-semibold"
+                          className="text-[9px] font-semibold whitespace-nowrap"
                           style={{ color: isSelected ? '#fff' : 'rgba(0,0,0,0.4)' }}
                         >
                           {goal.label.split(' ')[0]}
