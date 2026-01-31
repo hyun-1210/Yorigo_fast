@@ -27,9 +27,9 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
 
   const nodeCount = 5;
   const angleStep = (2 * Math.PI) / nodeCount;
-  const maxRadius = 130;
-  const centerX = 180;
-  const centerY = 180;
+  const maxRadius = 100;
+  const centerX = 140;
+  const centerY = 140;
 
   const gridLevels = [0.33, 0.66, 1];
 
@@ -111,10 +111,10 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
       </motion.div>
 
       <div className="flex-1 relative flex items-center justify-center min-h-0">
-        <div className="relative" style={{ width: '320px', height: '320px' }}>
+        <div className="relative" style={{ width: '280px', height: '280px' }}>
           <svg 
             className="absolute inset-0 w-full h-full"
-            viewBox="0 0 360 360"
+            viewBox="0 0 280 280"
           >
             <defs>
               <linearGradient id="radarFillGradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -231,7 +231,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
             const colors = nodeColors[index];
             const isActive = isSelected || isHovered;
             
-            const labelOffset = 18;
+            const labelOffset = 8;
             const labelX = centerX + Math.cos(point.angle) * (maxRadius + labelOffset);
             const labelY = centerY + Math.sin(point.angle) * (maxRadius + labelOffset);
             
