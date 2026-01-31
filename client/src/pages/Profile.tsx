@@ -28,19 +28,19 @@ interface CategorySettings {
 }
 
 const categoryLabels: Record<string, { name: string; color: string }> = {
-  'family': { name: '가족', color: '#E74C3C' },
-  'work': { name: '직장', color: '#3498DB' },
-  'friends': { name: '친구', color: '#2ECC71' },
-  'friend': { name: '친구', color: '#2ECC71' },
-  'lover': { name: '연인', color: '#E91E63' },
-  'social': { name: '사회', color: '#9B59B6' },
-  'selfcare': { name: '나', color: '#1ABC9C' },
-  'mentor': { name: '멘토', color: '#8B5CF6' },
-  'mentee': { name: '멘티', color: '#06B6D4' },
-  'neighbor': { name: '이웃', color: '#F59E0B' },
-  'community': { name: '커뮤니티', color: '#10B981' },
-  'health': { name: '건강', color: '#EF4444' },
-  'hobby': { name: '취미', color: '#EC4899' },
+  'family': { name: '가족', color: 'hsl(255, 85%, 65%)' },
+  'work': { name: '직장', color: 'hsl(200, 85%, 50%)' },
+  'friends': { name: '친구', color: 'hsl(160, 70%, 45%)' },
+  'friend': { name: '친구', color: 'hsl(160, 70%, 45%)' },
+  'lover': { name: '연인', color: 'hsl(340, 85%, 60%)' },
+  'social': { name: '사회', color: 'hsl(180, 60%, 45%)' },
+  'selfcare': { name: '나', color: 'hsl(180, 60%, 45%)' },
+  'mentor': { name: '멘토', color: 'hsl(45, 90%, 55%)' },
+  'mentee': { name: '멘티', color: 'hsl(45, 90%, 55%)' },
+  'neighbor': { name: '이웃', color: 'hsl(45, 90%, 55%)' },
+  'community': { name: '커뮤니티', color: 'hsl(180, 60%, 45%)' },
+  'health': { name: '건강', color: 'hsl(340, 85%, 60%)' },
+  'hobby': { name: '취미', color: 'hsl(160, 70%, 45%)' },
 };
 
 export default function Profile() {
