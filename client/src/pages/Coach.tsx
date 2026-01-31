@@ -1,13 +1,23 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Sparkles, User, Bot, AtSign } from 'lucide-react';
-import { demoChat, quickPrompts, mentionOptions, ChatMessage } from '@/lib/data';
+import { Send, Sparkles, User, Bot, AtSign, Users, UserCircle, Globe, ChevronDown, ChevronUp, Hash, Heart, Briefcase, HeartHandshake, GraduationCap } from 'lucide-react';
+import { demoChat, mentionOptions, ChatMessage, relationshipGroups } from '@/lib/data';
+
+const groupTags = [
+  { id: 'family', name: '가족', icon: Heart, color: '#8B5CF6' },
+  { id: 'work', name: '직장', icon: Briefcase, color: '#3B82F6' },
+  { id: 'lover', name: '연인', icon: HeartHandshake, color: '#EC4899' },
+  { id: 'friend', name: '친구', icon: Users, color: '#22C55E' },
+  { id: 'mentor', name: '멘토', icon: GraduationCap, color: '#F59E0B' },
+];
 
 export default function Coach() {
   const [messages, setMessages] = useState<ChatMessage[]>(demoChat);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [showMentions, setShowMentions] = useState(false);
+  const [showGroups, setShowGroups] = useState(false);
+  const [showGuide, setShowGuide] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -31,6 +41,7 @@ export default function Coach() {
     setMessages(prev => [...prev, userMessage]);
     setInput('');
     setIsTyping(true);
+    setShowGuide(false);
 
     setTimeout(() => {
       const aiResponse: ChatMessage = {
@@ -44,22 +55,28 @@ export default function Coach() {
   };
 
   const getAIResponse = (userInput: string): string => {
-    if (userInput.includes('전체') || userInput.includes('관계')) {
-      return '현재 전체 관계 현황을 분석해드릴게요.\n\n📊 카테고리별 상태:\n• 가족: 74% (양호) - 내 가정 관계가 특히 좋아요\n• 직장: 58% (보통) - 전직 관계 관리가 필요해요\n• 연인: 42% (주의) - 긴급 연락이 필요합니다\n• 친구: 61% (보통) - 취미 친구와의 만남 추천\n\n가장 시급한 건 연인 관계예요. 오늘 연락해보시는 게 어떨까요?';
-    }
-    if (userInput.includes('직장')) {
-      return '직장 관계 분석 결과입니다.\n\n현직 (62%): 김부장님, 이대리, 박과장과의 관계는 양호해요.\n\n전직 (55%): 전 팀장님과 60일 이상 연락이 없어요. 커리어 네트워크 유지를 위해 분기 1회 안부 연락을 권장해요.\n\n💡 제안: "요즘 어떻게 지내세요? 커피 한 잔 하면서 근황 나누면 좋겠습니다."';
-    }
-    if (userInput.includes('가족')) {
+    if (userInput.includes('#가족') || userInput.includes('가족')) {
       return '가족 관계 분석 결과입니다.\n\n내 가정 (87%): 아내, 아들과의 관계가 매우 좋아요!\n\n원가족 (65%): 형과의 관계가 55%로 조금 낮아요. 한 달에 한 번 연락해보세요.\n\n확장가족 (72%): 장인어른께 30일 이상 연락이 없어요.\n\n💡 이번 주말에 가족 식사 자리를 만들어보는 건 어떨까요?';
     }
-    if (userInput.includes('연락')) {
-      return '지금이 연락하기 좋은 타이밍이에요. 간단한 안부 인사로 시작해보세요:\n\n"요즘 어떻게 지내? 갑자기 네 생각이 나서 연락했어."';
+    if (userInput.includes('#직장') || userInput.includes('직장')) {
+      return '직장 관계 분석 결과입니다.\n\n현직 (62%): 김부장님, 이대리, 박과장과의 관계는 양호해요.\n\n전직 (55%): 전 팀장님과 60일 이상 연락이 없어요. 커리어 네트워크 유지를 위해 분기 1회 안부 연락을 권장해요.\n\n💡 제안: "요즘 어떻게 지내세요? 커피 한 잔 하면서 근황 나누면 좋겠습니다."';
+    }
+    if (userInput.includes('#연인') || userInput.includes('연인') || userInput.includes('수진')) {
+      return '연인 관계 분석 결과입니다.\n\n현재 상태: 42% (주의 필요)\n마지막 연락: 21일 전\n\n⚠️ 관계가 멀어지고 있어요. 오늘 연락하는 게 좋을 것 같아요.\n\n💡 시작 멘트 제안:\n"요즘 어때? 갑자기 네 생각이 나서 연락했어. 이번 주에 시간 되면 만나자!"';
+    }
+    if (userInput.includes('#친구') || userInput.includes('친구')) {
+      return '친구 관계 분석 결과입니다.\n\n학창시절 친구 (68%): 민수, 현우와는 꾸준히 연락하고 있어요.\n\n취미 친구 (55%): 동호회 모임이 2달째 없어요.\n\n💡 이번 주에 취미 모임을 잡아보는 건 어떨까요?';
+    }
+    if (userInput.includes('@엄마') || userInput.includes('엄마')) {
+      return '엄마와의 관계 분석입니다.\n\n현재 상태: 78% (양호)\n마지막 연락: 9일 전\n관계 목표: 정기적 만남 (2주 1회)\n\n💡 엄마는 주로 건강과 가족 이야기를 좋아하세요. 짧은 안부 전화가 효과적이에요.\n\n추천 멘트: "엄마, 요즘 어떻게 지내세요? 이번 주말에 찾아뵐까요?"';
+    }
+    if (userInput.includes('전체') || userInput.includes('관계 현황')) {
+      return '현재 전체 관계 현황을 분석해드릴게요.\n\n📊 카테고리별 상태:\n• 가족: 74% (양호)\n• 직장: 58% (보통)\n• 연인: 42% (주의)\n• 친구: 61% (보통)\n• 멘토: 65% (보통)\n\n가장 시급한 건 연인 관계예요. 오늘 연락해보시는 게 어떨까요?';
     }
     if (userInput.includes('시간') || userInput.includes('우선순위')) {
       return '이번 주 관계 우선순위를 알려드릴게요.\n\n🔴 긴급 (오늘)\n• 수진 (연인) - 21일 연락 없음\n\n🟡 이번 주\n• 아들 - 1:1 시간 2시간 필요\n• 형 - 14일 연락 없음\n\n🟢 이번 달\n• 장인어른 - 30일 연락 없음\n• 전 팀장님 - 네트워크 유지';
     }
-    return '좋은 질문이에요. 관계에서 가장 중요한 건 진심을 담아 소통하는 거예요. 지금 고민되는 부분을 조금 더 구체적으로 말씀해주시면 더 맞춤 조언을 드릴 수 있어요.\n\n💡 "전체 관계 현황", "가족 관계", "직장 관계", "시간 우선순위" 같은 질문을 해보세요!';
+    return '좋은 질문이에요! 관계에서 가장 중요한 건 진심을 담아 소통하는 거예요.\n\n💡 이렇게 물어보세요:\n• #가족 관계가 어때?\n• @엄마한테 뭐라고 연락하지?\n• 전체 관계 현황 알려줘\n\n구체적으로 말씀해주시면 더 맞춤 조언을 드릴게요!';
   };
 
   const handleQuickPrompt = (prompt: string) => {
@@ -70,6 +87,14 @@ export default function Coach() {
   const handleMention = (name: string) => {
     setInput(prev => prev + `@${name} `);
     setShowMentions(false);
+    setShowGroups(false);
+    inputRef.current?.focus();
+  };
+
+  const handleGroupTag = (name: string) => {
+    setInput(prev => prev + `#${name} `);
+    setShowMentions(false);
+    setShowGroups(false);
     inputRef.current?.focus();
   };
 
@@ -86,14 +111,116 @@ export default function Coach() {
           >
             <Sparkles className="w-5 h-5 text-white" />
           </div>
-          <div>
+          <div className="flex-1">
             <h1 className="text-base font-bold text-foreground">AI 관계 코치</h1>
             <p className="text-[11px] text-foreground/50">관계 고민을 상담해드려요</p>
           </div>
+          <motion.button
+            onClick={() => setShowGuide(!showGuide)}
+            className="px-2 py-1 rounded-lg text-[10px] font-medium"
+            style={{ background: 'rgba(139,92,246,0.1)', color: '#7C3AED' }}
+            whileTap={{ scale: 0.95 }}
+          >
+            사용법
+          </motion.button>
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-4">
+      <div className="flex-1 overflow-y-auto px-4 py-3">
+        <AnimatePresence>
+          {showGuide && messages.length <= 2 && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10, height: 0 }}
+              className="mb-4 p-3 rounded-2xl"
+              style={{
+                background: 'linear-gradient(135deg, rgba(139,92,246,0.08) 0%, rgba(99,102,241,0.04) 100%)',
+                border: '1px solid rgba(139,92,246,0.12)',
+              }}
+            >
+              <div className="flex items-center justify-between mb-2.5">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-violet-500" />
+                  <span className="text-[11px] font-bold text-foreground/80">이렇게 물어보세요</span>
+                </div>
+                <button onClick={() => setShowGuide(false)}>
+                  <ChevronUp className="w-4 h-4 text-foreground/30" />
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                <motion.div 
+                  className="p-2.5 rounded-xl"
+                  style={{ background: 'rgba(255,255,255,0.6)' }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => handleQuickPrompt('#가족 관계 어때?')}
+                >
+                  <div className="flex items-center gap-2 mb-1">
+                    <div className="w-5 h-5 rounded-md flex items-center justify-center" style={{ background: 'rgba(139,92,246,0.15)' }}>
+                      <Hash className="w-3 h-3 text-violet-500" />
+                    </div>
+                    <span className="text-[10px] font-bold text-violet-600">그룹 태그</span>
+                  </div>
+                  <p className="text-[10px] text-foreground/60 mb-1.5">특정 관계 그룹에 대해 물어보기</p>
+                  <div className="flex gap-1.5">
+                    {groupTags.slice(0, 4).map(tag => (
+                      <span 
+                        key={tag.id}
+                        className="px-2 py-0.5 rounded-full text-[9px] font-medium"
+                        style={{ background: `${tag.color}15`, color: tag.color }}
+                      >
+                        #{tag.name}
+                      </span>
+                    ))}
+                  </div>
+                </motion.div>
+
+                <motion.div 
+                  className="p-2.5 rounded-xl"
+                  style={{ background: 'rgba(255,255,255,0.6)' }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => handleQuickPrompt('@엄마 요즘 연락 뜸한데 어떻게 할까?')}
+                >
+                  <div className="flex items-center gap-2 mb-1">
+                    <div className="w-5 h-5 rounded-md flex items-center justify-center" style={{ background: 'rgba(236,72,153,0.15)' }}>
+                      <UserCircle className="w-3 h-3 text-pink-500" />
+                    </div>
+                    <span className="text-[10px] font-bold text-pink-600">개인 멘션</span>
+                  </div>
+                  <p className="text-[10px] text-foreground/60 mb-1.5">특정 사람에 대해 물어보기</p>
+                  <div className="flex gap-1.5">
+                    {mentionOptions.slice(0, 4).map(person => (
+                      <span 
+                        key={person.id}
+                        className="px-2 py-0.5 rounded-full text-[9px] font-medium"
+                        style={{ background: 'rgba(236,72,153,0.1)', color: '#EC4899' }}
+                      >
+                        @{person.name}
+                      </span>
+                    ))}
+                  </div>
+                </motion.div>
+
+                <motion.div 
+                  className="p-2.5 rounded-xl"
+                  style={{ background: 'rgba(255,255,255,0.6)' }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => handleQuickPrompt('전체 관계 현황 알려줘')}
+                >
+                  <div className="flex items-center gap-2 mb-1">
+                    <div className="w-5 h-5 rounded-md flex items-center justify-center" style={{ background: 'rgba(59,130,246,0.15)' }}>
+                      <Globe className="w-3 h-3 text-blue-500" />
+                    </div>
+                    <span className="text-[10px] font-bold text-blue-600">전체 질문</span>
+                  </div>
+                  <p className="text-[10px] text-foreground/60">모든 관계에 대한 고민이나 조언 받기</p>
+                </motion.div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         <AnimatePresence>
           {messages.map((message, index) => (
             <motion.div
@@ -166,15 +293,20 @@ export default function Coach() {
 
       <div className="px-4 pb-2 shrink-0">
         <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-          {['전체 관계 현황', '시간 우선순위', '가족 관계', '직장 관계'].map((prompt, index) => (
+          {[
+            { text: '#가족 관계 어때?', color: '#8B5CF6' },
+            { text: '@엄마 연락 언제?', color: '#EC4899' },
+            { text: '전체 관계 현황', color: '#3B82F6' },
+            { text: '시간 우선순위', color: '#22C55E' },
+          ].map((prompt, index) => (
             <button
               key={index}
-              onClick={() => handleQuickPrompt(prompt)}
-              className="px-3 py-1.5 rounded-full text-[11px] font-medium text-foreground/70 whitespace-nowrap"
-              style={{ background: 'rgba(139,92,246,0.08)' }}
+              onClick={() => handleQuickPrompt(prompt.text)}
+              className="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap"
+              style={{ background: `${prompt.color}12`, color: prompt.color }}
               data-testid={`quick-prompt-${index}`}
             >
-              {prompt}
+              {prompt.text}
             </button>
           ))}
         </div>
@@ -182,43 +314,86 @@ export default function Coach() {
 
       <div className="px-4 pb-4 shrink-0">
         <AnimatePresence>
-          {showMentions && (
+          {(showMentions || showGroups) && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
               className="mb-2 p-2 bg-card rounded-xl border border-border/50 shadow-lg"
             >
-              <div className="grid grid-cols-3 gap-1">
-                {mentionOptions.map(option => (
-                  <button
-                    key={option.id}
-                    onClick={() => handleMention(option.name)}
-                    className="px-2 py-1.5 rounded-lg text-xs font-medium text-foreground/70 hover:bg-muted transition-colors text-left"
-                  >
-                    @{option.name}
-                  </button>
-                ))}
-              </div>
+              {showGroups ? (
+                <>
+                  <div className="flex items-center justify-between mb-2 px-1">
+                    <span className="text-[10px] font-bold text-foreground/60">그룹 선택</span>
+                    <button onClick={() => { setShowGroups(false); setShowMentions(true); }} className="text-[10px] text-violet-500">
+                      개인 멘션
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1">
+                    {groupTags.map(tag => (
+                      <button
+                        key={tag.id}
+                        onClick={() => handleGroupTag(tag.name)}
+                        className="px-2 py-1.5 rounded-lg text-[11px] font-medium transition-colors text-left flex items-center gap-1.5"
+                        style={{ background: `${tag.color}08` }}
+                      >
+                        <tag.icon className="w-3 h-3" style={{ color: tag.color }} />
+                        <span style={{ color: tag.color }}>#{tag.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between mb-2 px-1">
+                    <span className="text-[10px] font-bold text-foreground/60">개인 선택</span>
+                    <button onClick={() => { setShowMentions(false); setShowGroups(true); }} className="text-[10px] text-violet-500">
+                      그룹 태그
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1">
+                    {mentionOptions.map(option => (
+                      <button
+                        key={option.id}
+                        onClick={() => handleMention(option.name)}
+                        className="px-2 py-1.5 rounded-lg text-xs font-medium text-foreground/70 hover:bg-muted transition-colors text-left"
+                      >
+                        @{option.name}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
 
         <div className="flex items-center gap-2 p-2 bg-muted rounded-2xl">
-          <button
-            onClick={() => setShowMentions(!showMentions)}
-            className="p-2 rounded-full hover:bg-background/50 transition-colors"
+          <motion.button
+            onClick={() => { setShowGroups(!showGroups); setShowMentions(false); }}
+            className="p-2 rounded-full transition-colors"
+            style={{ background: showGroups ? 'rgba(139,92,246,0.15)' : 'transparent' }}
+            whileTap={{ scale: 0.9 }}
+            data-testid="group-button"
+          >
+            <Hash className="w-4 h-4" style={{ color: showGroups ? '#7C3AED' : 'rgba(0,0,0,0.4)' }} />
+          </motion.button>
+          <motion.button
+            onClick={() => { setShowMentions(!showMentions); setShowGroups(false); }}
+            className="p-2 rounded-full transition-colors"
+            style={{ background: showMentions ? 'rgba(236,72,153,0.15)' : 'transparent' }}
+            whileTap={{ scale: 0.9 }}
             data-testid="mention-button"
           >
-            <AtSign className="w-4 h-4 text-foreground/50" />
-          </button>
+            <AtSign className="w-4 h-4" style={{ color: showMentions ? '#EC4899' : 'rgba(0,0,0,0.4)' }} />
+          </motion.button>
           <input
             ref={inputRef}
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-            placeholder="관계에 대해 물어보세요..."
+            placeholder="#그룹 또는 @이름으로 질문해보세요"
             className="flex-1 bg-transparent text-sm text-foreground placeholder:text-foreground/40 focus:outline-none"
             data-testid="coach-input"
           />
