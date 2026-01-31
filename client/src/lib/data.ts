@@ -1,0 +1,210 @@
+export interface RelationshipGroup {
+  id: string;
+  name: string;
+  percent: number;
+  satisfaction: number;
+  color: string;
+  members: Person[];
+}
+
+export interface Person {
+  id: string;
+  name: string;
+  role: string;
+  lastContact?: number;
+}
+
+export interface Notification {
+  id: string;
+  groupId: string;
+  icon: string;
+  message: string;
+  cta: string;
+  ctaAction: string;
+  timestamp: string;
+  priority: 'high' | 'medium' | 'low';
+}
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  tags?: string[];
+}
+
+export const relationshipGroups: RelationshipGroup[] = [
+  {
+    id: 'family',
+    name: '가족',
+    percent: 22,
+    satisfaction: 74,
+    color: 'hsl(255, 85%, 65%)',
+    members: [
+      { id: 'mom', name: '엄마', role: '어머니', lastContact: 9 },
+      { id: 'dad', name: '아빠', role: '아버지', lastContact: 5 },
+      { id: 'brother', name: '형', role: '형제', lastContact: 14 },
+      { id: 'wife', name: '아내', role: '배우자', lastContact: 0 },
+      { id: 'son', name: '아들', role: '자녀', lastContact: 0 },
+      { id: 'daughter', name: '딸', role: '자녀', lastContact: 0 },
+    ]
+  },
+  {
+    id: 'work',
+    name: '직장',
+    percent: 48,
+    satisfaction: 58,
+    color: 'hsl(200, 85%, 50%)',
+    members: [
+      { id: 'boss', name: '김부장님', role: '상사', lastContact: 1 },
+      { id: 'colleague1', name: '이대리', role: '동료', lastContact: 0 },
+      { id: 'colleague2', name: '박과장', role: '동료', lastContact: 2 },
+    ]
+  },
+  {
+    id: 'friend',
+    name: '친구',
+    percent: 18,
+    satisfaction: 61,
+    color: 'hsl(160, 70%, 45%)',
+    members: [
+      { id: 'friend1', name: '민수', role: '친구', lastContact: 7 },
+      { id: 'friend2', name: '지연', role: '친구', lastContact: 12 },
+      { id: 'friend3', name: '현우', role: '친구', lastContact: 20 },
+    ]
+  },
+  {
+    id: 'lover',
+    name: '연인',
+    percent: 12,
+    satisfaction: 42,
+    color: 'hsl(340, 85%, 60%)',
+    members: [
+      { id: 'gf', name: '여자친구', role: '연인', lastContact: 21 },
+    ]
+  },
+  {
+    id: 'mentor',
+    name: '멘토',
+    percent: 6,
+    satisfaction: 55,
+    color: 'hsl(45, 90%, 55%)',
+    members: [
+      { id: 'professor', name: '교수님', role: '멘토', lastContact: 30 },
+    ]
+  }
+];
+
+export const notifications: Notification[] = [
+  {
+    id: 'n1',
+    groupId: 'family',
+    icon: 'mail',
+    message: '엄마와 연락한 지 9일이 지났어요. 지금 한 마디가 가장 효과적이에요.',
+    cta: '문자 생성',
+    ctaAction: 'generate_message',
+    timestamp: '9일 전',
+    priority: 'high'
+  },
+  {
+    id: 'n2',
+    groupId: 'lover',
+    icon: 'heart',
+    message: '여자친구와 마지막 데이트가 3주 전이에요. 이번 주가 적기예요.',
+    cta: '일정 잡기',
+    ctaAction: 'schedule',
+    timestamp: '오늘',
+    priority: 'high'
+  },
+  {
+    id: 'n3',
+    groupId: 'mentor',
+    icon: 'book-open',
+    message: '교수님께 근황 공유를 보내기 좋은 시점이에요.',
+    cta: '문자 생성',
+    ctaAction: 'generate_message',
+    timestamp: '오늘',
+    priority: 'medium'
+  },
+  {
+    id: 'n4',
+    groupId: 'family',
+    icon: 'bar-chart',
+    message: '가족 목표 비율 40% 대비 이번 주 22%에 머물렀어요.',
+    cta: '추천 보기',
+    ctaAction: 'view_recommendation',
+    timestamp: '오늘',
+    priority: 'low'
+  },
+  {
+    id: 'n5',
+    groupId: 'friend',
+    icon: 'gift',
+    message: '민수의 생일이 다음 주예요. 미리 축하 메시지를 준비해볼까요?',
+    cta: '메시지 준비',
+    ctaAction: 'generate_message',
+    timestamp: '오늘',
+    priority: 'medium'
+  }
+];
+
+export const heroMessages = [
+  "이번 주, 가족은 안정적이지만 '연인'은 관리가 필요해요.",
+  "가족 22%, 직장 48%, 친구 18% — 목표 대비 가족 비중이 낮아요.",
+  "엄마와 연락한 지 9일, 지금이 회복 효율이 가장 높은 타이밍이에요.",
+  "여자친구와의 관계 만족도가 낮아졌어요. 작은 관심이 필요한 시점입니다."
+];
+
+export const quickPrompts = [
+  "지금 연락해도 될까?",
+  "말투를 더 다정하게",
+  "사과 메시지 초안",
+  "명절 안부 문구 추천"
+];
+
+export const demoChat: ChatMessage[] = [
+  {
+    id: 'c1',
+    role: 'user',
+    content: '@엄마 요즘 연락이 뜸한데 어떤 말로 시작하면 좋을까?',
+    tags: ['엄마']
+  },
+  {
+    id: 'c2',
+    role: 'assistant',
+    content: '엄마와 오랜만에 연락하는 거라면, 따뜻하고 자연스러운 인사로 시작해보세요:\n\n"엄마, 요즘 날씨가 추워졌는데 건강은 어떠세요? 갑자기 엄마 생각이 나서 연락드려요."'
+  },
+  {
+    id: 'c3',
+    role: 'user',
+    content: '조금 더 짧게 해줄 수 있어?'
+  },
+  {
+    id: 'c4',
+    role: 'assistant',
+    content: '"엄마, 요즘 건강은 어떠세요? 갑자기 보고 싶어서요."'
+  }
+];
+
+export const mentionOptions = [
+  { id: 'mom', name: '엄마', type: 'person' },
+  { id: 'dad', name: '아빠', type: 'person' },
+  { id: 'gf', name: '여자친구', type: 'person' },
+  { id: 'professor', name: '교수님', type: 'person' },
+  { id: 'family', name: '가족', type: 'group' },
+  { id: 'work', name: '직장', type: 'group' },
+  { id: 'friend', name: '친구', type: 'group' },
+];
+
+export function getStatusFromSatisfaction(satisfaction: number): 'OK' | 'Attention' | 'Risk' {
+  if (satisfaction >= 70) return 'OK';
+  if (satisfaction >= 40) return 'Attention';
+  return 'Risk';
+}
+
+export function getStatusColor(status: 'OK' | 'Attention' | 'Risk'): string {
+  switch (status) {
+    case 'OK': return 'text-green-500';
+    case 'Attention': return 'text-amber-500';
+    case 'Risk': return 'text-red-500';
+  }
+}
