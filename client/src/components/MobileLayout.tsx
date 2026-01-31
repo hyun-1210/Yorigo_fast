@@ -15,13 +15,15 @@ export default function MobileLayout({ children }: MobileLayoutProps) {
         className="relative bg-background rounded-[2.5rem] shadow-2xl overflow-hidden border-8 border-slate-800"
         style={{
           width: '100%',
-          maxWidth: '412px',
-          height: '915px',
+          maxWidth: '390px',
+          height: '844px',
           maxHeight: 'calc(100vh - 32px)'
         }}
         data-testid="mobile-container"
       >
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-slate-800 rounded-b-2xl z-50" />
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 w-28 h-8 bg-black rounded-full z-50 flex items-center justify-center">
+          <div className="w-3 h-3 rounded-full bg-slate-700 mr-8" />
+        </div>
         
         <div className="h-full flex flex-col overflow-hidden pt-6">
           <div className="flex-1 overflow-y-auto overflow-x-hidden">

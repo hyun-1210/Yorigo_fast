@@ -51,7 +51,7 @@ Preferred communication style: Simple, everyday language.
 
 ### Key Design Decisions
 
-1. **Mobile-First Container**: The app renders inside a fixed mobile device frame (412x915px) for consistent mobile UX during development and demo purposes.
+1. **Mobile-First Container**: The app renders inside a fixed mobile device frame (390x844px - iPhone 17 dimensions) with Dynamic Island notch for consistent mobile UX during development and demo purposes.
 
 2. **Component-Based Demo Data**: Relationship data, notifications, and chat messages are stored as static demo data in `client/src/lib/data.ts`, allowing the frontend to function independently.
 
