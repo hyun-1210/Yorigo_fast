@@ -59,6 +59,13 @@ Preferred communication style: Simple, everyday language.
 
 4. **CSS Variables Theming**: Uses HSL-based CSS custom properties for comprehensive theming support, including relationship-specific colors.
 
+## Recent Changes (2026-01-31)
+
+- **Frontend API Integration**: Updated all components to fetch data from backend APIs instead of static demo data
+- **Authentication Handling**: Hooks return `null` on 401 errors for graceful unauthenticated state handling
+- **Auto-seeding**: New authenticated users with empty databases automatically receive demo data
+- **Fallback Pattern**: Components use `apiData ?? undefined` to fall back to static demo data when needed
+
 ## External Dependencies
 
 ### Database
