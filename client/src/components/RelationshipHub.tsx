@@ -17,13 +17,12 @@ const summaryMessages = [
   "당신이 되고 싶은 사람에 가까워지고 있어요",
 ];
 
-const nodeColors = [
-  { fill: '#A78BFA', glow: 'rgba(167, 139, 250, 0.6)' },
-  { fill: '#60A5FA', glow: 'rgba(96, 165, 250, 0.6)' },
-  { fill: '#34D399', glow: 'rgba(52, 211, 153, 0.6)' },
-  { fill: '#F472B6', glow: 'rgba(244, 114, 182, 0.6)' },
-  { fill: '#FBBF24', glow: 'rgba(251, 191, 36, 0.6)' },
-];
+const getNodeColor = (color: string) => {
+  return {
+    fill: color,
+    glow: `${color}99`,
+  };
+};
 
 export default function RelationshipHub({ selectedGroup, onSelectGroup }: RelationshipHubProps) {
   const [hoveredGroup, setHoveredGroup] = useState<string | null>(null);
@@ -43,17 +42,17 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
 
   const selectedGroupData = relationshipGroups.find(g => g.id === selectedGroup);
 
-  const nodeCount = 5;
+  const nodeCount = relationshipGroups.length;
   const angleStep = (2 * Math.PI) / nodeCount;
-  const maxRadius = 100;
+  const maxRadius = nodeCount <= 5 ? 100 : nodeCount <= 6 ? 95 : 85;
   const centerX = 140;
   const centerY = 140;
 
   const gridLevels = [0.33, 0.66, 1];
 
-  const lineExtend = 35;
+  const lineExtend = nodeCount <= 5 ? 35 : nodeCount <= 6 ? 32 : 28;
   
-  const dataPoints = relationshipGroups.slice(0, 5).map((group, index) => {
+  const dataPoints = relationshipGroups.map((group, index) => {
     const angle = angleStep * index - Math.PI / 2;
     const satisfactionRatio = group.satisfaction / 100;
     const pointRadius = maxRadius * satisfactionRatio;
@@ -317,7 +316,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
             {dataPoints.map((point, index) => {
               const isSelected = selectedGroup === point.group.id;
               const isHovered = hoveredGroup === point.group.id;
-              const colors = nodeColors[index];
+              const colors = getNodeColor(point.group.color);
               const isActive = isSelected || isHovered;
               
               return (
@@ -329,7 +328,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                     fill={`${colors.fill}30`}
                     initial={{ scale: 0, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.4, delay: 0.5 + index * 0.04 }}
+                    transition={{ duration: 0.4, delay: 0.5 + index * 0.03 }}
                     style={{
                       filter: `blur(3px)`,
                     }}
@@ -337,7 +336,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                   <motion.circle
                     cx={point.x}
                     cy={point.y}
-                    r={isActive ? 6 : 4.5}
+                    r={isActive ? 6 : 4}
                     fill={colors.fill}
                     stroke="rgba(255,255,255,0.9)"
                     strokeWidth={isActive ? 2.5 : 2}
@@ -345,7 +344,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                     initial={{ scale: 0, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     whileHover={{ scale: 1.3 }}
-                    transition={{ duration: 0.4, delay: 0.5 + index * 0.04 }}
+                    transition={{ duration: 0.4, delay: 0.5 + index * 0.03 }}
                     style={{
                       filter: isActive ? `drop-shadow(0 0 10px ${colors.glow})` : `drop-shadow(0 0 4px ${colors.glow})`,
                     }}
@@ -362,11 +361,14 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
           {dataPoints.map((point, index) => {
             const isSelected = selectedGroup === point.group.id;
             const isHovered = hoveredGroup === point.group.id;
-            const colors = nodeColors[index];
+            const colors = getNodeColor(point.group.color);
             const isActive = isSelected || isHovered;
             
             const labelX = point.lineEndX;
             const labelY = point.lineEndY;
+            
+            const fontSize = nodeCount <= 5 ? 12 : nodeCount <= 6 ? 11 : 10;
+            const percentSize = nodeCount <= 5 ? 10 : nodeCount <= 6 ? 9 : 8;
             
             return (
               <motion.button
@@ -386,7 +388,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                 }}
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.4, delay: 0.6 + index * 0.05 }}
+                transition={{ duration: 0.4, delay: 0.6 + index * 0.04 }}
               >
                 <motion.div
                   className="flex flex-col items-center cursor-pointer"
@@ -394,16 +396,18 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                   transition={{ duration: 0.2 }}
                 >
                   <span
-                    className="text-[12px] font-bold whitespace-nowrap"
+                    className="font-bold whitespace-nowrap"
                     style={{
+                      fontSize: `${fontSize}px`,
                       color: isActive ? colors.fill : 'rgba(0,0,0,0.75)',
                     }}
                   >
                     {point.group.name}
                   </span>
                   <span
-                    className="text-[10px] font-semibold whitespace-nowrap"
+                    className="font-semibold whitespace-nowrap"
                     style={{
+                      fontSize: `${percentSize}px`,
                       color: isActive ? colors.fill : 'rgba(0,0,0,0.5)',
                     }}
                   >
