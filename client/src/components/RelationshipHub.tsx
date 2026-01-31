@@ -344,14 +344,16 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup, selected
 
             <motion.g
               style={{ transformOrigin: '140px 140px' }}
-              initial={{ opacity: 0, scale: 0.6 }}
+              initial={{ opacity: 0, scale: 0.6, rotate: 0 }}
               animate={{ 
                 opacity: 1,
                 scale: [1, 1.03, 1],
+                rotate: 360,
               }}
               transition={{ 
                 opacity: { duration: 0.7, delay: 0.3 },
                 scale: { duration: 4, repeat: Infinity, ease: "easeInOut" },
+                rotate: { duration: 60, repeat: Infinity, ease: "linear" },
               }}
             >
               <motion.path
