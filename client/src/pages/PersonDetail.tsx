@@ -603,67 +603,78 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.2 }}
             >
-              <div 
-                className="p-4 rounded-2xl"
-                style={{ 
-                  background: 'rgba(255,255,255,0.8)',
-                  boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
-                  border: '1px solid rgba(0,0,0,0.04)',
-                }}
-              >
-                <div className="relative pl-8">
-                  {/* 타임라인 연결선 */}
-                  <div 
-                    className="absolute left-[11px] top-0 bottom-0 w-[2px]"
-                    style={{ background: color }}
-                  />
-                  
-                  {contactHistory.map((item, idx) => (
-                    <motion.div
-                      key={item.id}
-                      initial={{ opacity: 0, x: -8 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: idx * 0.08 }}
-                      className="relative py-3"
-                    >
-                      {/* 타임라인 노드 */}
+              <div className="space-y-0">
+                {contactHistory.map((item, idx) => (
+                  <motion.div
+                    key={item.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.06 }}
+                    className="flex items-stretch"
+                  >
+                    {/* 왼쪽: 타임라인 */}
+                    <div className="flex flex-col items-center w-12 shrink-0">
+                      {/* 상단 선 */}
                       <div 
-                        className="absolute left-[-21px] top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center z-10"
+                        className="w-[2px] flex-1"
                         style={{ 
-                          background: color,
-                          boxShadow: `0 0 0 3px white, 0 0 0 5px ${color}30`,
+                          background: idx === 0 ? 'transparent' : `${color}40`,
+                          minHeight: '12px',
+                        }}
+                      />
+                      {/* 노드 */}
+                      <div 
+                        className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+                        style={{ 
+                          background: `linear-gradient(135deg, ${color} 0%, ${color}CC 100%)`,
+                          boxShadow: `0 2px 8px ${color}40`,
                         }}
                       >
-                        {item.type === 'call' && <Phone className="w-3 h-3 text-white" />}
-                        {item.type === 'message' && <MessageCircle className="w-3 h-3 text-white" />}
-                        {item.type === 'visit' && <Heart className="w-3 h-3 text-white" />}
-                        {item.type === 'gift' && <Gift className="w-3 h-3 text-white" />}
+                        {item.type === 'call' && <Phone className="w-3.5 h-3.5 text-white" />}
+                        {item.type === 'message' && <MessageCircle className="w-3.5 h-3.5 text-white" />}
+                        {item.type === 'visit' && <Heart className="w-3.5 h-3.5 text-white" />}
+                        {item.type === 'gift' && <Gift className="w-3.5 h-3.5 text-white" />}
                       </div>
-                      
-                      {/* 내용 카드 */}
+                      {/* 하단 선 */}
                       <div 
-                        className="ml-3 p-3 rounded-xl"
+                        className="w-[2px] flex-1"
                         style={{ 
-                          background: idx === 0 ? `${color}10` : 'rgba(0,0,0,0.02)',
-                          border: idx === 0 ? `1px solid ${color}25` : '1px solid rgba(0,0,0,0.05)',
+                          background: idx === contactHistory.length - 1 ? 'transparent' : `${color}40`,
+                          minHeight: '12px',
+                        }}
+                      />
+                    </div>
+                    
+                    {/* 오른쪽: 콘텐츠 카드 */}
+                    <div className="flex-1 py-2 pl-2 pr-0">
+                      <div 
+                        className="p-3.5 rounded-2xl"
+                        style={{ 
+                          background: idx === 0 
+                            ? `linear-gradient(135deg, ${color}12 0%, ${color}06 100%)`
+                            : 'linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.7) 100%)',
+                          border: idx === 0 ? `1px solid ${color}20` : '1px solid rgba(0,0,0,0.05)',
+                          boxShadow: idx === 0 ? `0 2px 12px ${color}15` : '0 1px 4px rgba(0,0,0,0.03)',
                         }}
                       >
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-[12px] font-semibold text-foreground">{item.note}</span>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex-1 min-w-0">
+                            <p className="text-[13px] font-semibold text-foreground mb-1">{item.note}</p>
+                            <p className="text-[11px] font-medium text-foreground/70">{item.date}</p>
+                          </div>
                           {item.duration && (
                             <span 
-                              className="text-[10px] px-1.5 py-0.5 rounded-md shrink-0"
+                              className="text-[10px] px-2 py-1 rounded-lg font-semibold shrink-0"
                               style={{ background: `${color}15`, color }}
                             >
                               {item.duration}
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] font-medium text-foreground/80">{item.date}</span>
                       </div>
-                    </motion.div>
-                  ))}
-                </div>
+                    </div>
+                  </motion.div>
+                ))}
               </div>
 
               <motion.button
