@@ -64,7 +64,7 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
 
   const canProceed = () => {
     if (step === 0) return nickname.trim().length >= 2;
-    if (step === 1) return selectedCategories.length >= 1;
+    if (step === 1) return selectedCategories.length >= 3;
     if (step === 2) return selectedGoals.length >= 1;
     return true;
   };
@@ -166,7 +166,7 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
             >
               <div className="text-center mb-6">
                 <h2 className="text-xl font-bold text-foreground mb-2">관리할 관계를 선택하세요</h2>
-                <p className="text-sm text-foreground/60">나중에 언제든 변경할 수 있어요</p>
+                <p className="text-sm text-foreground/60">최소 3개 이상 선택해주세요</p>
               </div>
 
               <div className="space-y-2">
@@ -212,6 +212,9 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
                   );
                 })}
               </div>
+              <p className={`text-[11px] text-center mt-3 ${selectedCategories.length >= 3 ? 'text-green-600' : 'text-foreground/50'}`}>
+                선택됨: {selectedCategories.length}개 {selectedCategories.length < 3 && `(${3 - selectedCategories.length}개 더 선택해주세요)`}
+              </p>
             </motion.div>
           )}
 
