@@ -400,7 +400,7 @@ export default function Coach() {
 
       <div className="flex-1 overflow-y-auto px-4 py-2">
         <AnimatePresence>
-          {showGuide && messages.length <= 2 && (
+          {showGuide && (
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
