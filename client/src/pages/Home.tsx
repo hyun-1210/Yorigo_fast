@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import RelationshipHub from '@/components/RelationshipHub';
-import NotificationCarousel from '@/components/NotificationCarousel';
+import NotificationCarousel, { NotificationContext } from '@/components/NotificationCarousel';
 import ChatInput from '@/components/ChatInput';
 import { NavigationState } from '@/components/MobileLayout';
 
@@ -18,6 +18,7 @@ export default function Home({ onNavigate }: HomeProps) {
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [categorySettings, setCategorySettings] = useState<Record<string, CategorySettings>>({});
+  const [currentNotification, setCurrentNotification] = useState<NotificationContext | null>(null);
 
   useEffect(() => {
     // Load selected categories
@@ -62,11 +63,15 @@ export default function Home({ onNavigate }: HomeProps) {
         <NotificationCarousel 
           filterGroupId={selectedGroup} 
           onViewAll={() => onNavigate({ tab: 'alerts', alertsSubTab: 'notifications' })}
+          onNotificationChange={setCurrentNotification}
         />
       </div>
 
       <div className="shrink-0 px-4 pb-3">
-        <ChatInput onNavigateToCoach={() => onNavigate({ tab: 'coach' })} />
+        <ChatInput 
+          onNavigateToCoach={() => onNavigate({ tab: 'coach' })} 
+          notificationContext={currentNotification}
+        />
       </div>
     </div>
   );

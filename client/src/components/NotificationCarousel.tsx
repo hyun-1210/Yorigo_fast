@@ -3,9 +3,16 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { notifications, relationshipGroups } from '@/lib/data';
 import { ChevronRight, Mail, Heart, BookOpen, BarChart3, Gift, MessageSquare } from 'lucide-react';
 
+export interface NotificationContext {
+  message: string;
+  cta: string;
+  groupName?: string;
+}
+
 interface NotificationCarouselProps {
   filterGroupId: string | null;
   onViewAll?: () => void;
+  onNotificationChange?: (context: NotificationContext | null) => void;
 }
 
 const getNotificationIcon = (iconType: string) => {
@@ -20,7 +27,7 @@ const getNotificationIcon = (iconType: string) => {
   }
 };
 
-export default function NotificationCarousel({ filterGroupId, onViewAll }: NotificationCarouselProps) {
+export default function NotificationCarousel({ filterGroupId, onViewAll, onNotificationChange }: NotificationCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const filteredNotifications = filterGroupId
@@ -31,8 +38,15 @@ export default function NotificationCarousel({ filterGroupId, onViewAll }: Notif
     return relationshipGroups.find(g => g.id === groupId)?.color || 'hsl(var(--primary))';
   };
 
+  const getGroupName = (groupId: string) => {
+    return relationshipGroups.find(g => g.id === groupId)?.name;
+  };
+
   useEffect(() => {
-    if (filteredNotifications.length === 0) return;
+    if (filteredNotifications.length === 0) {
+      onNotificationChange?.(null);
+      return;
+    }
     
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % filteredNotifications.length);
@@ -40,6 +54,18 @@ export default function NotificationCarousel({ filterGroupId, onViewAll }: Notif
 
     return () => clearInterval(interval);
   }, [filteredNotifications.length]);
+
+  // Notify parent when current notification changes
+  useEffect(() => {
+    if (filteredNotifications.length > 0) {
+      const notif = filteredNotifications[currentIndex];
+      onNotificationChange?.({
+        message: notif.message,
+        cta: notif.cta,
+        groupName: getGroupName(notif.groupId),
+      });
+    }
+  }, [currentIndex, filteredNotifications]);
 
   useEffect(() => {
     setCurrentIndex(0);
