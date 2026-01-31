@@ -37,7 +37,7 @@ export default function HeroSection({ onScrollToHub, onScrollToNotifications }: 
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.3 }}
-              className="text-sm font-medium text-foreground leading-relaxed"
+              className="text-sm font-medium text-foreground leading-relaxed line-clamp-1"
             >
               {heroMessages[currentMessageIndex]}
             </motion.p>
