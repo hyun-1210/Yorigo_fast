@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ongiIcon from '@assets/image_1769882677712.png';
-import { Home, Users, LayoutDashboard, Sparkles, User } from 'lucide-react';
+import { Home, Users, Heart, Sparkles, User } from 'lucide-react';
 
 export type TabType = 'home' | 'people' | 'alerts' | 'coach' | 'profile';
 export type AlertsSubTab = 'overview' | 'notifications' | 'events';
@@ -20,7 +20,7 @@ interface MobileLayoutProps {
 const tabs = [
   { id: 'home' as const, icon: Home, label: '홈' },
   { id: 'people' as const, icon: Users, label: '관계' },
-  { id: 'alerts' as const, icon: LayoutDashboard, label: '온기허브' },
+  { id: 'alerts' as const, icon: Heart, label: '온기허브' },
   { id: 'coach' as const, icon: Sparkles, label: '코치' },
   { id: 'profile' as const, icon: User, label: '프로필' },
 ];
