@@ -295,18 +295,20 @@ export default function Alerts({ initialTab = 'overview', eventPersonId, onClear
     });
   };
 
-  const filteredNotifications = notifications.filter(n => {
-    if (filter === 'pending') return !completedIds.has(n.id);
-    if (filter === 'completed') return completedIds.has(n.id);
-    return true;
-  });
+  const filteredNotifications = notifications
+    .filter(n => {
+      if (filter === 'pending') return !completedIds.has(n.id);
+      if (filter === 'completed') return completedIds.has(n.id);
+      return true;
+    })
+    .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
 
   const getGroupColor = (groupId: string) => {
     return relationshipGroups.find(g => g.id === groupId)?.color || '#8B5CF6';
   };
 
   const getGroupName = (groupId: string) => {
-    return relationshipGroups.find(g => g.id === groupId)?.name || '기타';
+    return relationshipGroups.find(g => g.id === groupId)?.name || null;
   };
 
   const getCategoryStats = () => {
@@ -707,12 +709,14 @@ export default function Alerts({ initialTab = 'overview', eventPersonId, onClear
                               >
                                 {isCompleted ? '완료' : priority.label}
                               </span>
-                              <span 
-                                className="text-[8px] px-1.5 py-0.5 rounded-full font-medium"
-                                style={{ background: `${groupColor}10`, color: groupColor }}
-                              >
-                                {getGroupName(notification.groupId)}
-                              </span>
+                              {getGroupName(notification.groupId) && (
+                                <span 
+                                  className="text-[8px] px-1.5 py-0.5 rounded-full font-medium"
+                                  style={{ background: `${groupColor}10`, color: groupColor }}
+                                >
+                                  {getGroupName(notification.groupId)}
+                                </span>
+                              )}
                               <span className="text-[8px] text-foreground/30 ml-auto">{notification.timestamp}</span>
                             </div>
                             <p className={`text-[10px] leading-relaxed ${isCompleted ? 'text-foreground/40 line-through' : 'text-foreground/70'}`}>
@@ -875,15 +879,17 @@ export default function Alerts({ initialTab = 'overview', eventPersonId, onClear
                         >
                           {priorityConfig[selectedNotification.priority].label}
                         </span>
-                        <span 
-                          className="text-[9px] px-2 py-0.5 rounded-full font-medium"
-                          style={{ 
-                            background: `${getGroupColor(selectedNotification.groupId)}12`,
-                            color: getGroupColor(selectedNotification.groupId),
-                          }}
-                        >
-                          {getGroupName(selectedNotification.groupId)}
-                        </span>
+                        {getGroupName(selectedNotification.groupId) && (
+                          <span 
+                            className="text-[9px] px-2 py-0.5 rounded-full font-medium"
+                            style={{ 
+                              background: `${getGroupColor(selectedNotification.groupId)}12`,
+                              color: getGroupColor(selectedNotification.groupId),
+                            }}
+                          >
+                            {getGroupName(selectedNotification.groupId)}
+                          </span>
+                        )}
                       </div>
                       <p className="text-[9px] text-foreground/40">{selectedNotification.timestamp}</p>
                     </div>
