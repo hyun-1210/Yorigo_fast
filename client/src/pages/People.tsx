@@ -46,9 +46,10 @@ const colorOptions = [
 interface PeopleProps {
   onSelectPerson?: (personId: string) => void;
   groups?: RelationshipGroup[];
+  onNavigateToAddEvent?: (personId: string) => void;
 }
 
-export default function People({ onSelectPerson, groups: apiGroups }: PeopleProps) {
+export default function People({ onSelectPerson, groups: apiGroups, onNavigateToAddEvent }: PeopleProps) {
   const relationshipGroups = (apiGroups && apiGroups.length > 0) ? apiGroups : staticRelationshipGroups;
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
@@ -96,15 +97,9 @@ export default function People({ onSelectPerson, groups: apiGroups }: PeopleProp
   });
   
   const openEventModal = () => {
-    if (selectedPerson) {
-      setEventForm({
-        type: 'meeting',
-        title: `${selectedPerson.person.name} 약속`,
-        date: '',
-        note: '',
-        isRecurring: false,
-      });
-      setShowEventModal(true);
+    if (selectedPerson && onNavigateToAddEvent) {
+      setSelectedPerson(null);
+      onNavigateToAddEvent(selectedPerson.person.id);
     }
   };
   

@@ -10,6 +10,7 @@ export interface NavigationState {
   tab: TabType;
   personId?: string;
   alertsSubTab?: AlertsSubTab;
+  eventPersonId?: string;
 }
 
 interface MobileLayoutProps {

@@ -36,9 +36,17 @@ function AppContent() {
       case 'home':
         return <Home onNavigate={(state) => setNavState({ tab: state.tab || 'home', ...state })} />;
       case 'people':
-        return <People onSelectPerson={(id) => setNavState({ tab: 'people', personId: id })} groups={(apiGroups ?? undefined) as RelationshipGroup[] | undefined} />;
+        return <People 
+          onSelectPerson={(id) => setNavState({ tab: 'people', personId: id })} 
+          groups={(apiGroups ?? undefined) as RelationshipGroup[] | undefined}
+          onNavigateToAddEvent={(personId) => setNavState({ tab: 'alerts', alertsSubTab: 'events', eventPersonId: personId })}
+        />;
       case 'alerts':
-        return <Alerts initialTab={navState.alertsSubTab || 'overview'} />;
+        return <Alerts 
+          initialTab={navState.alertsSubTab || 'overview'} 
+          eventPersonId={navState.eventPersonId}
+          onClearEventPerson={() => setNavState({ ...navState, eventPersonId: undefined })}
+        />;
       case 'coach':
         return <Coach />;
       case 'profile':

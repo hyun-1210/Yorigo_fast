@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, Mail, Heart, BookOpen, BarChart3, Gift, Check, ChevronRight, AlertTriangle, Clock, Sparkles, X, Calendar, MessageSquare, TrendingUp, User, CalendarDays, Cake, PartyPopper, Users, Briefcase, HeartHandshake, GraduationCap, Globe, Archive, LayoutDashboard, Plus, Repeat } from 'lucide-react';
 import { notifications as staticNotifications, relationshipGroups as staticRelationshipGroups, upcomingEvents as staticUpcomingEvents } from '@/lib/data';
@@ -90,6 +90,8 @@ const detailInfo: Record<string, { tip: string; lastContact: string; relationSco
 
 interface AlertsProps {
   initialTab?: 'overview' | 'notifications' | 'events';
+  eventPersonId?: string;
+  onClearEventPerson?: () => void;
 }
 
 const eventTypeLabels: Record<string, string> = {
@@ -100,7 +102,7 @@ const eventTypeLabels: Record<string, string> = {
   'custom': '기타',
 };
 
-export default function Alerts({ initialTab = 'overview' }: AlertsProps) {
+export default function Alerts({ initialTab = 'overview', eventPersonId, onClearEventPerson }: AlertsProps) {
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState<'all' | 'pending' | 'completed'>('all');
   const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
@@ -123,6 +125,36 @@ export default function Alerts({ initialTab = 'overview' }: AlertsProps) {
   const { data: apiNotifications } = useNotifications();
   const { data: apiEvents } = useEvents();
   const { data: apiGroups } = useRelationships();
+
+  // Handle eventPersonId from navigation (when coming from People page)
+  useEffect(() => {
+    if (eventPersonId && apiGroups) {
+      const relationshipGroups = (apiGroups && apiGroups.length > 0) ? apiGroups : staticRelationshipGroups;
+      let personName = '';
+      for (const group of relationshipGroups) {
+        for (const sub of group.subCategories || []) {
+          const found = sub.members?.find(m => m.id === eventPersonId);
+          if (found) {
+            personName = found.name;
+            break;
+          }
+        }
+        if (personName) break;
+      }
+      
+      setActiveTab('events');
+      setNewEvent({
+        type: 'meeting',
+        personId: eventPersonId,
+        title: personName ? `${personName} 약속` : '',
+        date: '',
+        note: '',
+        isRecurring: false,
+      });
+      setShowAddEventModal(true);
+      onClearEventPerson?.();
+    }
+  }, [eventPersonId, apiGroups]);
 
   // Create event mutation
   const createEventMutation = useMutation({
