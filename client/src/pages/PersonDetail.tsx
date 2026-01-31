@@ -197,38 +197,22 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
             </motion.div>
             
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold text-foreground tracking-tight">{person.name}</h1>
-                <span className="text-[10px] px-1.5 py-0.5 rounded-md text-foreground/50 shrink-0" style={{ background: `${color}10` }}>{subCategory}</span>
-              </div>
-              
-              {person.mbti && (
-                <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                  {person.mbti.userInput && (
-                    <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md" style={{ background: `${color}10` }}>
-                      <User className="w-2.5 h-2.5" style={{ color }} />
-                      <span className="text-[9px] font-semibold" style={{ color }}>{person.mbti.userInput}</span>
-                    </div>
-                  )}
-                  {person.mbti.claimed && (
-                    <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md" style={{ background: 'rgba(236,72,153,0.1)' }}>
-                      <MessageCircle className="w-2.5 h-2.5 text-pink-500" />
-                      <span className="text-[9px] font-semibold text-pink-500">{person.mbti.claimed}</span>
-                    </div>
-                  )}
-                  {person.mbti.aiAnalyzed && (
-                    <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md" style={{ background: `linear-gradient(135deg, ${color}15 0%, ${color}10 100%)` }}>
-                      <Cpu className="w-2.5 h-2.5" style={{ color }} />
-                      <span className="text-[9px] font-semibold" style={{ color }}>{person.mbti.aiAnalyzed}</span>
-                      {person.mbti.aiConfidence && (
-                        <span className="text-[8px] text-foreground/40">{person.mbti.aiConfidence}%</span>
-                      )}
-                    </div>
-                  )}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-lg font-bold text-foreground tracking-tight">{person.name}</h1>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-md text-foreground/50 shrink-0" style={{ background: `${color}10` }}>{subCategory}</span>
                 </div>
-              )}
+                {person.mbti?.aiAnalyzed && (
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-lg font-bold text-foreground tracking-tight">{person.mbti.aiAnalyzed}</span>
+                    {person.mbti.aiConfidence && (
+                      <span className="text-[10px] text-foreground/40">{person.mbti.aiConfidence}%</span>
+                    )}
+                  </div>
+                )}
+              </div>
 
-              <div className="flex items-center gap-2 mt-1.5">
+              <div className="flex items-center gap-2 mt-1">
                 <div 
                   className="flex items-center gap-1 px-2 py-0.5 rounded-md"
                   style={{ background: `${color}12` }}
