@@ -318,11 +318,11 @@ export default function Alerts({ initialTab = 'overview', eventPersonId, onClear
           <div 
             className="w-10 h-10 rounded-xl flex items-center justify-center"
             style={{
-              background: 'linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%)',
-              boxShadow: '0 4px 12px rgba(139,92,246,0.3)',
+              background: 'linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%)',
+              boxShadow: '0 4px 12px rgba(236,72,153,0.3)',
             }}
           >
-            <Heart className="w-5 h-5 text-white" />
+            <HeartHandshake className="w-5 h-5 text-white" />
           </div>
           <div className="flex-1">
             <h1 className="text-base font-bold text-foreground">온기 허브</h1>
