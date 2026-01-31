@@ -2,8 +2,13 @@ import { useState } from 'react';
 import RelationshipHub from '@/components/RelationshipHub';
 import NotificationCarousel from '@/components/NotificationCarousel';
 import ChatInput from '@/components/ChatInput';
+import { TabType } from '@/components/MobileLayout';
 
-export default function Home() {
+interface HomeProps {
+  onNavigate: (tab: TabType) => void;
+}
+
+export default function Home({ onNavigate }: HomeProps) {
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
 
   return (
@@ -16,11 +21,14 @@ export default function Home() {
       </div>
 
       <div className="shrink-0">
-        <NotificationCarousel filterGroupId={selectedGroup} />
+        <NotificationCarousel 
+          filterGroupId={selectedGroup} 
+          onViewAll={() => onNavigate('alerts')}
+        />
       </div>
 
       <div className="shrink-0 px-4 pb-3">
-        <ChatInput />
+        <ChatInput onNavigateToCoach={() => onNavigate('coach')} />
       </div>
     </div>
   );

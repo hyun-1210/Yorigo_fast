@@ -10,10 +10,10 @@ import Coach from "@/pages/Coach";
 import Profile from "@/pages/Profile";
 
 function App() {
-  const renderTab = (activeTab: TabType) => {
+  const renderTab = (activeTab: TabType, setActiveTab: (tab: TabType) => void) => {
     switch (activeTab) {
       case 'home':
-        return <Home />;
+        return <Home onNavigate={setActiveTab} />;
       case 'people':
         return <People />;
       case 'alerts':
@@ -23,7 +23,7 @@ function App() {
       case 'profile':
         return <Profile />;
       default:
-        return <Home />;
+        return <Home onNavigate={setActiveTab} />;
     }
   };
 

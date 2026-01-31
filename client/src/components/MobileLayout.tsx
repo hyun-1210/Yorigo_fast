@@ -5,7 +5,7 @@ import { Home, Users, Bell, Sparkles, User } from 'lucide-react';
 export type TabType = 'home' | 'people' | 'alerts' | 'coach' | 'profile';
 
 interface MobileLayoutProps {
-  children: (activeTab: TabType) => React.ReactNode;
+  children: (activeTab: TabType, setActiveTab: (tab: TabType) => void) => React.ReactNode;
 }
 
 const tabs = [
@@ -54,7 +54,7 @@ export default function MobileLayout({ children }: MobileLayoutProps) {
                 transition={{ duration: 0.2 }}
                 className="h-full"
               >
-                {children(activeTab)}
+                {children(activeTab, setActiveTab)}
               </motion.div>
             </AnimatePresence>
           </div>

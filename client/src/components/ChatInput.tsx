@@ -2,14 +2,28 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Send, Sparkles } from 'lucide-react';
 
-export default function ChatInput() {
+interface ChatInputProps {
+  onNavigateToCoach?: () => void;
+}
+
+export default function ChatInput({ onNavigateToCoach }: ChatInputProps) {
   const [message, setMessage] = useState('');
   const [isFocused, setIsFocused] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!message.trim()) return;
+    if (onNavigateToCoach) {
+      onNavigateToCoach();
+    }
     setMessage('');
+  };
+
+  const handleFocus = () => {
+    setIsFocused(true);
+    if (onNavigateToCoach) {
+      onNavigateToCoach();
+    }
   };
 
   return (
@@ -54,7 +68,7 @@ export default function ChatInput() {
           type="text"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          onFocus={() => setIsFocused(true)}
+          onFocus={handleFocus}
           onBlur={() => setIsFocused(false)}
           placeholder="AI 코치에게 질문하세요..."
           className="flex-1 bg-transparent border-none outline-none text-[14px] text-foreground placeholder:text-foreground/35"

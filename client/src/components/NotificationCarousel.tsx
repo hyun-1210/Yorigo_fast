@@ -5,6 +5,7 @@ import { ChevronRight, Mail, Heart, BookOpen, BarChart3, Gift, MessageSquare } f
 
 interface NotificationCarouselProps {
   filterGroupId: string | null;
+  onViewAll?: () => void;
 }
 
 const getNotificationIcon = (iconType: string) => {
@@ -19,7 +20,7 @@ const getNotificationIcon = (iconType: string) => {
   }
 };
 
-export default function NotificationCarousel({ filterGroupId }: NotificationCarouselProps) {
+export default function NotificationCarousel({ filterGroupId, onViewAll }: NotificationCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const filteredNotifications = filterGroupId
@@ -67,20 +68,31 @@ export default function NotificationCarousel({ filterGroupId }: NotificationCaro
     <div className="px-5 py-2">
       <div className="flex items-center justify-between mb-2">
         <span className="text-[12px] text-foreground/50 font-medium">알림</span>
-        <div className="flex gap-1">
-          {filteredNotifications.map((_, idx) => (
-            <motion.div
-              key={idx}
-              className="w-1 h-1 rounded-full cursor-pointer"
-              style={{
-                background: idx === currentIndex 
-                  ? 'rgba(255,255,255,0.7)' 
-                  : 'rgba(255,255,255,0.2)',
-              }}
-              animate={{ scale: idx === currentIndex ? 1.3 : 1 }}
-              onClick={() => setCurrentIndex(idx)}
-            />
-          ))}
+        <div className="flex items-center gap-3">
+          <div className="flex gap-1">
+            {filteredNotifications.map((_, idx) => (
+              <motion.div
+                key={idx}
+                className="w-1 h-1 rounded-full cursor-pointer"
+                style={{
+                  background: idx === currentIndex 
+                    ? 'rgba(255,255,255,0.7)' 
+                    : 'rgba(255,255,255,0.2)',
+                }}
+                animate={{ scale: idx === currentIndex ? 1.3 : 1 }}
+                onClick={() => setCurrentIndex(idx)}
+              />
+            ))}
+          </div>
+          {onViewAll && (
+            <button
+              onClick={onViewAll}
+              className="text-[11px] text-primary font-medium hover:underline"
+              data-testid="view-all-alerts"
+            >
+              전체보기
+            </button>
+          )}
         </div>
       </div>
 
