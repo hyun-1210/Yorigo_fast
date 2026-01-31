@@ -390,6 +390,7 @@ export const relationshipGroups: RelationshipGroup[] = [
 ];
 
 export const notifications: Notification[] = [
+  // ===== 1. 관계 유지 알림 (기본) =====
   {
     id: 'n1',
     groupId: 'family',
@@ -402,8 +403,92 @@ export const notifications: Notification[] = [
   },
   {
     id: 'n2',
+    groupId: 'family',
+    icon: 'phone',
+    message: '아빠와 통화한 지 5일째예요. 짧은 안부 전화 어때요?',
+    cta: '전화하기',
+    ctaAction: 'call',
+    timestamp: '5일 전',
+    priority: 'medium'
+  },
+  {
+    id: 'n3',
+    groupId: 'mentor',
+    icon: 'book-open',
+    message: '교수님과의 관계가 점점 "관심 필요" 단계로 이동 중이에요.',
+    cta: '근황 공유',
+    ctaAction: 'generate_message',
+    timestamp: '오늘',
+    priority: 'medium'
+  },
+  {
+    id: 'n4',
+    groupId: 'friend',
+    icon: 'users',
+    message: '요즘 동생과의 연락 빈도가 평소보다 줄어들고 있어요.',
+    cta: '연락하기',
+    ctaAction: 'generate_message',
+    timestamp: '3일 전',
+    priority: 'low'
+  },
+  
+  // ===== 2. 목표 대비 괴리 알림 (핵심) =====
+  {
+    id: 'n5',
+    groupId: 'family',
+    icon: 'bar-chart',
+    message: '가족을 40%로 설정했지만, 지난 2주는 18%에 머물렀어요.',
+    cta: '균형 맞추기',
+    ctaAction: 'view_recommendation',
+    timestamp: '오늘',
+    priority: 'high'
+  },
+  {
+    id: 'n6',
     groupId: 'lover',
-    icon: 'heart',
+    icon: 'target',
+    message: '연인으로서의 행동 지표가 이번 주에 30% 감소했어요.',
+    cta: '개선 방법',
+    ctaAction: 'view_recommendation',
+    timestamp: '오늘',
+    priority: 'high'
+  },
+  {
+    id: 'n7',
+    groupId: 'family',
+    icon: 'compass',
+    message: '지금의 선택들이 "가정적인 아빠"라는 목표와 조금 멀어졌어요.',
+    cta: '돌아보기',
+    ctaAction: 'view_recommendation',
+    timestamp: '1일 전',
+    priority: 'medium'
+  },
+  {
+    id: 'n8',
+    groupId: 'work',
+    icon: 'bar-chart',
+    message: '이번 주 직장 관계에 48%의 시간을 썼어요. 다른 관계도 챙겨보세요.',
+    cta: '분석 보기',
+    ctaAction: 'view_recommendation',
+    timestamp: '오늘',
+    priority: 'low'
+  },
+  
+  // ===== 3. 행동 제안 알림 (Actionable) =====
+  {
+    id: 'n9',
+    groupId: 'family',
+    icon: 'send',
+    message: '지금 엄마에게 "수고 많으셨어요" 한 마디 보내면 좋아요.',
+    cta: '바로 보내기',
+    ctaAction: 'generate_message',
+    timestamp: '오늘',
+    priority: 'high'
+  },
+  {
+    id: 'n10',
+    groupId: 'lover',
+    icon: 'calendar',
     message: '여자친구와 마지막 데이트가 3주 전이에요. 이번 주가 적기예요.',
     cta: '일정 잡기',
     ctaAction: 'schedule',
@@ -411,9 +496,9 @@ export const notifications: Notification[] = [
     priority: 'high'
   },
   {
-    id: 'n3',
+    id: 'n11',
     groupId: 'mentor',
-    icon: 'book-open',
+    icon: 'mail',
     message: '교수님께 근황 공유를 보내기 좋은 시점이에요.',
     cta: '문자 생성',
     ctaAction: 'generate_message',
@@ -421,17 +506,83 @@ export const notifications: Notification[] = [
     priority: 'medium'
   },
   {
-    id: 'n4',
+    id: 'n12',
+    groupId: 'work',
+    icon: 'briefcase',
+    message: '김부장님께 프로젝트 진행 상황을 공유하면 신뢰도가 올라가요.',
+    cta: '보고 작성',
+    ctaAction: 'generate_message',
+    timestamp: '2일 전',
+    priority: 'medium'
+  },
+  
+  // ===== 4. 답장 미루기 방지 알림 =====
+  {
+    id: 'n13',
+    groupId: 'friend',
+    icon: 'clock',
+    message: '민수에게 아직 답장하지 않은 메시지가 있어요 (2일 전).',
+    cta: '답장 준비',
+    ctaAction: 'generate_message',
+    timestamp: '2일 전',
+    priority: 'high'
+  },
+  {
+    id: 'n14',
+    groupId: 'work',
+    icon: 'message-circle',
+    message: '이사님 메시지에 답장이 늦어지고 있어요. 지금 보내도 늦지 않아요.',
+    cta: '답장하기',
+    ctaAction: 'generate_message',
+    timestamp: '1일 전',
+    priority: 'medium'
+  },
+  {
+    id: 'n15',
     groupId: 'family',
-    icon: 'bar-chart',
-    message: '가족 목표 비율 40% 대비 이번 주 22%에 머물렀어요.',
-    cta: '추천 보기',
-    ctaAction: 'view_recommendation',
+    icon: 'reply',
+    message: '형에게 이 톤으로 답장하면 무리 없을 것 같아요.',
+    cta: '추천 답장',
+    ctaAction: 'generate_message',
     timestamp: '오늘',
     priority: 'low'
   },
+  
+  // ===== 5. 관계 위험 신호 알림 (AI 기반) =====
   {
-    id: 'n5',
+    id: 'n16',
+    groupId: 'lover',
+    icon: 'alert-triangle',
+    message: '연인 관계에서 거리감이 커지고 있어요. 작은 관심이 필요해요.',
+    cta: '해결책 보기',
+    ctaAction: 'view_recommendation',
+    timestamp: '오늘',
+    priority: 'high'
+  },
+  {
+    id: 'n17',
+    groupId: 'friend',
+    icon: 'alert-circle',
+    message: '현우와의 대화에서 최근 부정 표현이 늘고 있어요.',
+    cta: '분석 보기',
+    ctaAction: 'view_recommendation',
+    timestamp: '오늘',
+    priority: 'high'
+  },
+  {
+    id: 'n18',
+    groupId: 'lover',
+    icon: 'trending-down',
+    message: '지금 방식이 계속되면 관계 만족도가 하락할 가능성이 있어요.',
+    cta: '조언 받기',
+    ctaAction: 'view_recommendation',
+    timestamp: '1일 전',
+    priority: 'high'
+  },
+  
+  // ===== 6. 중요한 날 대비 알림 =====
+  {
+    id: 'n19',
     groupId: 'friend',
     icon: 'gift',
     message: '민수의 생일이 다음 주예요. 미리 축하 메시지를 준비해볼까요?',
@@ -441,51 +592,137 @@ export const notifications: Notification[] = [
     priority: 'medium'
   },
   {
-    id: 'n6',
-    groupId: 'work',
-    icon: 'mail',
-    message: '김부장님께 프로젝트 진행 상황을 공유하면 신뢰도가 올라가요.',
-    cta: '보고서 작성',
-    ctaAction: 'generate_message',
-    timestamp: '2일 전',
-    priority: 'medium'
-  },
-  {
-    id: 'n7',
+    id: 'n20',
     groupId: 'family',
-    icon: 'heart',
-    message: '아빠와 통화한 지 5일째예요. 짧은 안부 전화 어때요?',
-    cta: '전화하기',
-    ctaAction: 'call',
-    timestamp: '5일 전',
-    priority: 'medium'
-  },
-  {
-    id: 'n8',
-    groupId: 'friend',
-    icon: 'mail',
-    message: '현우가 요즘 힘들어하는 것 같아요. 응원 메시지를 보내볼까요?',
-    cta: '문자 생성',
-    ctaAction: 'generate_message',
-    timestamp: '오늘',
-    priority: 'high'
-  },
-  {
-    id: 'n9',
-    groupId: 'lover',
-    icon: 'gift',
-    message: '연인 관계 만족도가 42%로 낮아요. 작은 서프라이즈를 준비해보세요.',
-    cta: '아이디어 보기',
+    icon: 'cake',
+    message: '장모님 생신까지 3일 남았어요. 선물을 준비해보세요.',
+    cta: '선물 추천',
     ctaAction: 'view_recommendation',
     timestamp: '오늘',
     priority: 'high'
   },
   {
-    id: 'n10',
+    id: 'n21',
+    groupId: 'family',
+    icon: 'calendar',
+    message: '설날 전에 연락하면 관계 점수가 크게 상승해요.',
+    cta: '인사 준비',
+    ctaAction: 'generate_message',
+    timestamp: '3일 전',
+    priority: 'medium'
+  },
+  {
+    id: 'n22',
+    groupId: 'lover',
+    icon: 'heart',
+    message: '100일 기념일이 2주 뒤예요. 특별한 계획을 세워볼까요?',
+    cta: '아이디어',
+    ctaAction: 'view_recommendation',
+    timestamp: '오늘',
+    priority: 'medium'
+  },
+  
+  // ===== 7. 감정 체크 질문 알림 =====
+  {
+    id: 'n23',
+    groupId: 'family',
+    icon: 'help-circle',
+    message: '요즘 엄마와의 관계는 어떤가요? 😊편안함 😐보통 😕거리감',
+    cta: '응답하기',
+    ctaAction: 'answer_question',
+    timestamp: '오늘',
+    priority: 'low'
+  },
+  {
+    id: 'n24',
+    groupId: 'lover',
+    icon: 'heart',
+    message: '수진이와의 관계에서 요즘 느끼는 감정은 어떤가요?',
+    cta: '체크하기',
+    ctaAction: 'answer_question',
+    timestamp: '오늘',
+    priority: 'medium'
+  },
+  {
+    id: 'n25',
     groupId: 'work',
-    icon: 'bar-chart',
-    message: '이번 주 직장 관계에 48%의 시간을 썼어요. 균형을 맞춰보세요.',
-    cta: '분석 보기',
+    icon: 'users',
+    message: '직장 동료들과의 관계에서 스트레스를 느끼고 있나요?',
+    cta: '응답하기',
+    ctaAction: 'answer_question',
+    timestamp: '오늘',
+    priority: 'low'
+  },
+  
+  // ===== 8. 하루 회고 알림 =====
+  {
+    id: 'n26',
+    groupId: 'general',
+    icon: 'sunset',
+    message: '오늘 가장 잘 챙긴 관계는 누구였나요?',
+    cta: '회고하기',
+    ctaAction: 'reflection',
+    timestamp: '저녁',
+    priority: 'low'
+  },
+  {
+    id: 'n27',
+    groupId: 'general',
+    icon: 'moon',
+    message: '오늘 놓친 관계가 있다면 누구인가요? 내일 챙겨보세요.',
+    cta: '기록하기',
+    ctaAction: 'reflection',
+    timestamp: '저녁',
+    priority: 'low'
+  },
+  {
+    id: 'n28',
+    groupId: 'general',
+    icon: 'sun',
+    message: '내일 한 사람만 더 잘 챙긴다면 누구일까요?',
+    cta: '계획하기',
+    ctaAction: 'reflection',
+    timestamp: '저녁',
+    priority: 'low'
+  },
+  
+  // ===== 9. 관계 리워드 알림 =====
+  {
+    id: 'n29',
+    groupId: 'family',
+    icon: 'trophy',
+    message: '이번 주 가족 관계 지수가 12% 상승했어요! 잘하고 있어요 👏',
+    cta: '성과 보기',
+    ctaAction: 'view_achievement',
+    timestamp: '오늘',
+    priority: 'medium'
+  },
+  {
+    id: 'n30',
+    groupId: 'lover',
+    icon: 'award',
+    message: '연인 관계 관리 목표를 3주 연속 달성했어요! 🎉',
+    cta: '축하받기',
+    ctaAction: 'view_achievement',
+    timestamp: '오늘',
+    priority: 'medium'
+  },
+  {
+    id: 'n31',
+    groupId: 'family',
+    icon: 'star',
+    message: '오늘 당신은 "좋은 아들" 역할을 잘 해냈어요 ⭐',
+    cta: '기록 보기',
+    ctaAction: 'view_achievement',
+    timestamp: '오늘',
+    priority: 'low'
+  },
+  {
+    id: 'n32',
+    groupId: 'friend',
+    icon: 'zap',
+    message: '민수와의 관계 만족도가 82%로 최고치를 기록했어요!',
+    cta: '유지 팁',
     ctaAction: 'view_recommendation',
     timestamp: '오늘',
     priority: 'low'

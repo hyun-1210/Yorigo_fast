@@ -536,12 +536,43 @@ export class DatabaseStorage implements IStorage {
       });
     }
 
+    // 9가지 카테고리 알림: 관계유지, 목표괴리, 행동제안, 답장미루기, 위험신호, 중요한날, 감정체크, 회고, 리워드
     const demoNotifications = [
+      // 1. 관계 유지 알림
       { groupName: '가족', icon: 'mail', message: '엄마와 연락한 지 9일이 지났어요. 지금 한 마디가 가장 효과적이에요.', cta: '문자 생성', ctaAction: 'generate_message', priority: 'high' as const },
-      { groupName: '연인', icon: 'heart', message: '여자친구와 마지막 데이트가 3주 전이에요. 이번 주가 적기예요.', cta: '일정 잡기', ctaAction: 'schedule', priority: 'high' as const },
-      { groupName: '멘토', icon: 'book-open', message: '교수님께 근황 공유를 보내기 좋은 시점이에요.', cta: '문자 생성', ctaAction: 'generate_message', priority: 'medium' as const },
-      { groupName: '가족', icon: 'bar-chart', message: '가족 목표 비율 40% 대비 이번 주 22%에 머물렀어요.', cta: '추천 보기', ctaAction: 'view_recommendation', priority: 'low' as const },
+      { groupName: '멘토', icon: 'book-open', message: '교수님과의 관계가 점점 "관심 필요" 단계로 이동 중이에요.', cta: '근황 공유', ctaAction: 'generate_message', priority: 'medium' as const },
+      
+      // 2. 목표 대비 괴리 알림
+      { groupName: '가족', icon: 'bar-chart', message: '가족을 40%로 설정했지만, 지난 2주는 18%에 머물렀어요.', cta: '균형 맞추기', ctaAction: 'view_recommendation', priority: 'high' as const },
+      { groupName: '연인', icon: 'target', message: '연인으로서의 행동 지표가 이번 주에 30% 감소했어요.', cta: '개선 방법', ctaAction: 'view_recommendation', priority: 'high' as const },
+      
+      // 3. 행동 제안 알림
+      { groupName: '가족', icon: 'send', message: '지금 엄마에게 "수고 많으셨어요" 한 마디 보내면 좋아요.', cta: '바로 보내기', ctaAction: 'generate_message', priority: 'high' as const },
+      { groupName: '연인', icon: 'calendar', message: '여자친구와 마지막 데이트가 3주 전이에요. 이번 주가 적기예요.', cta: '일정 잡기', ctaAction: 'schedule', priority: 'high' as const },
+      
+      // 4. 답장 미루기 방지 알림
+      { groupName: '친구', icon: 'clock', message: '민수에게 아직 답장하지 않은 메시지가 있어요 (2일 전).', cta: '답장 준비', ctaAction: 'generate_message', priority: 'high' as const },
+      { groupName: '직장', icon: 'message-circle', message: '이사님 메시지에 답장이 늦어지고 있어요. 지금 보내도 늦지 않아요.', cta: '답장하기', ctaAction: 'generate_message', priority: 'medium' as const },
+      
+      // 5. 관계 위험 신호 알림
+      { groupName: '연인', icon: 'alert-triangle', message: '연인 관계에서 거리감이 커지고 있어요. 작은 관심이 필요해요.', cta: '해결책 보기', ctaAction: 'view_recommendation', priority: 'high' as const },
+      { groupName: '친구', icon: 'alert-circle', message: '현우와의 대화에서 최근 부정 표현이 늘고 있어요.', cta: '분석 보기', ctaAction: 'view_recommendation', priority: 'high' as const },
+      
+      // 6. 중요한 날 대비 알림
       { groupName: '친구', icon: 'gift', message: '민수의 생일이 다음 주예요. 미리 축하 메시지를 준비해볼까요?', cta: '메시지 준비', ctaAction: 'generate_message', priority: 'medium' as const },
+      { groupName: '가족', icon: 'cake', message: '장모님 생신까지 3일 남았어요. 선물을 준비해보세요.', cta: '선물 추천', ctaAction: 'view_recommendation', priority: 'high' as const },
+      
+      // 7. 감정 체크 질문 알림
+      { groupName: '가족', icon: 'help-circle', message: '요즘 엄마와의 관계는 어떤가요? 😊편안함 😐보통 😕거리감', cta: '응답하기', ctaAction: 'answer_question', priority: 'low' as const },
+      { groupName: '연인', icon: 'heart', message: '수진이와의 관계에서 요즘 느끼는 감정은 어떤가요?', cta: '체크하기', ctaAction: 'answer_question', priority: 'medium' as const },
+      
+      // 8. 하루 회고 알림
+      { groupName: '가족', icon: 'sunset', message: '오늘 가장 잘 챙긴 관계는 누구였나요?', cta: '회고하기', ctaAction: 'reflection', priority: 'low' as const },
+      { groupName: '가족', icon: 'sun', message: '내일 한 사람만 더 잘 챙긴다면 누구일까요?', cta: '계획하기', ctaAction: 'reflection', priority: 'low' as const },
+      
+      // 9. 관계 리워드 알림
+      { groupName: '가족', icon: 'trophy', message: '이번 주 가족 관계 지수가 12% 상승했어요! 잘하고 있어요 👏', cta: '성과 보기', ctaAction: 'view_achievement', priority: 'medium' as const },
+      { groupName: '연인', icon: 'award', message: '연인 관계 관리 목표를 3주 연속 달성했어요! 🎉', cta: '축하받기', ctaAction: 'view_achievement', priority: 'medium' as const },
     ];
 
     for (const notif of demoNotifications) {
