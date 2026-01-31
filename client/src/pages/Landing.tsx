@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { Sparkles, ArrowRight, Heart, Users, TrendingUp, Bell } from 'lucide-react';
+import { ArrowRight, Heart, Users, TrendingUp, Bell } from 'lucide-react';
+import ongiLogo from '@assets/ONGI_1769882321992.jpg';
 
 export default function Landing() {
   const features = [
@@ -23,15 +24,14 @@ export default function Landing() {
         className="text-center"
       >
         <motion.div 
-          className="w-16 h-16 mx-auto mb-5 rounded-2xl flex items-center justify-center"
+          className="w-24 h-24 mx-auto mb-5 rounded-2xl overflow-hidden"
           style={{
-            background: 'linear-gradient(135deg, #8B5CF6 0%, #6366F1 50%, #EC4899 100%)',
             boxShadow: '0 12px 40px rgba(139,92,246,0.4)',
           }}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
         >
-          <Sparkles className="w-8 h-8 text-white" />
+          <img src={ongiLogo} alt="ONGI" className="w-full h-full object-cover" />
         </motion.div>
         
         <h1 className="text-3xl font-bold text-foreground tracking-tight">온기</h1>
