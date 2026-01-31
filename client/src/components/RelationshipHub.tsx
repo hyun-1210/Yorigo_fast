@@ -220,8 +220,9 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                   transition={{ duration: 0.25 }}
                   className="text-center"
                 >
+                  <p className="text-[9px] text-white/70 mb-0.5">만족도</p>
                   <p className="text-lg font-bold text-white" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>
-                    {selectedGroupData.satisfaction}%
+                    {selectedGroupData.satisfaction}
                   </p>
                 </motion.div>
               ) : (
@@ -233,6 +234,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                   transition={{ duration: 0.25 }}
                   className="text-center"
                 >
+                  <p className="text-[9px] text-white/70 mb-0.5">만족도</p>
                   <p className="text-xl font-bold text-white" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>
                     {totalScore}
                   </p>
