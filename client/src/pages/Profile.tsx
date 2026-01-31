@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { relationshipGroups } from '@/lib/data';
+import { useProfile } from '@/hooks/useProfile';
 import { 
   User, 
   Settings, 
@@ -33,45 +33,33 @@ const categoryLabels: Record<string, { name: string; color: string }> = {
 };
 
 export default function Profile() {
-  const [nickname, setNickname] = useState('사용자');
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [categorySettings, setCategorySettings] = useState<Record<string, CategorySettings>>({});
-  const [daysSinceStart, setDaysSinceStart] = useState(1);
+  const { data: profile } = useProfile();
   
-  useEffect(() => {
-    const storedNickname = localStorage.getItem('user_nickname');
-    if (storedNickname) {
-      setNickname(storedNickname);
-    }
-
-    const storedCategories = localStorage.getItem('selected_categories');
-    if (storedCategories) {
-      setSelectedCategories(JSON.parse(storedCategories));
-    }
-
-    const storedSettings = localStorage.getItem('category_settings');
-    if (storedSettings) {
-      setCategorySettings(JSON.parse(storedSettings));
-    }
-
-    const onboardingDate = localStorage.getItem('onboarding_date');
-    if (onboardingDate) {
-      const start = new Date(onboardingDate);
+  // Get data from profile.onboardingData stored in DB
+  const onboardingData = profile?.onboardingData as { 
+    nickname?: string; 
+    selectedCategories?: string[]; 
+    categorySettings?: Record<string, CategorySettings>;
+    completedAt?: string;
+  } | null;
+  
+  const nickname = onboardingData?.nickname || profile?.nickname || '사용자';
+  const selectedCategories = onboardingData?.selectedCategories ?? [];
+  const categorySettings = onboardingData?.categorySettings ?? {};
+  
+  // Calculate days since onboarding
+  const daysSinceStart = (() => {
+    const completedAt = onboardingData?.completedAt;
+    if (completedAt) {
+      const start = new Date(completedAt);
       const now = new Date();
       const diffTime = Math.abs(now.getTime() - start.getTime());
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      setDaysSinceStart(diffDays);
+      return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     }
-  }, []);
+    return 1;
+  })();
 
   const handleLogout = () => {
-    localStorage.removeItem('onboarding_complete');
-    localStorage.removeItem('user_nickname');
-    localStorage.removeItem('selected_categories');
-    localStorage.removeItem('category_settings');
-    localStorage.removeItem('selected_goals');
-    localStorage.removeItem('onboarding_date');
-    
     window.location.href = '/api/logout';
   };
 

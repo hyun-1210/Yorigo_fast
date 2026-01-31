@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -14,20 +13,18 @@ import Landing from "@/pages/Landing";
 import Onboarding from "@/pages/Onboarding";
 import { useAuth } from "@/hooks/use-auth";
 import { useRelationships } from "@/hooks/useRelationships";
+import { useProfile } from "@/hooks/useProfile";
 import { RelationshipGroup } from "@/lib/data";
 
 function AppContent() {
   const { user, isLoading, isAuthenticated } = useAuth();
-  const [onboardingComplete, setOnboardingComplete] = useState<boolean | null>(null);
+  const { data: profile, isLoading: profileLoading } = useProfile();
   const { data: apiGroups } = useRelationships();
 
-  useEffect(() => {
-    const completed = localStorage.getItem('onboarding_complete') === 'true';
-    setOnboardingComplete(completed);
-  }, []);
+  const onboardingComplete = profile?.onboardingCompleted ?? false;
 
   const handleOnboardingComplete = () => {
-    setOnboardingComplete(true);
+    queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
   };
 
   const renderContent = (navState: NavigationState, setNavState: (state: NavigationState) => void) => {
@@ -52,7 +49,7 @@ function AppContent() {
   };
 
   // Loading state
-  if (isLoading || onboardingComplete === null) {
+  if (isLoading || (isAuthenticated && profileLoading)) {
     return (
       <MobileLayout>
         {() => (

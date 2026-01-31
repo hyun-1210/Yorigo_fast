@@ -4,6 +4,7 @@ import NotificationCarousel, { NotificationContext } from '@/components/Notifica
 import ChatInput from '@/components/ChatInput';
 import { NavigationState } from '@/components/MobileLayout';
 import { useRelationships, useNotifications, useSeedDemoData } from '@/hooks/useRelationships';
+import { useProfile } from '@/hooks/useProfile';
 import { RelationshipGroup, Notification } from '@/lib/data';
 
 interface CategorySettings {
@@ -18,13 +19,17 @@ interface HomeProps {
 
 export default function Home({ onNavigate }: HomeProps) {
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [categorySettings, setCategorySettings] = useState<Record<string, CategorySettings>>({});
   const [currentNotification, setCurrentNotification] = useState<NotificationContext | null>(null);
   
+  const { data: profile } = useProfile();
   const { data: apiGroups, isLoading: groupsLoading } = useRelationships();
   const { data: apiNotifications } = useNotifications();
   const seedMutation = useSeedDemoData();
+  
+  // Get onboarding settings from profile
+  const onboardingData = profile?.onboardingData as { selectedCategories?: string[]; categorySettings?: Record<string, CategorySettings> } | null;
+  const selectedCategories = onboardingData?.selectedCategories ?? [];
+  const categorySettings = onboardingData?.categorySettings ?? {};
   
   // Seed demo data if authenticated but no groups exist
   useEffect(() => {
@@ -34,31 +39,6 @@ export default function Home({ onNavigate }: HomeProps) {
     }
   }, [groupsLoading, apiGroups, seedMutation.isPending]);
 
-  useEffect(() => {
-    const storedCategories = localStorage.getItem('selected_categories');
-    if (storedCategories) {
-      try {
-        const parsed = JSON.parse(storedCategories);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setSelectedCategories(parsed);
-        }
-      } catch (e) {
-        // Use default if parsing fails
-      }
-    }
-    
-    const storedSettings = localStorage.getItem('category_settings');
-    if (storedSettings) {
-      try {
-        const parsed = JSON.parse(storedSettings);
-        if (parsed && typeof parsed === 'object') {
-          setCategorySettings(parsed);
-        }
-      } catch (e) {
-        // Use default if parsing fails
-      }
-    }
-  }, []);
 
   return (
     <div className="h-full flex flex-col overflow-hidden">

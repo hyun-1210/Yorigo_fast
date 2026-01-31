@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, ArrowLeft, Check, Heart, Briefcase, HeartHandshake, Users, GraduationCap, Globe, Archive, Sparkles, Target, TrendingUp } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Check, Heart, Briefcase, HeartHandshake, Users, GraduationCap, Globe, Archive, Sparkles, Target, TrendingUp, Hand, MessageCircle, Calendar, Star, type LucideIcon } from 'lucide-react';
+import { useCompleteOnboarding } from '@/hooks/useProfile';
 
 interface OnboardingProps {
   onComplete: () => void;
@@ -17,12 +18,12 @@ const categories = [
   { id: 'archive', name: '보관', icon: Archive, color: '#6B7280', desc: '연락 뜸한 관계' },
 ];
 
-const goalOptions = [
-  { id: 'minimal', label: '가끔 안부', desc: '명절/생일에 인사하면 OK', emoji: '👋' },
-  { id: 'casual', label: '편하게 연락', desc: '한 달에 한 번 연락', emoji: '💬' },
-  { id: 'regular', label: '정기적 만남', desc: '2주에 한 번 만남/통화', emoji: '📅' },
-  { id: 'close', label: '친밀한 관계', desc: '일주일에 한 번 이상', emoji: '💕' },
-  { id: 'priority', label: '최우선 관계', desc: '매일 소통하는 사이', emoji: '⭐' },
+const goalOptions: { id: string; label: string; desc: string; icon: LucideIcon }[] = [
+  { id: 'minimal', label: '가끔 안부', desc: '명절/생일에 인사하면 OK', icon: Hand },
+  { id: 'casual', label: '편하게 연락', desc: '한 달에 한 번 연락', icon: MessageCircle },
+  { id: 'regular', label: '정기적 만남', desc: '2주에 한 번 만남/통화', icon: Calendar },
+  { id: 'close', label: '친밀한 관계', desc: '일주일에 한 번 이상', icon: HeartHandshake },
+  { id: 'priority', label: '최우선 관계', desc: '매일 소통하는 사이', icon: Star },
 ];
 
 const satisfactionLevels = [
@@ -45,6 +46,7 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['family', 'work', 'friend']);
   const [categorySettings, setCategorySettings] = useState<Record<string, CategorySettings>>({});
   const [currentCategoryIndex, setCurrentCategoryIndex] = useState(0);
+  const completeOnboardingMutation = useCompleteOnboarding();
 
   // Calculate total steps: nickname + category selection + (each category settings) + summary
   const totalSteps = useMemo(() => {
@@ -72,17 +74,24 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
     }));
   };
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (step < totalSteps - 1) {
       setStep(step + 1);
     } else {
-      // Save all data
-      localStorage.setItem('onboarding_complete', 'true');
-      localStorage.setItem('user_nickname', nickname);
-      localStorage.setItem('selected_categories', JSON.stringify(selectedCategories));
-      localStorage.setItem('category_settings', JSON.stringify(categorySettings));
-      localStorage.setItem('onboarding_date', new Date().toISOString());
-      onComplete();
+      // Save all data to database
+      const onboardingData = {
+        nickname,
+        selectedCategories,
+        categorySettings,
+        completedAt: new Date().toISOString(),
+      };
+      
+      try {
+        await completeOnboardingMutation.mutateAsync(onboardingData);
+        onComplete();
+      } catch (error) {
+        console.error('Failed to save onboarding data:', error);
+      }
     }
   };
 
@@ -317,7 +326,7 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
                         whileTap={{ scale: 0.98 }}
                         data-testid={`goal-${goal.id}`}
                       >
-                        <span className="text-lg">{goal.emoji}</span>
+                        <goal.icon className="w-5 h-5" style={{ color: currentCategory.color }} />
                         <div className="flex-1 text-left">
                           <p className="text-[13px] font-semibold text-foreground">{goal.label}</p>
                           <p className="text-[10px] text-foreground/50">{goal.desc}</p>
