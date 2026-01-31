@@ -194,64 +194,64 @@ export default function Alerts() {
                     }}
                   />
 
-                  <div className="relative flex items-center gap-2.5">
-                    <motion.div 
-                      className="p-2 rounded-lg shrink-0"
-                      style={{ 
-                        background: `linear-gradient(135deg, ${groupColor}20 0%, ${groupColor}08 100%)`,
-                      }}
-                    >
-                      <Icon className="w-4 h-4" style={{ color: groupColor }} />
-                    </motion.div>
-                    
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 mb-0.5">
-                        <span 
-                          className="text-[9px] px-1.5 py-0.5 rounded-full font-semibold"
-                          style={{ 
-                            background: priority.bgColor,
-                            color: priority.color,
-                          }}
-                        >
-                          {priority.label}
-                        </span>
-                        <span className="text-[9px] text-foreground/35">{notification.timestamp}</span>
-                      </div>
+                  <div className="relative">
+                    <div className="flex items-start gap-2.5">
+                      <motion.div 
+                        className="p-2 rounded-lg shrink-0 mt-0.5"
+                        style={{ 
+                          background: `linear-gradient(135deg, ${groupColor}20 0%, ${groupColor}08 100%)`,
+                        }}
+                      >
+                        <Icon className="w-4 h-4" style={{ color: groupColor }} />
+                      </motion.div>
                       
-                      <p className={`text-[12px] leading-snug ${
-                        isCompleted ? 'line-through text-foreground/40' : 'text-foreground/80'
-                      }`}>
-                        {notification.message}
-                      </p>
-                    </div>
-
-                    {!isCompleted && (
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <motion.button
-                          onClick={() => handleComplete(notification.id)}
-                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold text-white"
-                          style={{ 
-                            background: `linear-gradient(135deg, ${groupColor} 0%, ${groupColor}dd 100%)`,
-                          }}
-                          whileTap={{ scale: 0.95 }}
-                          data-testid={`cta-${notification.id}`}
-                        >
-                          {notification.cta}
-                        </motion.button>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5 mb-1">
+                          <span 
+                            className="text-[9px] px-1.5 py-0.5 rounded-full font-semibold shrink-0"
+                            style={{ 
+                              background: priority.bgColor,
+                              color: priority.color,
+                            }}
+                          >
+                            {priority.label}
+                          </span>
+                          <span className="text-[9px] text-foreground/35 shrink-0">{notification.timestamp}</span>
+                        </div>
                         
-                        <motion.button
-                          onClick={() => handleComplete(notification.id)}
-                          className="p-1.5 rounded-lg"
-                          style={{
-                            background: 'rgba(0,0,0,0.04)',
-                          }}
-                          whileTap={{ scale: 0.9 }}
-                          data-testid={`complete-${notification.id}`}
-                        >
-                          <Check className="w-3.5 h-3.5 text-foreground/40" />
-                        </motion.button>
+                        <p className={`text-[12px] leading-relaxed line-clamp-2 ${
+                          isCompleted ? 'line-through text-foreground/40' : 'text-foreground/70'
+                        }`}>
+                          {notification.message}
+                        </p>
+
+                        {!isCompleted && (
+                          <div className="flex items-center gap-2 mt-2">
+                            <motion.button
+                              onClick={() => handleComplete(notification.id)}
+                              className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-semibold text-white"
+                              style={{ 
+                                background: `linear-gradient(135deg, ${groupColor} 0%, ${groupColor}cc 100%)`,
+                              }}
+                              whileTap={{ scale: 0.95 }}
+                              data-testid={`cta-${notification.id}`}
+                            >
+                              {notification.cta}
+                              <ChevronRight className="w-3 h-3" />
+                            </motion.button>
+                            
+                            <motion.button
+                              onClick={() => handleComplete(notification.id)}
+                              className="p-1.5 rounded-lg bg-foreground/5"
+                              whileTap={{ scale: 0.9 }}
+                              data-testid={`complete-${notification.id}`}
+                            >
+                              <Check className="w-3.5 h-3.5 text-foreground/40" />
+                            </motion.button>
+                          </div>
+                        )}
                       </div>
-                    )}
+                    </div>
                   </div>
                 </motion.div>
               </motion.div>
