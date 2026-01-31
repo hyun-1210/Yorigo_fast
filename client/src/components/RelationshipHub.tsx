@@ -79,9 +79,13 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
               background: 'linear-gradient(135deg, rgba(167,139,250,0.15) 0%, rgba(96,165,250,0.1) 50%, rgba(244,114,182,0.1) 100%)',
             }}
           />
-          <div className="relative flex items-center justify-between">
-            <div className="flex flex-col">
-              <span className="text-[11px] text-foreground/50 font-medium">관계 만족도</span>
+          <div className="relative flex flex-col gap-2">
+            <p className="text-[13px] text-foreground/70 font-medium leading-snug">
+              오늘도 소중한 관계들을 잘 가꿔가고 있어요
+            </p>
+            <div className="flex items-center justify-between">
+              <div className="flex flex-col">
+                <span className="text-[11px] text-foreground/50 font-medium">관계 만족도</span>
               <AnimatePresence mode="wait">
                 {selectedGroup && selectedGroupData ? (
                   <motion.span
@@ -150,6 +154,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                 </motion.div>
               )}
             </AnimatePresence>
+            </div>
           </div>
         </div>
       </motion.div>
