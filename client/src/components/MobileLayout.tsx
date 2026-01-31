@@ -47,7 +47,7 @@ export default function MobileLayout({ children }: MobileLayoutProps) {
         <div className="h-full flex flex-col overflow-hidden pt-12">
           <header className="absolute top-12 left-0 right-0 z-40 px-5 py-3 bg-background/80 backdrop-blur-md">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-2">
                 <div 
                   className="w-7 h-7 rounded-lg overflow-hidden"
                   style={{
@@ -65,7 +65,7 @@ export default function MobileLayout({ children }: MobileLayoutProps) {
                   />
                 </div>
                 <span 
-                  className="text-xl font-bold tracking-wide"
+                  className="text-xl font-bold tracking-wide -mt-0.5"
                   style={{
                     color: '#8B5CF6',
                     fontFamily: 'system-ui, -apple-system, sans-serif',
