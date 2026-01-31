@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, Mail, Heart, BookOpen, BarChart3, Gift, Check, ChevronRight, AlertTriangle, Clock, Sparkles, X, Calendar, MessageSquare, TrendingUp, User, CalendarDays, Cake, PartyPopper, Users, Briefcase, HeartHandshake, GraduationCap, Globe, Archive, LayoutDashboard } from 'lucide-react';
+import { Bell, Mail, Heart, BookOpen, BarChart3, Gift, Check, ChevronRight, AlertTriangle, Clock, Sparkles, X, Calendar, MessageSquare, TrendingUp, User, CalendarDays, Cake, PartyPopper, Users, Briefcase, HeartHandshake, GraduationCap, Globe, Archive, LayoutDashboard, Plus } from 'lucide-react';
 import { notifications as staticNotifications, relationshipGroups as staticRelationshipGroups, upcomingEvents as staticUpcomingEvents } from '@/lib/data';
 import type { Notification, RelationshipGroup, UpcomingEvent } from '@/lib/data';
 import { useLocation } from 'wouter';
 import { useNotifications, useEvents, useRelationships } from '@/hooks/useRelationships';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
 
 const categoryIcons: Record<string, any> = {
   'family': Heart,
@@ -90,16 +92,58 @@ interface AlertsProps {
   initialTab?: 'overview' | 'notifications' | 'events';
 }
 
+const eventTypeLabels: Record<string, string> = {
+  'birthday': '생일',
+  'anniversary': '기념일',
+  'meeting': '약속',
+  'reminder': '알림',
+  'custom': '기타',
+};
+
 export default function Alerts({ initialTab = 'overview' }: AlertsProps) {
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState<'all' | 'pending' | 'completed'>('all');
   const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'notifications' | 'events'>(initialTab);
   const [, setLocation] = useLocation();
+  
+  // Event creation modal state
+  const [showAddEventModal, setShowAddEventModal] = useState(false);
+  const [newEvent, setNewEvent] = useState({
+    type: 'meeting' as string,
+    personId: '' as string,
+    title: '',
+    date: '',
+    note: '',
+  });
+  
+  const queryClient = useQueryClient();
 
   const { data: apiNotifications } = useNotifications();
   const { data: apiEvents } = useEvents();
   const { data: apiGroups } = useRelationships();
+
+  // Create event mutation
+  const createEventMutation = useMutation({
+    mutationFn: async (eventData: { type: string; personId: string; title: string; date: string; note: string }) => {
+      return apiRequest('/api/events', {
+        method: 'POST',
+        body: JSON.stringify({
+          type: eventData.type,
+          personId: eventData.personId,
+          title: eventData.title,
+          date: eventData.date,
+          note: eventData.note || null,
+          isRecurring: eventData.type === 'birthday' || eventData.type === 'anniversary',
+        }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/events'] });
+      setShowAddEventModal(false);
+      setNewEvent({ type: 'meeting', personId: '', title: '', date: '', note: '' });
+    },
+  });
 
   const notifications = (apiNotifications && apiNotifications.length > 0) ? apiNotifications : staticNotifications;
   const relationshipGroups = (apiGroups && apiGroups.length > 0) ? apiGroups : staticRelationshipGroups;
@@ -124,6 +168,32 @@ export default function Alerts({ initialTab = 'overview' }: AlertsProps) {
       }
     }
     return '';
+  };
+
+  // Get all people from relationships for picker
+  const getAllPeople = () => {
+    const people: { id: string; name: string; role: string; groupName: string; groupColor: string }[] = [];
+    for (const group of relationshipGroups) {
+      for (const subCat of group.subCategories) {
+        for (const member of subCat.members) {
+          people.push({
+            id: member.id,
+            name: member.name,
+            role: member.role,
+            groupName: group.name,
+            groupColor: group.color,
+          });
+        }
+      }
+    }
+    return people;
+  };
+  
+  const allPeople = getAllPeople();
+
+  const handleCreateEvent = () => {
+    if (!newEvent.personId || !newEvent.title || !newEvent.date) return;
+    createEventMutation.mutate(newEvent);
   };
 
   // Transform API events to match static data format
@@ -819,6 +889,201 @@ export default function Alerts({ initialTab = 'overview' }: AlertsProps) {
                     {selectedNotification.cta}
                   </motion.button>
                 </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Floating Action Button for adding events */}
+      {activeTab === 'events' && (
+        <motion.button
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          exit={{ scale: 0, opacity: 0 }}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => setShowAddEventModal(true)}
+          className="fixed bottom-24 right-6 w-14 h-14 rounded-full flex items-center justify-center shadow-lg z-40"
+          style={{
+            background: 'linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%)',
+            boxShadow: '0 8px 24px rgba(139,92,246,0.4)',
+          }}
+          data-testid="button-add-event"
+        >
+          <Plus className="w-6 h-6 text-white" />
+        </motion.button>
+      )}
+
+      {/* Add Event Modal */}
+      <AnimatePresence>
+        {showAddEventModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-end justify-center"
+            onClick={() => setShowAddEventModal(false)}
+          >
+            <div 
+              className="absolute inset-0"
+              style={{ background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(8px)' }}
+            />
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-[390px] rounded-t-3xl overflow-hidden"
+              style={{
+                background: 'linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.95) 100%)',
+                backdropFilter: 'blur(20px)',
+                maxHeight: '85vh',
+              }}
+            >
+              <div className="w-10 h-1 bg-black/10 rounded-full mx-auto mt-3" />
+              
+              <div className="p-5">
+                <div className="flex items-center justify-between mb-5">
+                  <h2 className="text-lg font-bold text-foreground">새 일정 추가</h2>
+                  <button
+                    onClick={() => setShowAddEventModal(false)}
+                    className="w-8 h-8 rounded-full flex items-center justify-center"
+                    style={{ background: 'rgba(0,0,0,0.05)' }}
+                    data-testid="button-close-add-event"
+                  >
+                    <X className="w-4 h-4 text-foreground/60" />
+                  </button>
+                </div>
+
+                {/* Event Type Selection */}
+                <div className="mb-4">
+                  <label className="text-[11px] font-medium text-foreground/60 mb-2 block">일정 유형</label>
+                  <div className="flex flex-wrap gap-2">
+                    {Object.entries(eventTypeLabels).map(([type, label]) => {
+                      const TypeIcon = eventTypeIcons[type] || Calendar;
+                      const isSelected = newEvent.type === type;
+                      return (
+                        <button
+                          key={type}
+                          onClick={() => setNewEvent(prev => ({ ...prev, type }))}
+                          className="px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all"
+                          style={{
+                            background: isSelected ? `${eventTypeColors[type]}15` : 'rgba(0,0,0,0.03)',
+                            border: `1.5px solid ${isSelected ? eventTypeColors[type] : 'transparent'}`,
+                          }}
+                          data-testid={`button-type-${type}`}
+                        >
+                          <TypeIcon className="w-4 h-4" style={{ color: isSelected ? eventTypeColors[type] : '#9CA3AF' }} />
+                          <span 
+                            className="text-[11px] font-medium"
+                            style={{ color: isSelected ? eventTypeColors[type] : '#6B7280' }}
+                          >
+                            {label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Person Selection */}
+                <div className="mb-4">
+                  <label className="text-[11px] font-medium text-foreground/60 mb-2 block">관련 인물</label>
+                  <select
+                    value={newEvent.personId}
+                    onChange={(e) => {
+                      const person = allPeople.find(p => p.id === e.target.value);
+                      setNewEvent(prev => ({ 
+                        ...prev, 
+                        personId: e.target.value,
+                        title: person && prev.type ? `${person.name} ${eventTypeLabels[prev.type] || '일정'}` : prev.title,
+                      }));
+                    }}
+                    className="w-full px-4 py-3 rounded-xl text-[13px] text-foreground bg-transparent"
+                    style={{ 
+                      border: '1.5px solid rgba(0,0,0,0.08)',
+                      outline: 'none',
+                    }}
+                    data-testid="select-person"
+                  >
+                    <option value="">인물을 선택하세요</option>
+                    {allPeople.map((person) => (
+                      <option key={person.id} value={person.id}>
+                        {person.name} ({person.role} - {person.groupName})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Title */}
+                <div className="mb-4">
+                  <label className="text-[11px] font-medium text-foreground/60 mb-2 block">일정 제목</label>
+                  <input
+                    type="text"
+                    value={newEvent.title}
+                    onChange={(e) => setNewEvent(prev => ({ ...prev, title: e.target.value }))}
+                    placeholder="예: 민수 생일 파티"
+                    className="w-full px-4 py-3 rounded-xl text-[13px] text-foreground"
+                    style={{ 
+                      border: '1.5px solid rgba(0,0,0,0.08)',
+                      outline: 'none',
+                      background: 'transparent',
+                    }}
+                    data-testid="input-title"
+                  />
+                </div>
+
+                {/* Date */}
+                <div className="mb-4">
+                  <label className="text-[11px] font-medium text-foreground/60 mb-2 block">날짜</label>
+                  <input
+                    type="date"
+                    value={newEvent.date}
+                    onChange={(e) => setNewEvent(prev => ({ ...prev, date: e.target.value }))}
+                    className="w-full px-4 py-3 rounded-xl text-[13px] text-foreground"
+                    style={{ 
+                      border: '1.5px solid rgba(0,0,0,0.08)',
+                      outline: 'none',
+                      background: 'transparent',
+                    }}
+                    data-testid="input-date"
+                  />
+                </div>
+
+                {/* Note */}
+                <div className="mb-6">
+                  <label className="text-[11px] font-medium text-foreground/60 mb-2 block">메모 (선택)</label>
+                  <textarea
+                    value={newEvent.note}
+                    onChange={(e) => setNewEvent(prev => ({ ...prev, note: e.target.value }))}
+                    placeholder="추가 메모..."
+                    rows={2}
+                    className="w-full px-4 py-3 rounded-xl text-[13px] text-foreground resize-none"
+                    style={{ 
+                      border: '1.5px solid rgba(0,0,0,0.08)',
+                      outline: 'none',
+                      background: 'transparent',
+                    }}
+                    data-testid="input-note"
+                  />
+                </div>
+
+                {/* Submit Button */}
+                <motion.button
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleCreateEvent}
+                  disabled={!newEvent.personId || !newEvent.title || !newEvent.date || createEventMutation.isPending}
+                  className="w-full py-3.5 rounded-xl font-semibold text-[14px] text-white transition-all disabled:opacity-50"
+                  style={{
+                    background: 'linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%)',
+                    boxShadow: '0 4px 16px rgba(139,92,246,0.3)',
+                  }}
+                  data-testid="button-submit-event"
+                >
+                  {createEventMutation.isPending ? '추가 중...' : '일정 추가하기'}
+                </motion.button>
               </div>
             </motion.div>
           </motion.div>
