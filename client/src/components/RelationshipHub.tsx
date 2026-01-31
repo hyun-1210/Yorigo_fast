@@ -347,9 +347,16 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup, selected
               fill="url(#radarFillGradient)"
               stroke="none"
               filter="url(#radarGlow)"
+              style={{ transformOrigin: 'center' }}
               initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.7, delay: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
+              animate={{ 
+                opacity: [0.85, 1, 0.85],
+                scale: [0.98, 1.02, 0.98],
+              }}
+              transition={{ 
+                opacity: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+                scale: { duration: 4, repeat: Infinity, ease: "easeInOut" },
+              }}
             />
             
             <motion.path
@@ -359,9 +366,22 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup, selected
               strokeWidth="2.5"
               strokeLinejoin="round"
               filter="url(#softGlow)"
+              style={{ transformOrigin: 'center' }}
               initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.7, delay: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
+              animate={{ 
+                opacity: 1,
+                scale: [0.99, 1.01, 0.99],
+                filter: [
+                  'url(#softGlow) brightness(1)',
+                  'url(#softGlow) brightness(1.1)',
+                  'url(#softGlow) brightness(1)',
+                ],
+              }}
+              transition={{ 
+                opacity: { duration: 0.7, delay: 0.35 },
+                scale: { duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 },
+                filter: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+              }}
             />
 
             {dataPoints.map((point, index) => {
