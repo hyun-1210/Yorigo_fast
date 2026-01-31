@@ -172,14 +172,25 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                 y1={centerY}
                 x2={point.outerX}
                 y2={point.outerY}
-                stroke="rgba(255,255,255,0.06)"
+                stroke="rgba(0,0,0,0.25)"
                 strokeWidth="1"
-                strokeDasharray="2 4"
                 initial={{ pathLength: 0, opacity: 0 }}
                 animate={{ pathLength: 1, opacity: 1 }}
                 transition={{ duration: 0.6, delay: 0.15 + index * 0.05 }}
               />
             ))}
+
+            <motion.circle
+              cx={centerX}
+              cy={centerY}
+              r={4}
+              fill="rgba(0,0,0,0.3)"
+              stroke="rgba(255,255,255,0.2)"
+              strokeWidth="1"
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.4, delay: 0.2 }}
+            />
 
             <motion.path
               d={radarPath}
@@ -231,9 +242,8 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
             const colors = nodeColors[index];
             const isActive = isSelected || isHovered;
             
-            const labelOffset = 8;
-            const labelX = centerX + Math.cos(point.angle) * (maxRadius + labelOffset);
-            const labelY = centerY + Math.sin(point.angle) * (maxRadius + labelOffset);
+            const labelX = point.outerX;
+            const labelY = point.outerY;
             
             return (
               <motion.button
@@ -280,17 +290,6 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
             );
           })}
 
-          <motion.div 
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full"
-            style={{
-              background: 'linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%)',
-              boxShadow: '0 2px 12px rgba(0,0,0,0.1)',
-              border: '1px solid rgba(255,255,255,0.15)',
-            }}
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
-          />
         </div>
       </div>
     </div>
