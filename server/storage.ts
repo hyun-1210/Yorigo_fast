@@ -8,6 +8,8 @@ import {
   events, type InsertEvent, type Event,
   notifications, type InsertNotification, type Notification,
   userProfiles, type InsertUserProfile, type UserProfile,
+  coachChatSessions, type InsertCoachChatSession, type CoachChatSession,
+  coachChatMessages, type InsertCoachChatMessage, type CoachChatMessage,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -54,6 +56,17 @@ export interface IStorage {
   // User Profile
   getUserProfile(userId: string): Promise<UserProfile | null>;
   upsertUserProfile(data: InsertUserProfile): Promise<UserProfile>;
+
+  // Coach Chat Sessions
+  getChatSessions(userId: string): Promise<CoachChatSession[]>;
+  getChatSession(userId: string, sessionId: string): Promise<CoachChatSession | null>;
+  createChatSession(data: InsertCoachChatSession): Promise<CoachChatSession>;
+  updateChatSession(userId: string, sessionId: string, data: Partial<InsertCoachChatSession>): Promise<CoachChatSession | null>;
+  deleteChatSession(userId: string, sessionId: string): Promise<boolean>;
+
+  // Coach Chat Messages
+  getChatMessages(userId: string, sessionId: string): Promise<CoachChatMessage[]>;
+  createChatMessage(data: InsertCoachChatMessage): Promise<CoachChatMessage>;
 
   // Seed demo data
   seedDemoData(userId: string): Promise<void>;
@@ -544,6 +557,63 @@ export class DatabaseStorage implements IStorage {
         priority: notif.priority,
       });
     }
+  }
+
+  // Coach Chat Sessions
+  async getChatSessions(userId: string): Promise<CoachChatSession[]> {
+    return db
+      .select()
+      .from(coachChatSessions)
+      .where(eq(coachChatSessions.userId, userId))
+      .orderBy(desc(coachChatSessions.createdAt));
+  }
+
+  async getChatSession(userId: string, sessionId: string): Promise<CoachChatSession | null> {
+    const result = await db
+      .select()
+      .from(coachChatSessions)
+      .where(and(eq(coachChatSessions.userId, userId), eq(coachChatSessions.id, sessionId)))
+      .limit(1);
+    return result[0] || null;
+  }
+
+  async createChatSession(data: InsertCoachChatSession): Promise<CoachChatSession> {
+    const result = await db.insert(coachChatSessions).values(data).returning();
+    return result[0];
+  }
+
+  async updateChatSession(userId: string, sessionId: string, data: Partial<InsertCoachChatSession>): Promise<CoachChatSession | null> {
+    const result = await db
+      .update(coachChatSessions)
+      .set({ ...data, updatedAt: new Date() })
+      .where(and(eq(coachChatSessions.userId, userId), eq(coachChatSessions.id, sessionId)))
+      .returning();
+    return result[0] || null;
+  }
+
+  async deleteChatSession(userId: string, sessionId: string): Promise<boolean> {
+    const result = await db
+      .delete(coachChatSessions)
+      .where(and(eq(coachChatSessions.userId, userId), eq(coachChatSessions.id, sessionId)))
+      .returning();
+    return result.length > 0;
+  }
+
+  // Coach Chat Messages
+  async getChatMessages(userId: string, sessionId: string): Promise<CoachChatMessage[]> {
+    return db
+      .select()
+      .from(coachChatMessages)
+      .where(and(eq(coachChatMessages.userId, userId), eq(coachChatMessages.sessionId, sessionId)))
+      .orderBy(asc(coachChatMessages.createdAt));
+  }
+
+  async createChatMessage(data: InsertCoachChatMessage): Promise<CoachChatMessage> {
+    const result = await db.insert(coachChatMessages).values({
+      ...data,
+      role: data.role as 'user' | 'assistant',
+    }).returning();
+    return result[0];
   }
 }
 

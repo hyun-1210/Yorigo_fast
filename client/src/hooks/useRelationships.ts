@@ -80,3 +80,83 @@ export function useSeedDemoData() {
     },
   });
 }
+
+// Chat Session Types
+export interface ChatSession {
+  id: string;
+  userId: string;
+  personId?: string | null;
+  groupId?: string | null;
+  preview?: string | null;
+  starred?: boolean | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
+export interface ChatMessage {
+  id: string;
+  sessionId: string;
+  userId: string;
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt?: string | null;
+}
+
+export function useChatSessions() {
+  return useQuery<ChatSession[] | null>({
+    queryKey: ["/api/chat-sessions"],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+  });
+}
+
+export function useChatSession(sessionId: string) {
+  return useQuery<{ session: ChatSession; messages: ChatMessage[] } | null>({
+    queryKey: ["/api/chat-sessions", sessionId],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+    enabled: !!sessionId,
+  });
+}
+
+export function useCreateChatSession() {
+  return useMutation({
+    mutationFn: async (data: { personId?: string; groupId?: string; preview?: string }) => {
+      const res = await apiRequest("POST", "/api/chat-sessions", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/chat-sessions"] });
+    },
+  });
+}
+
+export function useUpdateChatSession() {
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<ChatSession> }) => {
+      const res = await apiRequest("PATCH", `/api/chat-sessions/${id}`, data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/chat-sessions"] });
+    },
+  });
+}
+
+export function useDeleteChatSession() {
+  return useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest("DELETE", `/api/chat-sessions/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/chat-sessions"] });
+    },
+  });
+}
+
+export function useCreateChatMessage() {
+  return useMutation({
+    mutationFn: async ({ sessionId, role, content }: { sessionId: string; role: 'user' | 'assistant'; content: string }) => {
+      const res = await apiRequest("POST", `/api/chat-sessions/${sessionId}/messages`, { role, content });
+      return res.json();
+    },
+  });
+}

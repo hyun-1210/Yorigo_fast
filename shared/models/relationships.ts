@@ -100,6 +100,29 @@ export const userProfiles = pgTable("user_profiles", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const chatMessageRoles = ['user', 'assistant'] as const;
+export type ChatMessageRole = typeof chatMessageRoles[number];
+
+export const coachChatSessions = pgTable("coach_chat_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  personId: varchar("person_id").references(() => people.id, { onDelete: "set null" }),
+  groupId: varchar("group_id").references(() => relationshipGroups.id, { onDelete: "set null" }),
+  preview: varchar("preview", { length: 100 }),
+  starred: boolean("starred").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const coachChatMessages = pgTable("coach_chat_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").notNull().references(() => coachChatSessions.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  role: varchar("role", { length: 20 }).$type<ChatMessageRole>().notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertRelationshipGroupSchema = createInsertSchema(relationshipGroups).omit({
   id: true,
   createdAt: true,
@@ -152,3 +175,20 @@ export type Notification = typeof notifications.$inferSelect;
 
 export type InsertUserProfile = z.infer<typeof insertUserProfileSchema>;
 export type UserProfile = typeof userProfiles.$inferSelect;
+
+export const insertCoachChatSessionSchema = createInsertSchema(coachChatSessions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCoachChatMessageSchema = createInsertSchema(coachChatMessages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertCoachChatSession = z.infer<typeof insertCoachChatSessionSchema>;
+export type CoachChatSession = typeof coachChatSessions.$inferSelect;
+
+export type InsertCoachChatMessage = z.infer<typeof insertCoachChatMessageSchema>;
+export type CoachChatMessage = typeof coachChatMessages.$inferSelect;

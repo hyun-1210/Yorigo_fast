@@ -634,6 +634,93 @@ ${responseGuidelines}
     }
   });
 
+  // ==================== Coach Chat Sessions ====================
+  app.get('/api/chat-sessions', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const sessions = await storage.getChatSessions(userId);
+      res.json(sessions);
+    } catch (error) {
+      console.error('Get chat sessions error:', error);
+      res.status(500).json({ error: 'Failed to get chat sessions' });
+    }
+  });
+
+  app.get('/api/chat-sessions/:sessionId', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const sessionId = req.params.sessionId as string;
+      const session = await storage.getChatSession(userId, sessionId);
+      if (!session) {
+        return res.status(404).json({ error: 'Session not found' });
+      }
+      const messages = await storage.getChatMessages(userId, sessionId);
+      res.json({ session, messages });
+    } catch (error) {
+      console.error('Get chat session error:', error);
+      res.status(500).json({ error: 'Failed to get chat session' });
+    }
+  });
+
+  app.post('/api/chat-sessions', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const session = await storage.createChatSession({ ...req.body, userId });
+      res.json(session);
+    } catch (error) {
+      console.error('Create chat session error:', error);
+      res.status(500).json({ error: 'Failed to create chat session' });
+    }
+  });
+
+  app.patch('/api/chat-sessions/:sessionId', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const sessionId = req.params.sessionId as string;
+      const session = await storage.updateChatSession(userId, sessionId, req.body);
+      if (!session) {
+        return res.status(404).json({ error: 'Session not found' });
+      }
+      res.json(session);
+    } catch (error) {
+      console.error('Update chat session error:', error);
+      res.status(500).json({ error: 'Failed to update chat session' });
+    }
+  });
+
+  app.delete('/api/chat-sessions/:sessionId', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const sessionId = req.params.sessionId as string;
+      const deleted = await storage.deleteChatSession(userId, sessionId);
+      if (!deleted) {
+        return res.status(404).json({ error: 'Session not found' });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete chat session error:', error);
+      res.status(500).json({ error: 'Failed to delete chat session' });
+    }
+  });
+
+  app.post('/api/chat-sessions/:sessionId/messages', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const sessionId = req.params.sessionId as string;
+      const { role, content } = req.body;
+      const message = await storage.createChatMessage({
+        sessionId,
+        userId,
+        role: role as 'user' | 'assistant',
+        content,
+      });
+      res.json(message);
+    } catch (error) {
+      console.error('Create chat message error:', error);
+      res.status(500).json({ error: 'Failed to create chat message' });
+    }
+  });
+
   // ==================== Person-Specific AI Coach ====================
   // This is a specialized endpoint for individual relationship coaching
   // with deep personalization based on person data
@@ -1092,25 +1179,171 @@ function generateDemoResponse(
   context: { groupTag?: string; personMention?: string; isGeneralQuery: boolean }
 ): string {
   if (context.groupTag === '가족' || input.includes('가족')) {
-    return '가족 관계 분석 결과입니다.\n\n내 가정 (87%): 아내, 아들과의 관계가 매우 좋아요!\n\n원가족 (65%): 형과의 관계가 55%로 조금 낮아요.\n\n💡 이번 주말에 가족 식사를 제안해보세요!';
+    return `💡 가족 관계 현황 분석
+
+🔍 전체 만족도: 74% (양호)
+• 내 가정: 87% - 아내, 아들과의 관계가 매우 좋아요!
+• 원가족: 65% - 형과의 관계가 55%로 개선이 필요해요
+• 확장가족: 72% - 장인어른, 장모님과 적정 거리 유지 중
+
+🎯 이번 주 추천 행동:
+• 형에게 짧은 안부 연락하기
+• 주말 가족 식사 제안하기
+• 부모님께 근황 전화드리기
+
+💬 "형, 요즘 어떻게 지내? 오랜만에 밥 한번 먹자!"
+
+⚡ 가족은 가장 가까우면서도 소홀하기 쉬운 관계예요. 작은 관심이 큰 변화를 만들어요!`;
   }
+  
   if (context.groupTag === '직장' || input.includes('직장')) {
-    return '직장 관계 분석 결과입니다.\n\n현직 (62%): 김부장님, 이대리와 양호해요.\n\n전직 (55%): 전 팀장님과 60일 이상 연락이 없어요.\n\n💡 "요즘 어떻게 지내세요?" 한마디로 시작해보세요.';
+    return `💡 직장 관계 현황 분석
+
+🔍 전체 만족도: 58% (보통)
+• 현직: 62% - 김부장님, 이대리와 양호한 관계
+• 전직: 55% - 전 팀장님과 60일 이상 연락 없음
+• 외부: 65% - 클라이언트 관계 관리 필요
+
+🎯 이번 주 추천 행동:
+• 이대리와 점심 함께하기
+• 전 팀장님께 근황 연락
+• 클라이언트 미팅 후 감사 메시지
+
+💬 "전 팀장님, 잘 지내시죠? 요즘 생각이 나서 연락드렸어요."
+
+⚡ 직장 관계도 인맥이에요. 퇴사 후에도 좋은 관계를 유지하면 언젠가 도움이 됩니다!`;
   }
+  
   if (context.groupTag === '연인' || input.includes('연인') || input.includes('수진')) {
-    return '연인 관계: 42% (주의 필요)\n마지막 연락: 21일 전\n\n⚠️ 관계가 멀어지고 있어요.\n\n💡 "요즘 어때? 네 생각이 나서 연락했어!"';
+    return `💡 연인 관계 긴급 분석
+
+🔍 현재 상태: 42% (🔴 주의 필요)
+• 마지막 연락: 21일 전
+• 관계 목표: 가깝게 지내기
+• 위험 신호: 소통 빈도 급감
+
+🎯 지금 당장 할 일:
+• 오늘 중으로 연락하기 (전화 추천)
+• 변명보다 솔직한 마음 전하기
+• 가까운 시일 내 만남 약속잡기
+
+💬 "수진아, 미안해. 요즘 정신없이 지내다 보니 연락을 못했어. 너 생각 많이 났어. 이번 주말에 꼭 보자!"
+
+⚡ 21일은 관계에서 매우 긴 시간이에요. 지금 바로 연락하세요!`;
   }
+  
   if (context.groupTag === '친구' || input.includes('친구')) {
-    return '친구 관계 분석 결과입니다.\n\n학창시절 (68%): 민수, 현우와 꾸준히 연락 중.\n\n취미 친구 (55%): 동호회 모임이 2달째 없어요.\n\n💡 이번 주에 모임을 잡아보세요!';
+    return `💡 친구 관계 현황 분석
+
+🔍 전체 만족도: 61% (보통)
+• 절친 (민수): 82% - 관계 아주 좋음!
+• 학교 친구 (지연): 65% - 12일 전 연락
+• 취미 친구 (현우): 48% - 러닝 크루 모임 필요
+
+🎯 이번 주 추천 행동:
+• 현우에게 러닝 약속 잡기
+• 민수 생일이 다음 주! 선물 준비
+• 지연이에게 안부 카톡
+
+💬 "현우야! 오랜만에 러닝 같이 할래? 이번 주말 어때?"
+
+⚡ 친구는 선택한 가족이에요. 바쁘더라도 시간을 내보세요!`;
   }
+  
   if (context.personMention === '엄마' || input.includes('엄마')) {
-    return '엄마와의 관계: 78% (양호)\n마지막 연락: 9일 전\n\n💡 짧은 안부 전화가 효과적이에요.\n\n"엄마, 요즘 어떻게 지내세요?"';
+    return `💡 엄마(ISFJ)와의 관계 분석
+
+🔍 현재 상태: 72% (양호)
+• 마지막 연락: 9일 전
+• 관계 목표: 가깝게 지내기
+• ISFJ 특성: 돌봄형, 안정 추구, 세심함
+
+🎯 ISFJ 엄마를 위한 맞춤 조언:
+• 건강과 일상에 대한 진심어린 질문하기
+• 감사와 인정의 말 자주 전하기
+• 어릴 적 추억 이야기 나누기
+
+💬 "엄마, 요즘 건강은 어때요? 엄마 손맛이 그리워서 전화했어요 😊"
+
+⚡ 주 1회 이상 통화하는 자녀의 관계 만족도가 35% 높아요!`;
   }
-  if (input.includes('전체') || input.includes('관계 현황')) {
-    return '전체 관계 현황입니다.\n\n• 가족: 74% (양호)\n• 직장: 58% (보통)\n• 연인: 42% (주의)\n• 친구: 61% (보통)\n\n가장 시급: 연인 관계예요.';
+  
+  if (input.includes('전체') || input.includes('관계 현황') || input.includes('어때')) {
+    return `💡 전체 관계 현황 리포트
+
+🔍 카테고리별 만족도:
+• 🏠 가족: 74% (양호)
+• 💼 직장: 58% (보통)
+• 💕 연인: 42% (🔴 주의)
+• 👥 친구: 61% (보통)
+• 🎓 멘토: 55% (보통)
+
+🎯 이번 주 우선순위:
+1. 🔴 수진 (연인) - 21일 연락 없음, 오늘 연락 필수!
+2. 🟠 형 - 14일 전, 이번 주 내 연락
+3. 🟡 엄마 - 9일 전, 주말 전화
+
+💬 가장 시급한 수진에게: "미안해, 네 생각 많이 했어. 이번 주에 꼭 보자!"
+
+⚡ 관계는 정원과 같아요. 매일 조금씩 가꾸면 풍성해집니다!`;
   }
-  if (input.includes('시간') || input.includes('우선순위')) {
-    return '이번 주 우선순위:\n\n🔴 긴급: 수진 (연인) - 21일 연락 없음\n🟡 이번 주: 아들 1:1 시간, 형 연락\n🟢 이번 달: 장인어른, 전 팀장님';
+  
+  if (input.includes('시간') || input.includes('우선순위') || input.includes('뭐부터')) {
+    return `💡 이번 주 관계 관리 우선순위
+
+🔴 긴급 (오늘-내일):
+• 수진 (연인) - 21일 연락 없음
+  → 지금 바로 전화하세요!
+
+🟠 중요 (이번 주):
+• 형 - 14일 전, 안부 연락
+• 아들 - 1:1 시간 최소 2시간
+
+🟡 권장 (이번 달):
+• 장인어른 - 30일 전
+• 전 팀장님 - 60일 전
+• 교수님 - 근황 공유
+
+🎯 시간 배분 추천:
+• 하루 10분: 가족 안부 (카톡/전화)
+• 주 2시간: 연인 데이트
+• 월 1회: 옛 인연 연락
+
+⚡ "바쁘다"는 핑계예요. 중요한 사람에게는 시간을 만드는 거예요!`;
   }
-  return '💡 이렇게 물어보세요:\n• #가족 관계가 어때?\n• @엄마한테 뭐라고 연락하지?\n• 전체 관계 현황 알려줘';
+  
+  if (input.includes('조언') || input.includes('팁') || input.includes('어떻게')) {
+    return `💡 관계 개선 핵심 팁
+
+🎯 오늘 바로 할 수 있는 것:
+• 가장 오래 연락 못한 사람에게 안부 문자
+• 고마운 사람에게 감사 표현
+• 오늘 하루 있었던 일 공유
+
+💬 범용 안부 메시지:
+"요즘 어떻게 지내? 갑자기 생각나서 연락했어 😊"
+
+📊 관계 유지의 골든 룰:
+• 연인: 매일 연락, 주 1회 만남
+• 가족: 주 1-2회 연락
+• 친구: 월 1-2회 연락
+• 직장: 분기 1회 근황
+
+⚡ 관계에 투자한 시간은 절대 낭비가 아니에요!`;
+  }
+  
+  return `💡 온기(ONGI) AI 코치입니다!
+
+🎯 이렇게 질문해보세요:
+• "#가족 관계가 어때?" - 가족 관계 분석
+• "@엄마한테 뭐라고 연락하지?" - 개인 맞춤 조언
+• "전체 관계 현황" - 종합 리포트
+• "이번 주 우선순위" - 시간 관리 조언
+
+💬 예시 질문:
+• "연인 관계가 걱정돼"
+• "직장 동료와 어떻게 지내면 좋을까?"
+• "오랫동안 연락 못한 친구한테 어떻게 연락하지?"
+
+⚡ 관계의 온도를 높이는 여정, 함께해요!`;
 }

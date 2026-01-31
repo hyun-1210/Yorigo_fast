@@ -3,52 +3,24 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Sparkles, User, Bot, AtSign, Users, UserCircle, Globe, ChevronUp, Hash, Heart, Briefcase, HeartHandshake, GraduationCap, History, X, Star, Clock, ChevronRight } from 'lucide-react';
 import { demoChat, mentionOptions, ChatMessage } from '@/lib/data';
 import { sendMessageToCoach } from '@/lib/coachApi';
+import { useChatSessions, useCreateChatSession, useUpdateChatSession, useCreateChatMessage, ChatSession as DBChatSession } from '@/hooks/useRelationships';
+import { queryClient } from '@/lib/queryClient';
 
-interface ChatSession {
+interface LocalChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+interface LocalChatSession {
   id: string;
   date: Date;
   preview: string;
   relatedPerson?: string;
   relatedGroup?: string;
-  messages: ChatMessage[];
+  messages: LocalChatMessage[];
   starred?: boolean;
 }
-
-const demoHistory: ChatSession[] = [
-  {
-    id: 'h1',
-    date: new Date('2026-01-30'),
-    preview: '엄마와의 관계 개선 방법',
-    relatedPerson: '엄마',
-    relatedGroup: '가족',
-    starred: true,
-    messages: [
-      { id: 'h1-1', role: 'user', content: '@엄마 요즘 연락을 자주 못했는데 어떻게 하면 좋을까?' },
-      { id: 'h1-2', role: 'assistant', content: '엄마와의 관계를 개선하려면 작은 것부터 시작해보세요. 오늘 짧은 안부 문자 하나 보내는 것은 어떨까요? "엄마 오늘 하루 어땠어요?"처럼 간단한 질문도 좋아요.' },
-    ],
-  },
-  {
-    id: 'h2',
-    date: new Date('2026-01-28'),
-    preview: '직장 동료와의 갈등 해결',
-    relatedGroup: '직장',
-    messages: [
-      { id: 'h2-1', role: 'user', content: '#직장 팀원과 의견 충돌이 있어서 힘들어' },
-      { id: 'h2-2', role: 'assistant', content: '직장에서의 갈등은 자연스러운 일이에요. 우선 상대방의 입장에서 생각해보고, 1:1로 대화할 시간을 마련해보세요.' },
-    ],
-  },
-  {
-    id: 'h3',
-    date: new Date('2026-01-25'),
-    preview: '수진이 생일 선물 추천',
-    relatedPerson: '수진',
-    relatedGroup: '연인',
-    messages: [
-      { id: 'h3-1', role: 'user', content: '@수진 생일이 다가오는데 선물 뭘 할까?' },
-      { id: 'h3-2', role: 'assistant', content: '수진님의 취미나 관심사를 생각해보세요. 물질적인 선물보다 함께하는 시간이나 경험을 선물하는 것도 좋아요. 예를 들어 좋아하는 레스토랑 예약이나 여행 계획은 어떨까요?' },
-    ],
-  },
-];
 
 const groupTags = [
   { id: 'family', name: '가족', icon: Heart, color: '#8B5CF6' },
@@ -59,7 +31,7 @@ const groupTags = [
 ];
 
 export default function Coach() {
-  const [messages, setMessages] = useState<ChatMessage[]>(demoChat);
+  const [messages, setMessages] = useState<LocalChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [showMentions, setShowMentions] = useState(false);
@@ -67,18 +39,46 @@ export default function Coach() {
   const [showGuide, setShowGuide] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [historyFilter, setHistoryFilter] = useState<'all' | 'starred'>('all');
-  const [chatHistory, setChatHistory] = useState<ChatSession[]>(demoHistory);
+  const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const toggleStar = (sessionId: string) => {
-    setChatHistory(prev => prev.map(session => 
-      session.id === sessionId ? { ...session, starred: !session.starred } : session
-    ));
+  const { data: apiSessions } = useChatSessions();
+  const createSession = useCreateChatSession();
+  const updateSession = useUpdateChatSession();
+  const createMessage = useCreateChatMessage();
+
+  const chatHistory: LocalChatSession[] = (apiSessions || []).map(s => ({
+    id: s.id,
+    date: s.createdAt ? new Date(s.createdAt) : new Date(),
+    preview: s.preview || '새 대화',
+    starred: s.starred || false,
+    messages: [],
+  }));
+
+  const toggleStar = async (sessionId: string) => {
+    const session = apiSessions?.find(s => s.id === sessionId);
+    if (session) {
+      await updateSession.mutateAsync({ id: sessionId, data: { starred: !session.starred } });
+    }
   };
 
-  const loadSession = (session: ChatSession) => {
-    setMessages(session.messages);
+  const loadSession = async (session: LocalChatSession) => {
+    try {
+      const res = await fetch(`/api/chat-sessions/${session.id}`);
+      if (res.ok) {
+        const data = await res.json();
+        const loadedMessages: LocalChatMessage[] = data.messages.map((m: any) => ({
+          id: m.id,
+          role: m.role,
+          content: m.content,
+        }));
+        setMessages(loadedMessages);
+        setCurrentSessionId(session.id);
+      }
+    } catch (error) {
+      console.error('Failed to load session:', error);
+    }
     setShowHistory(false);
   };
 
@@ -111,7 +111,7 @@ export default function Coach() {
   const handleSend = async () => {
     if (!input.trim()) return;
 
-    const userMessage: ChatMessage = {
+    const userMessage: LocalChatMessage = {
       id: `user-${Date.now()}`,
       role: 'user',
       content: input,
@@ -124,15 +124,43 @@ export default function Coach() {
     setShowGuide(false);
 
     try {
-      const response = await sendMessageToCoach(currentInput, messages);
-      const aiResponse: ChatMessage = {
+      let sessionId: string = currentSessionId || '';
+      
+      if (!currentSessionId) {
+        const preview = currentInput.slice(0, 50) + (currentInput.length > 50 ? '...' : '');
+        const newSession = await createSession.mutateAsync({ preview });
+        sessionId = newSession.id;
+        setCurrentSessionId(sessionId);
+      }
+      
+      await createMessage.mutateAsync({
+        sessionId,
+        role: 'user',
+        content: currentInput,
+      });
+
+      const response = await sendMessageToCoach(currentInput, messages.map(m => ({ 
+        id: m.id, 
+        role: m.role, 
+        content: m.content 
+      })));
+      
+      const aiResponse: LocalChatMessage = {
         id: `ai-${Date.now()}`,
         role: 'assistant',
         content: response,
       };
       setMessages(prev => [...prev, aiResponse]);
+      
+      await createMessage.mutateAsync({
+        sessionId,
+        role: 'assistant',
+        content: response,
+      });
+      
+      queryClient.invalidateQueries({ queryKey: ["/api/chat-sessions"] });
     } catch (error) {
-      const errorMessage: ChatMessage = {
+      const errorMessage: LocalChatMessage = {
         id: `ai-${Date.now()}`,
         role: 'assistant',
         content: '죄송해요, 잠시 문제가 생겼어요. 다시 시도해주세요.',
