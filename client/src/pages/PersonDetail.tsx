@@ -196,12 +196,39 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
               </div>
             </motion.div>
             
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <h1 className="text-lg font-bold text-foreground tracking-tight">{person.name}</h1>
-                <span className="text-[10px] px-1.5 py-0.5 rounded-md text-foreground/50" style={{ background: `${color}10` }}>{subCategory}</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded-md text-foreground/50 shrink-0" style={{ background: `${color}10` }}>{subCategory}</span>
               </div>
-              <div className="flex items-center gap-2 mt-1">
+              
+              {person.mbti && (
+                <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                  {person.mbti.userInput && (
+                    <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md" style={{ background: `${color}10` }}>
+                      <User className="w-2.5 h-2.5" style={{ color }} />
+                      <span className="text-[9px] font-semibold" style={{ color }}>{person.mbti.userInput}</span>
+                    </div>
+                  )}
+                  {person.mbti.claimed && (
+                    <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md" style={{ background: 'rgba(236,72,153,0.1)' }}>
+                      <MessageCircle className="w-2.5 h-2.5 text-pink-500" />
+                      <span className="text-[9px] font-semibold text-pink-500">{person.mbti.claimed}</span>
+                    </div>
+                  )}
+                  {person.mbti.aiAnalyzed && (
+                    <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md" style={{ background: `linear-gradient(135deg, ${color}15 0%, ${color}10 100%)` }}>
+                      <Cpu className="w-2.5 h-2.5" style={{ color }} />
+                      <span className="text-[9px] font-semibold" style={{ color }}>{person.mbti.aiAnalyzed}</span>
+                      {person.mbti.aiConfidence && (
+                        <span className="text-[8px] text-foreground/40">{person.mbti.aiConfidence}%</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="flex items-center gap-2 mt-1.5">
                 <div 
                   className="flex items-center gap-1 px-2 py-0.5 rounded-md"
                   style={{ background: `${color}12` }}
@@ -427,104 +454,6 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
                   })}
                 </div>
               </div>
-
-              {person.mbti && (
-                <div 
-                  className="p-3 rounded-xl"
-                  style={{ 
-                    background: 'rgba(255,255,255,0.8)',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
-                    border: '1px solid rgba(0,0,0,0.04)',
-                  }}
-                >
-                  <div className="flex items-center justify-between mb-2.5">
-                    <div className="flex items-center gap-1.5">
-                      <Brain className="w-3.5 h-3.5" style={{ color }} />
-                      <span className="text-[11px] font-semibold text-foreground/50">MBTI 성격 유형</span>
-                    </div>
-                    <Edit2 className="w-3 h-3 text-foreground/25" />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    {person.mbti.userInput && (
-                      <div className="flex items-center justify-between p-2 rounded-lg" style={{ background: 'rgba(0,0,0,0.02)' }}>
-                        <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: `${color}15` }}>
-                            <User className="w-3 h-3" style={{ color }} />
-                          </div>
-                          <span className="text-[10px] text-foreground/60">내가 입력</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[11px] font-bold" style={{ color: mbtiDescriptions[person.mbti.userInput]?.color || color }}>
-                            {person.mbti.userInput}
-                          </span>
-                          <span className="text-[9px] text-foreground/40">{mbtiDescriptions[person.mbti.userInput]?.label}</span>
-                        </div>
-                      </div>
-                    )}
-
-                    {person.mbti.claimed && (
-                      <div className="flex items-center justify-between p-2 rounded-lg" style={{ background: 'rgba(0,0,0,0.02)' }}>
-                        <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: 'rgba(236,72,153,0.1)' }}>
-                            <MessageCircle className="w-3 h-3 text-pink-500" />
-                          </div>
-                          <span className="text-[10px] text-foreground/60">{person.name}님 주장</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[11px] font-bold" style={{ color: mbtiDescriptions[person.mbti.claimed]?.color || '#EC4899' }}>
-                            {person.mbti.claimed}
-                          </span>
-                          <span className="text-[9px] text-foreground/40">{mbtiDescriptions[person.mbti.claimed]?.label}</span>
-                        </div>
-                      </div>
-                    )}
-
-                    {person.mbti.aiAnalyzed && (
-                      <div 
-                        className="flex items-center justify-between p-2 rounded-lg"
-                        style={{ 
-                          background: `linear-gradient(135deg, ${color}08 0%, ${color}04 100%)`,
-                          border: `1px solid ${color}12`,
-                        }}
-                      >
-                        <div className="flex items-center gap-2">
-                          <div 
-                            className="w-6 h-6 rounded-md flex items-center justify-center"
-                            style={{ background: `linear-gradient(135deg, ${color} 0%, ${color}cc 100%)` }}
-                          >
-                            <Cpu className="w-3 h-3 text-white" />
-                          </div>
-                          <span className="text-[10px] text-foreground/60">AI 분석</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[11px] font-bold" style={{ color: mbtiDescriptions[person.mbti.aiAnalyzed]?.color || color }}>
-                            {person.mbti.aiAnalyzed}
-                          </span>
-                          {person.mbti.aiConfidence && (
-                            <span className="text-[8px] px-1 py-0.5 rounded font-medium" style={{ background: `${color}15`, color }}>
-                              {person.mbti.aiConfidence}%
-                            </span>
-                          )}
-                          <span className="text-[9px] text-foreground/40">{mbtiDescriptions[person.mbti.aiAnalyzed]?.label}</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {person.mbti.userInput !== person.mbti.claimed && person.mbti.claimed && (
-                    <div 
-                      className="mt-3 p-2.5 rounded-lg flex items-start gap-2"
-                      style={{ background: 'rgba(251,191,36,0.08)' }}
-                    >
-                      <Lightbulb className="w-3.5 h-3.5 text-amber-500 mt-0.5 shrink-0" />
-                      <p className="text-[11px] text-amber-700/80 leading-relaxed">
-                        본인이 주장하는 MBTI와 다르게 보이시나요? 대화를 통해 AI가 더 정확히 분석해드릴게요.
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
 
               <div 
                 className="p-3 rounded-xl"
