@@ -147,10 +147,14 @@ export default function People({ onSelectPerson, groups: apiGroups }: PeopleProp
             </div>
 
             <motion.button 
-              className="px-2.5 py-1.5 rounded-lg flex items-center gap-1"
+              className="px-3 py-1.5 rounded-xl flex items-center gap-1.5 backdrop-blur-md"
               style={{ 
-                background: 'linear-gradient(135deg, rgba(139,92,246,0.15) 0%, rgba(167,139,250,0.2) 100%)',
-                border: '1px solid rgba(139,92,246,0.25)',
+                background: 'linear-gradient(135deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.3) 100%)',
+                border: '1px solid rgba(255,255,255,0.5)',
+                boxShadow: '0 4px 16px rgba(139,92,246,0.15), inset 0 1px 1px rgba(255,255,255,0.8)',
+              }}
+              whileHover={{ 
+                boxShadow: '0 6px 20px rgba(139,92,246,0.25), inset 0 1px 1px rgba(255,255,255,0.9)',
               }}
               whileTap={{ scale: 0.95 }}
               onClick={(e) => {
@@ -160,7 +164,7 @@ export default function People({ onSelectPerson, groups: apiGroups }: PeopleProp
               data-testid={`coaching-${person.id}`}
             >
               <Zap className="w-3.5 h-3.5 text-violet-500" />
-              <span className="text-[10px] font-semibold text-violet-600">코칭</span>
+              <span className="text-[10px] font-bold text-violet-600">코칭</span>
             </motion.button>
           </div>
         </motion.div>
