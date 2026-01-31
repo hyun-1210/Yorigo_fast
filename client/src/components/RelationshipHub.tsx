@@ -63,7 +63,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
         animate={{ opacity: 1 }}
         transition={{ duration: 0.4 }}
       >
-        <h2 className="text-[15px] font-semibold text-foreground">관계 현황</h2>
+        <h2 className="text-[15px] font-semibold text-foreground">관계 만족도</h2>
         <AnimatePresence mode="wait">
           {selectedGroup && selectedGroupData ? (
             <motion.div
@@ -269,16 +269,28 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.4, delay: 0.6 + index * 0.05 }}
               >
-                <motion.span
-                  className="text-[12px] font-bold whitespace-nowrap cursor-pointer"
-                  style={{
-                    color: isActive ? colors.fill : 'rgba(0,0,0,0.7)',
-                  }}
+                <motion.div
+                  className="flex flex-col items-center cursor-pointer"
                   animate={{ scale: isActive ? 1.1 : 1 }}
                   transition={{ duration: 0.2 }}
                 >
-                  {point.group.name}
-                </motion.span>
+                  <span
+                    className="text-[12px] font-bold whitespace-nowrap"
+                    style={{
+                      color: isActive ? colors.fill : 'rgba(0,0,0,0.75)',
+                    }}
+                  >
+                    {point.group.name}
+                  </span>
+                  <span
+                    className="text-[10px] font-semibold whitespace-nowrap"
+                    style={{
+                      color: isActive ? colors.fill : 'rgba(0,0,0,0.5)',
+                    }}
+                  >
+                    {point.group.satisfaction}%
+                  </span>
+                </motion.div>
               </motion.button>
             );
           })}
