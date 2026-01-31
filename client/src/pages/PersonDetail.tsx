@@ -268,10 +268,10 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
 
             <div className="flex gap-2 mt-4">
               {[
-                { icon: Phone, label: '전화', bg: '#22C55E', action: 'call' },
-                { icon: MessageCircle, label: '메시지', bg: '#3B82F6', action: 'message' },
-                { icon: Calendar, label: '일정', bg: '#F59E0B', action: 'schedule' },
-                { icon: Gift, label: '선물', bg: '#EC4899', action: 'gift' },
+                { icon: Phone, label: '전화', bg: '#8B5CF6', action: 'call' },
+                { icon: MessageCircle, label: '메시지', bg: '#8B5CF6', action: 'message' },
+                { icon: Calendar, label: '일정', bg: '#8B5CF6', action: 'schedule' },
+                { icon: Gift, label: '선물', bg: '#8B5CF6', action: 'gift' },
               ].map((item) => (
                 <motion.button
                   key={item.label}
