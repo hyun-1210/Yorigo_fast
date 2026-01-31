@@ -49,8 +49,8 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
       angle,
       x: centerX + Math.cos(angle) * pointRadius,
       y: centerY + Math.sin(angle) * pointRadius,
-      labelX: centerX + Math.cos(angle) * (maxRadius + 28),
-      labelY: centerY + Math.sin(angle) * (maxRadius + 28),
+      labelX: centerX + Math.cos(angle) * maxRadius,
+      labelY: centerY + Math.sin(angle) * maxRadius,
     };
   });
 
