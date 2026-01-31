@@ -1,8 +1,18 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, ChevronDown, TrendingUp, TrendingDown, Minus, Users, Zap, Heart, Plus, X, Lightbulb, Target, BookOpen, Sparkles, Home, Briefcase, GraduationCap, Globe, Clock, HeartHandshake, type LucideIcon } from 'lucide-react';
+import { ChevronRight, ChevronDown, TrendingUp, TrendingDown, Minus, Users, Zap, Heart, Plus, X, Lightbulb, Target, BookOpen, Sparkles, Home, Briefcase, GraduationCap, Globe, Clock, HeartHandshake, Calendar, Cake, PartyPopper, Bell, Repeat, type LucideIcon } from 'lucide-react';
 import { relationshipGroups as staticRelationshipGroups, relationshipGoalLabels } from '@/lib/data';
 import type { RelationshipGroup, SubCategory, Person, RelationshipGoal } from '@/lib/data';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
+
+const eventTypeConfig = {
+  birthday: { label: '생일', icon: Cake, color: '#EC4899' },
+  anniversary: { label: '기념일', icon: Heart, color: '#EF4444' },
+  meeting: { label: '약속', icon: Users, color: '#3B82F6' },
+  reminder: { label: '알림', icon: Bell, color: '#F59E0B' },
+  custom: { label: '기타', icon: PartyPopper, color: '#8B5CF6' },
+};
 
 // Map group names/ids to distinct icons
 const groupIconMap: Record<string, LucideIcon> = {
@@ -58,6 +68,57 @@ export default function People({ onSelectPerson, groups: apiGroups }: PeopleProp
   const [newCategoryName, setNewCategoryName] = useState('');
   const [selectedColor, setSelectedColor] = useState(colorOptions[0]);
   const [selectedPerson, setSelectedPerson] = useState<{ person: Person; color: string } | null>(null);
+  
+  // Event creation state
+  const [showEventModal, setShowEventModal] = useState(false);
+  const [eventForm, setEventForm] = useState({
+    type: 'meeting' as string,
+    title: '',
+    date: '',
+    note: '',
+    isRecurring: false,
+  });
+  
+  const queryClient = useQueryClient();
+  
+  const createEventMutation = useMutation({
+    mutationFn: async (data: { personId: string; type: string; title: string; date: string; note: string; isRecurring: boolean }) => {
+      return apiRequest('/api/events', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/events'] });
+      setShowEventModal(false);
+      setEventForm({ type: 'meeting', title: '', date: '', note: '', isRecurring: false });
+    },
+  });
+  
+  const openEventModal = () => {
+    if (selectedPerson) {
+      setEventForm({
+        type: 'meeting',
+        title: `${selectedPerson.person.name} 약속`,
+        date: '',
+        note: '',
+        isRecurring: false,
+      });
+      setShowEventModal(true);
+    }
+  };
+  
+  const handleCreateEvent = () => {
+    if (!selectedPerson || !eventForm.title || !eventForm.date) return;
+    createEventMutation.mutate({
+      personId: selectedPerson.person.id,
+      type: eventForm.type,
+      title: eventForm.title,
+      date: eventForm.date,
+      note: eventForm.note,
+      isRecurring: eventForm.isRecurring,
+    });
+  };
 
   const toggleExpand = (groupId: string) => {
     setExpandedGroups(prev => {
@@ -681,19 +742,210 @@ export default function People({ onSelectPerson, groups: apiGroups }: PeopleProp
                   </motion.div>
                 )}
 
+                <div className="flex gap-2 mt-2">
+                  <motion.button
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 }}
+                    onClick={openEventModal}
+                    className="flex-1 py-3.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
+                    style={{
+                      background: 'rgba(139,92,246,0.1)',
+                      color: '#8B5CF6',
+                      border: '1.5px solid rgba(139,92,246,0.2)',
+                    }}
+                    whileTap={{ scale: 0.98 }}
+                    data-testid="add-event-button"
+                  >
+                    <Calendar className="w-4 h-4" />
+                    일정 추가
+                  </motion.button>
+                  <motion.button
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.35 }}
+                    className="flex-1 py-3.5 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2"
+                    style={{
+                      background: `linear-gradient(135deg, ${selectedPerson.color} 0%, ${selectedPerson.color}cc 100%)`,
+                      boxShadow: `0 4px 16px ${selectedPerson.color}40`,
+                    }}
+                    whileTap={{ scale: 0.98 }}
+                    data-testid="start-coaching-button"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    AI 코칭
+                  </motion.button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Event Creation Modal */}
+      <AnimatePresence>
+        {showEventModal && selectedPerson && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[60] flex items-center justify-center px-4"
+            onClick={() => setShowEventModal(false)}
+          >
+            <div 
+              className="absolute inset-0"
+              style={{ background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(8px)' }}
+            />
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-[340px] rounded-2xl overflow-hidden"
+              style={{
+                background: 'linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.95) 100%)',
+                backdropFilter: 'blur(20px)',
+              }}
+            >
+              <div className="p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-5 h-5 text-violet-500" />
+                    <h3 className="font-bold text-foreground">{selectedPerson.person.name}님과 일정</h3>
+                  </div>
+                  <button
+                    onClick={() => setShowEventModal(false)}
+                    className="w-7 h-7 rounded-full flex items-center justify-center"
+                    style={{ background: 'rgba(0,0,0,0.05)' }}
+                    data-testid="close-event-modal"
+                  >
+                    <X className="w-4 h-4 text-foreground/50" />
+                  </button>
+                </div>
+
+                {/* Event Type */}
+                <div className="mb-4">
+                  <label className="text-[11px] font-medium text-foreground/50 mb-2 block">일정 유형</label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {Object.entries(eventTypeConfig).map(([type, config]) => {
+                      const isSelected = eventForm.type === type;
+                      const TypeIcon = config.icon;
+                      return (
+                        <button
+                          key={type}
+                          onClick={() => {
+                            setEventForm(prev => ({ 
+                              ...prev, 
+                              type,
+                              title: `${selectedPerson.person.name} ${config.label}`,
+                              isRecurring: type === 'birthday' || type === 'anniversary',
+                            }));
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition-all"
+                          style={{
+                            background: isSelected ? `${config.color}15` : 'rgba(0,0,0,0.03)',
+                            border: `1.5px solid ${isSelected ? config.color : 'transparent'}`,
+                          }}
+                          data-testid={`event-type-${type}`}
+                        >
+                          <TypeIcon className="w-3.5 h-3.5" style={{ color: isSelected ? config.color : '#9CA3AF' }} />
+                          <span className="text-[10px] font-medium" style={{ color: isSelected ? config.color : '#6B7280' }}>
+                            {config.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Title */}
+                <div className="mb-3">
+                  <label className="text-[11px] font-medium text-foreground/50 mb-1.5 block">제목</label>
+                  <input
+                    type="text"
+                    value={eventForm.title}
+                    onChange={(e) => setEventForm(prev => ({ ...prev, title: e.target.value }))}
+                    className="w-full px-3 py-2.5 rounded-xl text-[13px] text-foreground"
+                    style={{ border: '1.5px solid rgba(0,0,0,0.08)', outline: 'none', background: 'transparent' }}
+                    data-testid="event-title-input"
+                  />
+                </div>
+
+                {/* Date */}
+                <div className="mb-3">
+                  <label className="text-[11px] font-medium text-foreground/50 mb-1.5 block">날짜</label>
+                  <input
+                    type="date"
+                    value={eventForm.date}
+                    onChange={(e) => setEventForm(prev => ({ ...prev, date: e.target.value }))}
+                    className="w-full px-3 py-2.5 rounded-xl text-[13px] text-foreground"
+                    style={{ border: '1.5px solid rgba(0,0,0,0.08)', outline: 'none', background: 'transparent' }}
+                    data-testid="event-date-input"
+                  />
+                </div>
+
+                {/* Recurring Toggle */}
+                <div className="mb-3">
+                  <button
+                    onClick={() => setEventForm(prev => ({ ...prev, isRecurring: !prev.isRecurring }))}
+                    className="w-full px-3 py-2.5 rounded-xl flex items-center justify-between"
+                    style={{ 
+                      border: `1.5px solid ${eventForm.isRecurring ? 'rgba(139,92,246,0.3)' : 'rgba(0,0,0,0.08)'}`,
+                      background: eventForm.isRecurring ? 'rgba(139,92,246,0.05)' : 'transparent',
+                    }}
+                    data-testid="event-recurring-toggle"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Repeat className="w-4 h-4" style={{ color: eventForm.isRecurring ? '#8B5CF6' : '#9CA3AF' }} />
+                      <span className="text-[12px] font-medium" style={{ color: eventForm.isRecurring ? '#8B5CF6' : '#6B7280' }}>
+                        매년 반복
+                      </span>
+                    </div>
+                    <div 
+                      className="w-10 h-5 rounded-full p-0.5 transition-colors"
+                      style={{ background: eventForm.isRecurring ? '#8B5CF6' : 'rgba(0,0,0,0.1)' }}
+                    >
+                      <motion.div
+                        className="w-4 h-4 rounded-full bg-white shadow"
+                        animate={{ x: eventForm.isRecurring ? 20 : 0 }}
+                        transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                      />
+                    </div>
+                  </button>
+                  {eventForm.isRecurring && (
+                    <p className="text-[10px] text-violet-500 mt-1.5 pl-1">
+                      이 일정은 매년 같은 날짜에 반복됩니다
+                    </p>
+                  )}
+                </div>
+
+                {/* Note */}
+                <div className="mb-4">
+                  <label className="text-[11px] font-medium text-foreground/50 mb-1.5 block">메모 (선택)</label>
+                  <textarea
+                    value={eventForm.note}
+                    onChange={(e) => setEventForm(prev => ({ ...prev, note: e.target.value }))}
+                    placeholder="추가 메모..."
+                    rows={2}
+                    className="w-full px-3 py-2.5 rounded-xl text-[13px] text-foreground resize-none"
+                    style={{ border: '1.5px solid rgba(0,0,0,0.08)', outline: 'none', background: 'transparent' }}
+                    data-testid="event-note-input"
+                  />
+                </div>
+
+                {/* Submit */}
                 <motion.button
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
-                  className="w-full py-3.5 rounded-xl text-sm font-semibold text-white mt-2"
-                  style={{
-                    background: `linear-gradient(135deg, ${selectedPerson.color} 0%, ${selectedPerson.color}cc 100%)`,
-                    boxShadow: `0 4px 16px ${selectedPerson.color}40`,
-                  }}
                   whileTap={{ scale: 0.98 }}
-                  data-testid="start-coaching-button"
+                  onClick={handleCreateEvent}
+                  disabled={!eventForm.title || !eventForm.date || createEventMutation.isPending}
+                  className="w-full py-3 rounded-xl font-semibold text-[13px] text-white disabled:opacity-50"
+                  style={{
+                    background: 'linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%)',
+                    boxShadow: '0 4px 16px rgba(139,92,246,0.3)',
+                  }}
+                  data-testid="submit-event-button"
                 >
-                  AI 코치와 상담하기
+                  {createEventMutation.isPending ? '추가 중...' : '일정 추가하기'}
                 </motion.button>
               </div>
             </motion.div>

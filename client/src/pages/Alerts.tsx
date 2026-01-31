@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, Mail, Heart, BookOpen, BarChart3, Gift, Check, ChevronRight, AlertTriangle, Clock, Sparkles, X, Calendar, MessageSquare, TrendingUp, User, CalendarDays, Cake, PartyPopper, Users, Briefcase, HeartHandshake, GraduationCap, Globe, Archive, LayoutDashboard, Plus } from 'lucide-react';
+import { Bell, Mail, Heart, BookOpen, BarChart3, Gift, Check, ChevronRight, AlertTriangle, Clock, Sparkles, X, Calendar, MessageSquare, TrendingUp, User, CalendarDays, Cake, PartyPopper, Users, Briefcase, HeartHandshake, GraduationCap, Globe, Archive, LayoutDashboard, Plus, Repeat } from 'lucide-react';
 import { notifications as staticNotifications, relationshipGroups as staticRelationshipGroups, upcomingEvents as staticUpcomingEvents } from '@/lib/data';
 import type { Notification, RelationshipGroup, UpcomingEvent } from '@/lib/data';
 import { useLocation } from 'wouter';
@@ -115,6 +115,7 @@ export default function Alerts({ initialTab = 'overview' }: AlertsProps) {
     title: '',
     date: '',
     note: '',
+    isRecurring: false,
   });
   
   const queryClient = useQueryClient();
@@ -125,7 +126,7 @@ export default function Alerts({ initialTab = 'overview' }: AlertsProps) {
 
   // Create event mutation
   const createEventMutation = useMutation({
-    mutationFn: async (eventData: { type: string; personId: string; title: string; date: string; note: string }) => {
+    mutationFn: async (eventData: { type: string; personId: string; title: string; date: string; note: string; isRecurring: boolean }) => {
       return apiRequest('/api/events', {
         method: 'POST',
         body: JSON.stringify({
@@ -134,14 +135,14 @@ export default function Alerts({ initialTab = 'overview' }: AlertsProps) {
           title: eventData.title,
           date: eventData.date,
           note: eventData.note || null,
-          isRecurring: eventData.type === 'birthday' || eventData.type === 'anniversary',
+          isRecurring: eventData.isRecurring,
         }),
       });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/events'] });
       setShowAddEventModal(false);
-      setNewEvent({ type: 'meeting', personId: '', title: '', date: '', note: '' });
+      setNewEvent({ type: 'meeting', personId: '', title: '', date: '', note: '', isRecurring: false });
     },
   });
 
@@ -967,7 +968,11 @@ export default function Alerts({ initialTab = 'overview' }: AlertsProps) {
                       return (
                         <button
                           key={type}
-                          onClick={() => setNewEvent(prev => ({ ...prev, type }))}
+                          onClick={() => setNewEvent(prev => ({ 
+                            ...prev, 
+                            type,
+                            isRecurring: type === 'birthday' || type === 'anniversary',
+                          }))}
                           className="px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all"
                           style={{
                             background: isSelected ? `${eventTypeColors[type]}15` : 'rgba(0,0,0,0.03)',
@@ -1050,6 +1055,41 @@ export default function Alerts({ initialTab = 'overview' }: AlertsProps) {
                     }}
                     data-testid="input-date"
                   />
+                </div>
+
+                {/* Recurring Toggle */}
+                <div className="mb-4">
+                  <button
+                    onClick={() => setNewEvent(prev => ({ ...prev, isRecurring: !prev.isRecurring }))}
+                    className="w-full px-4 py-3 rounded-xl flex items-center justify-between"
+                    style={{ 
+                      border: `1.5px solid ${newEvent.isRecurring ? 'rgba(139,92,246,0.3)' : 'rgba(0,0,0,0.08)'}`,
+                      background: newEvent.isRecurring ? 'rgba(139,92,246,0.05)' : 'transparent',
+                    }}
+                    data-testid="toggle-recurring"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Repeat className="w-4 h-4" style={{ color: newEvent.isRecurring ? '#8B5CF6' : '#9CA3AF' }} />
+                      <span className="text-[12px] font-medium" style={{ color: newEvent.isRecurring ? '#8B5CF6' : '#6B7280' }}>
+                        매년 반복
+                      </span>
+                    </div>
+                    <div 
+                      className="w-10 h-5 rounded-full p-0.5 transition-colors"
+                      style={{ background: newEvent.isRecurring ? '#8B5CF6' : 'rgba(0,0,0,0.1)' }}
+                    >
+                      <motion.div
+                        className="w-4 h-4 rounded-full bg-white shadow"
+                        animate={{ x: newEvent.isRecurring ? 20 : 0 }}
+                        transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                      />
+                    </div>
+                  </button>
+                  {newEvent.isRecurring && (
+                    <p className="text-[10px] text-violet-500 mt-1.5 pl-1">
+                      생일, 기념일 등 매년 반복되는 일정에 적합해요
+                    </p>
+                  )}
                 </div>
 
                 {/* Note */}
