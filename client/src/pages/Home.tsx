@@ -4,6 +4,12 @@ import NotificationCarousel from '@/components/NotificationCarousel';
 import ChatInput from '@/components/ChatInput';
 import { TabType } from '@/components/MobileLayout';
 
+interface CategorySettings {
+  goal: string;
+  satisfaction: number;
+  importance?: number;
+}
+
 interface HomeProps {
   onNavigate: (tab: TabType) => void;
 }
@@ -11,14 +17,29 @@ interface HomeProps {
 export default function Home({ onNavigate }: HomeProps) {
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [categorySettings, setCategorySettings] = useState<Record<string, CategorySettings>>({});
 
   useEffect(() => {
-    const stored = localStorage.getItem('selected_categories');
-    if (stored) {
+    // Load selected categories
+    const storedCategories = localStorage.getItem('selected_categories');
+    if (storedCategories) {
       try {
-        const parsed = JSON.parse(stored);
+        const parsed = JSON.parse(storedCategories);
         if (Array.isArray(parsed) && parsed.length > 0) {
           setSelectedCategories(parsed);
+        }
+      } catch (e) {
+        // Use default if parsing fails
+      }
+    }
+    
+    // Load category settings (goal and satisfaction)
+    const storedSettings = localStorage.getItem('category_settings');
+    if (storedSettings) {
+      try {
+        const parsed = JSON.parse(storedSettings);
+        if (parsed && typeof parsed === 'object') {
+          setCategorySettings(parsed);
         }
       } catch (e) {
         // Use default if parsing fails
@@ -33,6 +54,7 @@ export default function Home({ onNavigate }: HomeProps) {
           selectedGroup={selectedGroup}
           onSelectGroup={setSelectedGroup}
           selectedCategories={selectedCategories}
+          categorySettings={categorySettings}
         />
       </div>
 

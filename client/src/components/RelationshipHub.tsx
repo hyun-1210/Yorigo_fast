@@ -2,10 +2,17 @@ import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { relationshipGroups as allRelationshipGroups } from '@/lib/data';
 
+interface CategorySettings {
+  goal: string;
+  satisfaction: number;
+  importance?: number;
+}
+
 interface RelationshipHubProps {
   selectedGroup: string | null;
   onSelectGroup: (groupId: string | null) => void;
   selectedCategories?: string[];
+  categorySettings?: Record<string, CategorySettings>;
 }
 
 const summaryMessages = [
@@ -25,21 +32,33 @@ const getNodeColor = (color: string) => {
   };
 };
 
-export default function RelationshipHub({ selectedGroup, onSelectGroup, selectedCategories }: RelationshipHubProps) {
+export default function RelationshipHub({ selectedGroup, onSelectGroup, selectedCategories, categorySettings }: RelationshipHubProps) {
   const [hoveredGroup, setHoveredGroup] = useState<string | null>(null);
   const [messageIndex, setMessageIndex] = useState(0);
   
-  // Filter groups based on selected categories from onboarding
+  // Filter groups based on selected categories from onboarding and apply user's satisfaction values
   const relationshipGroups = useMemo(() => {
-    if (!selectedCategories || selectedCategories.length === 0) {
-      return allRelationshipGroups;
+    let groups = allRelationshipGroups;
+    
+    if (selectedCategories && selectedCategories.length > 0) {
+      groups = allRelationshipGroups.filter(g => selectedCategories.includes(g.id));
     }
-    return allRelationshipGroups.filter(g => selectedCategories.includes(g.id));
-  }, [selectedCategories]);
+    
+    // Override satisfaction with user's settings if available
+    if (categorySettings) {
+      groups = groups.map(g => ({
+        ...g,
+        satisfaction: categorySettings[g.id]?.satisfaction || g.satisfaction,
+      }));
+    }
+    
+    return groups;
+  }, [selectedCategories, categorySettings]);
   
   const totalScore = useMemo(() => {
-    const weightedSum = relationshipGroups.reduce((sum, g) => sum + (g.satisfaction * g.percent / 100), 0);
-    return Math.round(weightedSum);
+    if (relationshipGroups.length === 0) return 0;
+    const avgSatisfaction = relationshipGroups.reduce((sum, g) => sum + g.satisfaction, 0) / relationshipGroups.length;
+    return Math.round(avgSatisfaction);
   }, [relationshipGroups]);
 
   useEffect(() => {

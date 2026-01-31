@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, ArrowLeft, Check, Heart, Briefcase, HeartHandshake, Users, GraduationCap, Globe, Archive, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Check, Heart, Briefcase, HeartHandshake, Users, GraduationCap, Globe, Archive, Sparkles, Target, TrendingUp } from 'lucide-react';
 
 interface OnboardingProps {
   onComplete: () => void;
@@ -17,22 +17,39 @@ const categories = [
   { id: 'archive', name: '보관', icon: Archive, color: '#6B7280', desc: '연락 뜸한 관계' },
 ];
 
-const goals = [
-  { id: 'family_time', text: '가족과 더 많은 시간 보내기', category: 'family' },
-  { id: 'networking', text: '직장 네트워크 넓히기', category: 'work' },
-  { id: 'lover_care', text: '연인과 관계 개선하기', category: 'lover' },
-  { id: 'friend_maintain', text: '오래된 친구들과 연락 유지', category: 'friend' },
-  { id: 'mentor_connect', text: '멘토에게 정기적으로 연락', category: 'mentor' },
-  { id: 'balance', text: '관계에 균형있게 시간 투자', category: 'all' },
+const goalOptions = [
+  { id: 'minimal', label: '가끔 안부', desc: '명절/생일에 인사하면 OK', emoji: '👋' },
+  { id: 'casual', label: '편하게 연락', desc: '한 달에 한 번 연락', emoji: '💬' },
+  { id: 'regular', label: '정기적 만남', desc: '2주에 한 번 만남/통화', emoji: '📅' },
+  { id: 'close', label: '친밀한 관계', desc: '일주일에 한 번 이상', emoji: '💕' },
+  { id: 'priority', label: '최우선 관계', desc: '매일 소통하는 사이', emoji: '⭐' },
 ];
+
+const satisfactionLevels = [
+  { value: 20, label: '매우 불만족', color: '#EF4444' },
+  { value: 40, label: '불만족', color: '#F97316' },
+  { value: 60, label: '보통', color: '#EAB308' },
+  { value: 80, label: '만족', color: '#22C55E' },
+  { value: 100, label: '매우 만족', color: '#10B981' },
+];
+
+interface CategorySettings {
+  goal: string;
+  satisfaction: number;
+  importance: number;
+}
 
 export default function Onboarding({ onComplete, userName }: OnboardingProps) {
   const [step, setStep] = useState(0);
   const [nickname, setNickname] = useState(userName || '');
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['family', 'work', 'friend']);
-  const [selectedGoals, setSelectedGoals] = useState<string[]>([]);
+  const [categorySettings, setCategorySettings] = useState<Record<string, CategorySettings>>({});
+  const [currentCategoryIndex, setCurrentCategoryIndex] = useState(0);
 
-  const totalSteps = 3;
+  // Calculate total steps: nickname + category selection + (each category settings) + summary
+  const totalSteps = useMemo(() => {
+    return 2 + selectedCategories.length + 1;
+  }, [selectedCategories.length]);
 
   const handleCategoryToggle = (id: string) => {
     setSelectedCategories(prev => 
@@ -40,20 +57,30 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
     );
   };
 
-  const handleGoalToggle = (id: string) => {
-    setSelectedGoals(prev => 
-      prev.includes(id) ? prev.filter(g => g !== id) : [...prev, id]
-    );
+  const getCurrentCategoryForStep = () => {
+    if (step < 2 || step >= 2 + selectedCategories.length) return null;
+    return categories.find(c => c.id === selectedCategories[step - 2]);
+  };
+
+  const updateCategorySetting = (categoryId: string, field: keyof CategorySettings, value: string | number) => {
+    setCategorySettings(prev => ({
+      ...prev,
+      [categoryId]: {
+        ...prev[categoryId],
+        [field]: value,
+      }
+    }));
   };
 
   const handleNext = () => {
     if (step < totalSteps - 1) {
       setStep(step + 1);
     } else {
+      // Save all data
       localStorage.setItem('onboarding_complete', 'true');
       localStorage.setItem('user_nickname', nickname);
       localStorage.setItem('selected_categories', JSON.stringify(selectedCategories));
-      localStorage.setItem('selected_goals', JSON.stringify(selectedGoals));
+      localStorage.setItem('category_settings', JSON.stringify(categorySettings));
       onComplete();
     }
   };
@@ -65,8 +92,28 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
   const canProceed = () => {
     if (step === 0) return nickname.trim().length >= 2;
     if (step === 1) return selectedCategories.length >= 3;
-    if (step === 2) return selectedGoals.length >= 1;
+    
+    // Category setting steps
+    if (step >= 2 && step < 2 + selectedCategories.length) {
+      const catId = selectedCategories[step - 2];
+      const settings = categorySettings[catId];
+      return settings?.goal && settings?.satisfaction > 0;
+    }
+    
     return true;
+  };
+
+  const currentCategory = getCurrentCategoryForStep();
+
+  // Get step label for progress
+  const getStepLabel = () => {
+    if (step === 0) return '닉네임';
+    if (step === 1) return '카테고리';
+    if (step >= 2 && step < 2 + selectedCategories.length) {
+      const cat = categories.find(c => c.id === selectedCategories[step - 2]);
+      return cat?.name || '';
+    }
+    return '완료';
   };
 
   return (
@@ -77,7 +124,7 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
       }}
     >
       <div className="px-6 pt-6 pb-4 shrink-0">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-2">
           <motion.button
             onClick={handleBack}
             className="w-9 h-9 rounded-xl flex items-center justify-center"
@@ -87,29 +134,31 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
               pointerEvents: step > 0 ? 'auto' : 'none',
             }}
             whileTap={{ scale: 0.9 }}
+            data-testid="button-back"
           >
             <ArrowLeft className="w-5 h-5 text-foreground/50" />
           </motion.button>
-          <div className="flex gap-1.5">
-            {Array.from({ length: totalSteps }).map((_, idx) => (
-              <div 
-                key={idx}
-                className="h-1 rounded-full transition-all duration-300"
-                style={{
-                  width: idx === step ? '24px' : '8px',
-                  background: idx <= step 
-                    ? 'linear-gradient(90deg, #8B5CF6, #EC4899)' 
-                    : 'rgba(0,0,0,0.1)',
-                }}
-              />
-            ))}
+          <div className="text-center">
+            <span className="text-[10px] text-foreground/40">{step + 1} / {totalSteps}</span>
+            <p className="text-[11px] font-medium text-foreground/60">{getStepLabel()}</p>
           </div>
           <div className="w-9" />
+        </div>
+        
+        <div className="h-1 bg-black/5 rounded-full overflow-hidden">
+          <motion.div 
+            className="h-full rounded-full"
+            style={{ background: 'linear-gradient(90deg, #8B5CF6, #EC4899)' }}
+            initial={{ width: 0 }}
+            animate={{ width: `${((step + 1) / totalSteps) * 100}%` }}
+            transition={{ duration: 0.3 }}
+          />
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto px-6">
         <AnimatePresence mode="wait">
+          {/* Step 0: Nickname */}
           {step === 0 && (
             <motion.div
               key="step0"
@@ -156,6 +205,7 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
             </motion.div>
           )}
 
+          {/* Step 1: Category Selection */}
           {step === 1 && (
             <motion.div
               key="step1"
@@ -218,54 +268,175 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
             </motion.div>
           )}
 
-          {step === 2 && (
+          {/* Category Setting Steps */}
+          {currentCategory && (
             <motion.div
-              key="step2"
+              key={`category-${currentCategory.id}`}
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               className="py-4"
             >
               <div className="text-center mb-6">
-                <h2 className="text-xl font-bold text-foreground mb-2">관계 목표를 설정하세요</h2>
-                <p className="text-sm text-foreground/60">AI 코치가 맞춤 조언을 드려요</p>
+                <div 
+                  className="w-14 h-14 mx-auto mb-3 rounded-2xl flex items-center justify-center"
+                  style={{
+                    background: `linear-gradient(135deg, ${currentCategory.color}20 0%, ${currentCategory.color}10 100%)`,
+                    border: `2px solid ${currentCategory.color}30`,
+                  }}
+                >
+                  <currentCategory.icon className="w-7 h-7" style={{ color: currentCategory.color }} />
+                </div>
+                <h2 className="text-xl font-bold text-foreground mb-1">{currentCategory.name}</h2>
+                <p className="text-sm text-foreground/60">{currentCategory.desc}</p>
+              </div>
+
+              {/* Goal Selection */}
+              <div className="mb-6">
+                <div className="flex items-center gap-2 mb-3">
+                  <Target className="w-4 h-4 text-foreground/50" />
+                  <span className="text-[12px] font-semibold text-foreground/70">원하는 관계 목표</span>
+                </div>
+                <div className="space-y-2">
+                  {goalOptions.map((goal) => {
+                    const isSelected = categorySettings[currentCategory.id]?.goal === goal.id;
+                    return (
+                      <motion.button
+                        key={goal.id}
+                        onClick={() => updateCategorySetting(currentCategory.id, 'goal', goal.id)}
+                        className="w-full p-3 rounded-xl flex items-center gap-3 transition-all"
+                        style={{
+                          background: isSelected 
+                            ? `linear-gradient(135deg, ${currentCategory.color}15 0%, ${currentCategory.color}08 100%)`
+                            : 'rgba(255,255,255,0.7)',
+                          border: isSelected 
+                            ? `2px solid ${currentCategory.color}40`
+                            : '2px solid transparent',
+                        }}
+                        whileTap={{ scale: 0.98 }}
+                        data-testid={`goal-${goal.id}`}
+                      >
+                        <span className="text-lg">{goal.emoji}</span>
+                        <div className="flex-1 text-left">
+                          <p className="text-[13px] font-semibold text-foreground">{goal.label}</p>
+                          <p className="text-[10px] text-foreground/50">{goal.desc}</p>
+                        </div>
+                        <div 
+                          className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
+                          style={{
+                            background: isSelected ? currentCategory.color : 'rgba(0,0,0,0.08)',
+                          }}
+                        >
+                          {isSelected && <Check className="w-3 h-3 text-white" />}
+                        </div>
+                      </motion.button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Satisfaction Level */}
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <TrendingUp className="w-4 h-4 text-foreground/50" />
+                  <span className="text-[12px] font-semibold text-foreground/70">현재 만족도</span>
+                </div>
+                <div className="grid grid-cols-5 gap-2">
+                  {satisfactionLevels.map((level) => {
+                    const isSelected = categorySettings[currentCategory.id]?.satisfaction === level.value;
+                    return (
+                      <motion.button
+                        key={level.value}
+                        onClick={() => updateCategorySetting(currentCategory.id, 'satisfaction', level.value)}
+                        className="flex flex-col items-center p-2 rounded-xl transition-all"
+                        style={{
+                          background: isSelected 
+                            ? `linear-gradient(135deg, ${level.color}20 0%, ${level.color}10 100%)`
+                            : 'rgba(255,255,255,0.7)',
+                          border: isSelected 
+                            ? `2px solid ${level.color}60`
+                            : '2px solid transparent',
+                        }}
+                        whileTap={{ scale: 0.95 }}
+                        data-testid={`satisfaction-${level.value}`}
+                      >
+                        <span 
+                          className="text-lg font-bold mb-1"
+                          style={{ color: level.color }}
+                        >
+                          {level.value}
+                        </span>
+                        <span className="text-[8px] text-foreground/50 text-center leading-tight">
+                          {level.label}
+                        </span>
+                      </motion.button>
+                    );
+                  })}
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* Summary Step */}
+          {step === 2 + selectedCategories.length && (
+            <motion.div
+              key="summary"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="py-4"
+            >
+              <div className="text-center mb-6">
+                <div 
+                  className="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center"
+                  style={{
+                    background: 'linear-gradient(135deg, #22C55E 0%, #10B981 100%)',
+                    boxShadow: '0 6px 20px rgba(34,197,94,0.3)',
+                  }}
+                >
+                  <Check className="w-8 h-8 text-white" />
+                </div>
+                <h2 className="text-xl font-bold text-foreground mb-2">설정 완료!</h2>
+                <p className="text-sm text-foreground/60">{nickname}님의 관계 목표에요</p>
               </div>
 
               <div className="space-y-2">
-                {goals.map((goal, idx) => {
-                  const isSelected = selectedGoals.includes(goal.id);
-                  const cat = categories.find(c => c.id === goal.category);
-                  const color = cat?.color || '#8B5CF6';
+                {selectedCategories.map((catId) => {
+                  const cat = categories.find(c => c.id === catId);
+                  const settings = categorySettings[catId];
+                  const goal = goalOptions.find(g => g.id === settings?.goal);
+                  const satisfaction = satisfactionLevels.find(s => s.value === settings?.satisfaction);
+                  
+                  if (!cat) return null;
+                  
                   return (
-                    <motion.button
-                      key={goal.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: idx * 0.05 }}
-                      onClick={() => handleGoalToggle(goal.id)}
-                      className="w-full p-3 rounded-xl flex items-center gap-3 transition-all"
+                    <div 
+                      key={catId}
+                      className="p-3 rounded-xl flex items-center gap-3"
                       style={{
-                        background: isSelected 
-                          ? `linear-gradient(135deg, ${color}15 0%, ${color}08 100%)`
-                          : 'rgba(255,255,255,0.7)',
-                        border: isSelected 
-                          ? `2px solid ${color}40`
-                          : '2px solid transparent',
+                        background: 'rgba(255,255,255,0.8)',
+                        border: '1px solid rgba(0,0,0,0.05)',
                       }}
-                      data-testid={`goal-${goal.id}`}
                     >
-                      <div className="flex-1 text-left">
-                        <p className="text-[13px] font-semibold text-foreground">{goal.text}</p>
+                      <div 
+                        className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                        style={{ background: `${cat.color}15` }}
+                      >
+                        <cat.icon className="w-5 h-5" style={{ color: cat.color }} />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-[13px] font-semibold text-foreground">{cat.name}</p>
+                        <p className="text-[10px] text-foreground/50">
+                          {goal?.label || '미설정'} · 만족도 {settings?.satisfaction || 0}%
+                        </p>
                       </div>
                       <div 
-                        className="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
-                        style={{
-                          background: isSelected ? color : 'rgba(0,0,0,0.08)',
-                        }}
+                        className="w-10 h-10 rounded-xl flex items-center justify-center"
+                        style={{ background: satisfaction?.color || '#6B7280' }}
                       >
-                        {isSelected && <Check className="w-3.5 h-3.5 text-white" />}
+                        <span className="text-[11px] font-bold text-white">{settings?.satisfaction || 0}</span>
                       </div>
-                    </motion.button>
+                    </div>
                   );
                 })}
               </div>
