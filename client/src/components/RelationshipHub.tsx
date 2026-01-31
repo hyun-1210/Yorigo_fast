@@ -32,9 +32,9 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
 
   const nodeCount = 5;
   const angleStep = (2 * Math.PI) / nodeCount;
-  const maxRadius = 100;
-  const centerX = 140;
-  const centerY = 140;
+  const maxRadius = 115;
+  const centerX = 150;
+  const centerY = 150;
 
   const gridLevels = [0.25, 0.5, 0.75, 1];
 
@@ -49,8 +49,8 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
       angle,
       x: centerX + Math.cos(angle) * pointRadius,
       y: centerY + Math.sin(angle) * pointRadius,
-      labelX: centerX + Math.cos(angle) * (maxRadius + 32),
-      labelY: centerY + Math.sin(angle) * (maxRadius + 32),
+      labelX: centerX + Math.cos(angle) * (maxRadius + 28),
+      labelY: centerY + Math.sin(angle) * (maxRadius + 28),
     };
   });
 
@@ -63,27 +63,34 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
 
   return (
     <div className="px-4 py-4">
-      <div className="relative h-[280px] flex items-center justify-center">
-        <div className="relative w-[280px] h-[280px]">
+      <div className="relative h-[300px] flex items-center justify-center">
+        <div className="relative w-[300px] h-[300px]">
           <svg 
             className="absolute inset-0 w-full h-full"
-            viewBox="0 0 280 280"
+            viewBox="0 0 300 300"
           >
             <defs>
               <linearGradient id="radarFillGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                 {gradientStops.map((stop, i) => (
-                  <stop key={i} offset={stop.offset} stopColor={stop.color} stopOpacity="0.35" />
+                  <stop key={i} offset={stop.offset} stopColor={stop.color} stopOpacity="0.45" />
                 ))}
               </linearGradient>
               <linearGradient id="radarStrokeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                 {gradientStops.map((stop, i) => (
-                  <stop key={i} offset={stop.offset} stopColor={stop.color} stopOpacity="0.9" />
+                  <stop key={i} offset={stop.offset} stopColor={stop.color} stopOpacity="1" />
                 ))}
               </linearGradient>
-              <filter id="radarGlow">
-                <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+              <filter id="radarGlow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
                 <feMerge>
                   <feMergeNode in="coloredBlur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+              <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
                   <feMergeNode in="SourceGraphic"/>
                 </feMerge>
               </filter>
@@ -133,7 +140,8 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
               d={radarPath}
               fill="url(#radarFillGradient)"
               stroke="url(#radarStrokeGradient)"
-              strokeWidth="2.5"
+              strokeWidth="3"
+              strokeLinejoin="round"
               filter="url(#radarGlow)"
               initial={{ opacity: 0, scale: 0.5 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -150,20 +158,21 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                   key={`data-point-${index}`}
                   cx={point.x}
                   cy={point.y}
-                  r={isSelected || isHovered ? 7 : 5}
+                  r={isSelected || isHovered ? 8 : 6}
                   fill={colors.fill}
                   stroke="#fff"
-                  strokeWidth="2"
+                  strokeWidth="2.5"
+                  filter="url(#softGlow)"
                   className="cursor-pointer"
                   initial={{ scale: 0, opacity: 0 }}
                   animate={{ 
                     scale: 1, 
                     opacity: 1,
-                    r: isSelected || isHovered ? 7 : 5,
                   }}
+                  whileHover={{ scale: 1.2 }}
                   transition={{ duration: 0.4, delay: 0.4 + index * 0.05 }}
                   style={{
-                    filter: isSelected || isHovered ? `drop-shadow(0 0 8px ${colors.glow})` : 'none',
+                    filter: isSelected || isHovered ? `drop-shadow(0 0 10px ${colors.glow})` : undefined,
                   }}
                   onClick={() => onSelectGroup(isSelected ? null : point.group.id)}
                   onMouseEnter={() => setHoveredGroup(point.group.id)}
