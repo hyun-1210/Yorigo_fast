@@ -1,41 +1,27 @@
 import { motion } from 'framer-motion';
 import { notifications, relationshipGroups } from '@/lib/data';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { MessageSquare, Calendar, Lightbulb, Clock, Mail, Heart, BookOpen, BarChart3, Gift } from 'lucide-react';
+import { ChevronRight, Mail, Heart, BookOpen, BarChart3, Gift, MessageSquare } from 'lucide-react';
 
 interface NotificationFeedProps {
   filterGroupId: string | null;
 }
 
-const getCtaIcon = (action: string) => {
-  switch (action) {
-    case 'generate_message':
-      return <MessageSquare className="w-3.5 h-3.5" />;
-    case 'schedule':
-      return <Calendar className="w-3.5 h-3.5" />;
-    case 'view_recommendation':
-      return <Lightbulb className="w-3.5 h-3.5" />;
-    default:
-      return null;
-  }
-};
-
 const getNotificationIcon = (iconType: string) => {
+  const iconClass = "w-4 h-4";
   switch (iconType) {
     case 'mail':
-      return <Mail className="w-5 h-5" />;
+      return <Mail className={iconClass} />;
     case 'heart':
-      return <Heart className="w-5 h-5" />;
+      return <Heart className={iconClass} />;
     case 'book-open':
-      return <BookOpen className="w-5 h-5" />;
+      return <BookOpen className={iconClass} />;
     case 'bar-chart':
-      return <BarChart3 className="w-5 h-5" />;
+      return <BarChart3 className={iconClass} />;
     case 'gift':
-      return <Gift className="w-5 h-5" />;
+      return <Gift className={iconClass} />;
     default:
-      return <MessageSquare className="w-5 h-5" />;
+      return <MessageSquare className={iconClass} />;
   }
 };
 
@@ -53,90 +39,102 @@ export default function NotificationFeed({ filterGroupId }: NotificationFeedProp
   };
 
   return (
-    <div className="px-4 py-4">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-foreground">알림</h2>
+    <div className="px-4 py-3">
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="text-base font-semibold text-foreground">알림</h2>
         {filterGroupId && (
-          <Badge variant="secondary" className="gap-1">
+          <Badge variant="secondary" className="gap-1 text-xs">
             <span 
-              className="w-2 h-2 rounded-full" 
+              className="w-1.5 h-1.5 rounded-full" 
               style={{ background: getGroupColor(filterGroupId) }}
             />
-            {getGroupName(filterGroupId)} 필터
+            {getGroupName(filterGroupId)}
           </Badge>
         )}
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {filteredNotifications.length === 0 ? (
-          <Card>
-            <CardContent className="p-6 text-center text-muted-foreground">
-              이 그룹에 대한 알림이 없습니다.
-            </CardContent>
-          </Card>
+          <div className="text-center text-sm text-muted-foreground py-4">
+            이 그룹에 대한 알림이 없습니다.
+          </div>
         ) : (
-          filteredNotifications.map((notification, index) => (
-            <motion.div
-              key={notification.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-            >
-              <Card 
-                className="overflow-hidden hover-elevate"
+          filteredNotifications.map((notification, index) => {
+            const groupColor = getGroupColor(notification.groupId);
+            const isHigh = notification.priority === 'high';
+            
+            return (
+              <motion.button
+                key={notification.id}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.05 }}
+                className="w-full group"
                 data-testid={`notification-${notification.id}`}
               >
-                <CardContent className="p-4">
-                  <div className="flex items-start gap-3">
-                    {notification.priority === 'high' && (
-                      <div 
-                        className="w-1 h-full absolute left-0 top-0 bottom-0 rounded-l-md"
-                        style={{ background: getGroupColor(notification.groupId) }}
-                      />
-                    )}
+                <div 
+                  className="relative flex items-center gap-3 p-3 rounded-xl overflow-hidden transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
+                  style={{
+                    background: `linear-gradient(135deg, ${groupColor}15 0%, ${groupColor}05 100%)`,
+                  }}
+                >
+                  <div 
+                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                    style={{
+                      background: `linear-gradient(135deg, ${groupColor}25 0%, ${groupColor}10 100%)`,
+                    }}
+                  />
+                  
+                  {isHigh && (
                     <div 
-                      className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+                      className="absolute left-0 top-0 bottom-0 w-1 rounded-l-xl"
                       style={{ 
-                        background: `${getGroupColor(notification.groupId)}20`,
-                        color: getGroupColor(notification.groupId)
+                        background: `linear-gradient(180deg, ${groupColor} 0%, ${groupColor}80 100%)` 
                       }}
-                    >
-                      {getNotificationIcon(notification.icon)}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm text-foreground leading-relaxed mb-2">
-                        {notification.message}
-                      </p>
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <Clock className="w-3.5 h-3.5" />
-                          {notification.timestamp}
-                        </div>
-                        <div className="flex gap-2">
-                          <Button 
-                            size="sm" 
-                            variant="ghost"
-                            className="text-xs h-7 px-2"
-                            data-testid={`button-later-${notification.id}`}
-                          >
-                            나중에
-                          </Button>
-                          <Button 
-                            size="sm" 
-                            className="text-xs h-7 px-3 gap-1.5"
-                            data-testid={`button-cta-${notification.id}`}
-                          >
-                            {getCtaIcon(notification.ctaAction)}
-                            {notification.cta}
-                          </Button>
-                        </div>
-                      </div>
+                    />
+                  )}
+                  
+                  <div 
+                    className="relative w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+                    style={{ 
+                      background: `linear-gradient(135deg, ${groupColor}40 0%, ${groupColor}20 100%)`,
+                      color: groupColor,
+                      boxShadow: `0 2px 8px ${groupColor}30`
+                    }}
+                  >
+                    {getNotificationIcon(notification.icon)}
+                  </div>
+                  
+                  <div className="relative flex-1 min-w-0 text-left">
+                    <p className="text-sm text-foreground leading-snug line-clamp-1 font-medium">
+                      {notification.message}
+                    </p>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <span 
+                        className="text-xs font-medium"
+                        style={{ color: groupColor }}
+                      >
+                        {notification.cta}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {notification.timestamp}
+                      </span>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))
+                  
+                  <div 
+                    className="relative w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:translate-x-0.5"
+                    style={{ 
+                      background: `${groupColor}20`,
+                      color: groupColor
+                    }}
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </div>
+                </div>
+              </motion.button>
+            );
+          })
         )}
       </div>
     </div>
