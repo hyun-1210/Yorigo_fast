@@ -269,27 +269,16 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.4, delay: 0.6 + index * 0.05 }}
               >
-                <motion.div
-                  className="px-2.5 py-1 rounded-full cursor-pointer"
+                <motion.span
+                  className="text-[12px] font-bold whitespace-nowrap cursor-pointer"
                   style={{
-                    background: isActive 
-                      ? `linear-gradient(135deg, ${colors.fill} 0%, ${colors.fill}cc 100%)`
-                      : `linear-gradient(135deg, ${colors.fill}40 0%, ${colors.fill}25 100%)`,
-                    boxShadow: isActive 
-                      ? `0 2px 12px ${colors.glow}`
-                      : `0 2px 8px ${colors.fill}20`,
-                    border: `1.5px solid ${isActive ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.15)'}`,
+                    color: isActive ? colors.fill : 'rgba(0,0,0,0.7)',
                   }}
-                  animate={{ scale: isActive ? 1.08 : 1 }}
+                  animate={{ scale: isActive ? 1.1 : 1 }}
                   transition={{ duration: 0.2 }}
                 >
-                  <span 
-                    className="text-[11px] font-bold whitespace-nowrap text-white"
-                    style={{ textShadow: '0 1px 2px rgba(0,0,0,0.3)' }}
-                  >
-                    {point.group.name}
-                  </span>
-                </motion.div>
+                  {point.group.name}
+                </motion.span>
               </motion.button>
             );
           })}
