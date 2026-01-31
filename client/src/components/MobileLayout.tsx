@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ongiIcon from '@assets/image_1769882677712.png';
-import hubIcon from '@assets/image_1769891871686.png';
-import { Home, Users, Sparkles, User } from 'lucide-react';
+import { Home, Users, Heart, Sparkles, User } from 'lucide-react';
 
 export type TabType = 'home' | 'people' | 'alerts' | 'coach' | 'profile';
 export type AlertsSubTab = 'overview' | 'notifications' | 'events';
@@ -19,11 +18,11 @@ interface MobileLayoutProps {
 }
 
 const tabs = [
-  { id: 'home' as const, icon: Home, label: '홈', isImage: false },
-  { id: 'people' as const, icon: Users, label: '관계', isImage: false },
-  { id: 'alerts' as const, icon: null, label: '온기허브', isImage: true, imageSrc: hubIcon },
-  { id: 'coach' as const, icon: Sparkles, label: '코치', isImage: false },
-  { id: 'profile' as const, icon: User, label: '프로필', isImage: false },
+  { id: 'home' as const, icon: Home, label: '홈' },
+  { id: 'people' as const, icon: Users, label: '관계' },
+  { id: 'alerts' as const, icon: Heart, label: '온기허브' },
+  { id: 'coach' as const, icon: Sparkles, label: '코치' },
+  { id: 'profile' as const, icon: User, label: '프로필' },
 ];
 
 export default function MobileLayout({ children }: MobileLayoutProps) {
@@ -125,16 +124,7 @@ export default function MobileLayout({ children }: MobileLayoutProps) {
                     animate={{ scale: isActive ? 1.1 : 1 }}
                     className={`p-1.5 rounded-full ${isActive ? 'bg-primary/10' : ''}`}
                   >
-                    {tab.isImage ? (
-                      <img 
-                        src={tab.imageSrc} 
-                        alt={tab.label} 
-                        className="w-5 h-5 rounded-md object-cover"
-                        style={{ opacity: isActive ? 1 : 0.6 }}
-                      />
-                    ) : (
-                      Icon && <Icon className="w-5 h-5" />
-                    )}
+                    <Icon className="w-5 h-5" />
                   </motion.div>
                   <span className="text-[10px] font-medium">{tab.label}</span>
                 </button>
