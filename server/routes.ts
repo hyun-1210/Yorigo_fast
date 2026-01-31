@@ -9,8 +9,12 @@ function getUserId(req: Request): string {
   return user?.claims?.sub || '';
 }
 
-const openai = process.env.OPENAI_API_KEY 
-  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+// NVIDIA NIM API - OpenAI compatible
+const nvidiaClient = process.env.NVIDIA_API_KEY 
+  ? new OpenAI({ 
+      apiKey: process.env.NVIDIA_API_KEY,
+      baseURL: 'https://integrate.api.nvidia.com/v1'
+    })
   : null;
 
 export async function registerRoutes(
@@ -444,7 +448,7 @@ export async function registerRoutes(
     try {
       const { message, context, history } = req.body;
       
-      if (!openai) {
+      if (!nvidiaClient) {
         const reply = generateDemoResponse(message, context);
         return res.json({ reply, context });
       }
@@ -616,12 +620,12 @@ ${responseGuidelines}
         { role: 'user', content: message },
       ];
 
-      // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-      // gpt-5 doesn't support temperature parameter
-      const completion = await openai.chat.completions.create({
-        model: 'gpt-5',
+      // NVIDIA NIM - using Llama 3.1 70B Instruct model
+      const completion = await nvidiaClient.chat.completions.create({
+        model: 'meta/llama-3.1-70b-instruct',
         messages: chatMessages,
-        max_completion_tokens: 800,
+        max_tokens: 800,
+        temperature: 0.7,
       });
 
       const reply = completion.choices[0].message.content || '죄송합니다, 응답을 생성하지 못했어요.';
@@ -1065,7 +1069,7 @@ ${insight.tips ? `관계 팁: ${insight.tips.join(' / ')}` : ''}
 지금부터 사용자가 ${name}님과의 관계에 대해 질문합니다.
 위 정보를 바탕으로 깊이 있고 개인화된 조언을 제공하세요.`;
 
-      if (!openai) {
+      if (!nvidiaClient) {
         // Demo mode - generate smart fallback response
         const demoResponse = generatePersonCoachDemoResponse(message, personData, relationshipStatus, mbtiInsights);
         return res.json({ reply: demoResponse });
@@ -1081,12 +1085,12 @@ ${insight.tips ? `관계 팁: ${insight.tips.join(' / ')}` : ''}
         { role: 'user', content: message },
       ];
 
-      // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-      // gpt-5 doesn't support temperature parameter
-      const completion = await openai.chat.completions.create({
-        model: 'gpt-5',
+      // NVIDIA NIM - using Llama 3.1 70B Instruct model
+      const completion = await nvidiaClient.chat.completions.create({
+        model: 'meta/llama-3.1-70b-instruct',
         messages: chatMessages,
-        max_completion_tokens: 600,
+        max_tokens: 600,
+        temperature: 0.7,
       });
 
       const reply = completion.choices[0].message.content || '죄송합니다, 응답을 생성하지 못했어요.';
