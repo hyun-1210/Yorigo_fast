@@ -164,27 +164,15 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups }: Pe
                 animate={{ scale: 1, opacity: 1 }}
                 className="relative"
               >
-                {person.image ? (
-                  <img 
-                    src={person.image} 
-                    alt={person.name}
-                    className="w-14 h-14 rounded-2xl object-cover"
-                    style={{ 
-                      border: `2px solid white`,
-                      boxShadow: `0 4px 12px ${color}25`,
-                    }}
-                  />
-                ) : (
-                  <div 
-                    className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-bold text-xl"
-                    style={{ 
-                      background: `linear-gradient(135deg, ${color} 0%, ${color}cc 100%)`,
-                      boxShadow: `0 4px 12px ${color}25`,
-                    }}
-                  >
-                    {person.name.charAt(0)}
-                  </div>
-                )}
+                <div 
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-bold text-lg"
+                  style={{ 
+                    background: `linear-gradient(135deg, ${color} 0%, ${color}cc 100%)`,
+                    boxShadow: `0 4px 12px ${color}25`,
+                  }}
+                >
+                  {person.name.slice(0, 2)}
+                </div>
                 <div 
                   className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-md flex items-center justify-center"
                   style={{ 

@@ -83,21 +83,12 @@ export default function People({ onSelectPerson, groups: apiGroups }: PeopleProp
           data-testid={`person-card-${person.id}`}
         >
           <div className="flex items-center gap-2.5">
-            {person.image ? (
-              <img 
-                src={person.image} 
-                alt={person.name}
-                className="w-9 h-9 rounded-lg object-cover shrink-0"
-                style={{ border: `2px solid ${groupColor}30` }}
-              />
-            ) : (
-              <div 
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold text-xs shrink-0"
-                style={{ background: `linear-gradient(135deg, ${groupColor} 0%, ${groupColor}bb 100%)` }}
-              >
-                {person.name.charAt(0)}
-              </div>
-            )}
+            <div 
+              className="w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold text-[11px] shrink-0"
+              style={{ background: `linear-gradient(135deg, ${groupColor} 0%, ${groupColor}bb 100%)` }}
+            >
+              {person.name.slice(0, 2)}
+            </div>
             
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
@@ -443,21 +434,12 @@ export default function People({ onSelectPerson, groups: apiGroups }: PeopleProp
               
               <div className="flex-1 overflow-y-auto p-5">
                 <div className="flex items-center gap-3 mb-5">
-                  {selectedPerson.person.image ? (
-                    <img 
-                      src={selectedPerson.person.image} 
-                      alt={selectedPerson.person.name}
-                      className="w-14 h-14 rounded-xl object-cover"
-                      style={{ border: `3px solid ${selectedPerson.color}` }}
-                    />
-                  ) : (
-                    <div 
-                      className="w-14 h-14 rounded-xl flex items-center justify-center text-white font-bold text-lg"
-                      style={{ background: `linear-gradient(135deg, ${selectedPerson.color} 0%, ${selectedPerson.color}bb 100%)` }}
-                    >
-                      {selectedPerson.person.name.charAt(0)}
-                    </div>
-                  )}
+                  <div 
+                    className="w-14 h-14 rounded-xl flex items-center justify-center text-white font-bold text-lg"
+                    style={{ background: `linear-gradient(135deg, ${selectedPerson.color} 0%, ${selectedPerson.color}bb 100%)` }}
+                  >
+                    {selectedPerson.person.name.slice(0, 2)}
+                  </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <h2 className="text-lg font-bold text-foreground">{selectedPerson.person.name}</h2>
