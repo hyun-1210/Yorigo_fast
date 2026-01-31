@@ -144,6 +144,56 @@ export const notifications: Notification[] = [
     ctaAction: 'generate_message',
     timestamp: '오늘',
     priority: 'medium'
+  },
+  {
+    id: 'n6',
+    groupId: 'work',
+    icon: 'mail',
+    message: '김부장님께 프로젝트 진행 상황을 공유하면 신뢰도가 올라가요.',
+    cta: '보고서 작성',
+    ctaAction: 'generate_message',
+    timestamp: '2일 전',
+    priority: 'medium'
+  },
+  {
+    id: 'n7',
+    groupId: 'family',
+    icon: 'heart',
+    message: '아빠와 통화한 지 5일째예요. 짧은 안부 전화 어때요?',
+    cta: '전화하기',
+    ctaAction: 'call',
+    timestamp: '5일 전',
+    priority: 'medium'
+  },
+  {
+    id: 'n8',
+    groupId: 'friend',
+    icon: 'mail',
+    message: '현우가 요즘 힘들어하는 것 같아요. 응원 메시지를 보내볼까요?',
+    cta: '문자 생성',
+    ctaAction: 'generate_message',
+    timestamp: '오늘',
+    priority: 'high'
+  },
+  {
+    id: 'n9',
+    groupId: 'lover',
+    icon: 'gift',
+    message: '연인 관계 만족도가 42%로 낮아요. 작은 서프라이즈를 준비해보세요.',
+    cta: '아이디어 보기',
+    ctaAction: 'view_recommendation',
+    timestamp: '오늘',
+    priority: 'high'
+  },
+  {
+    id: 'n10',
+    groupId: 'work',
+    icon: 'bar-chart',
+    message: '이번 주 직장 관계에 48%의 시간을 썼어요. 균형을 맞춰보세요.',
+    cta: '분석 보기',
+    ctaAction: 'view_recommendation',
+    timestamp: '오늘',
+    priority: 'low'
   }
 ];
 
