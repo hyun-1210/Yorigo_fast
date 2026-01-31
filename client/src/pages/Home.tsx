@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import HeroSection from '@/components/HeroSection';
 import RelationshipHub from '@/components/RelationshipHub';
 import NotificationFeed from '@/components/NotificationFeed';
@@ -18,7 +19,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-full pb-4">
+    <div className="min-h-full">
       <HeroSection 
         onScrollToHub={scrollToHub}
         onScrollToNotifications={scrollToNotifications}
@@ -30,6 +31,14 @@ export default function Home() {
           onSelectGroup={setSelectedGroup}
         />
       </div>
+
+      <motion.div 
+        className="mx-5 my-3 h-px"
+        style={{ background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 50%, transparent 100%)' }}
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: 1 }}
+        transition={{ duration: 0.8, delay: 0.5 }}
+      />
       
       <div ref={notificationsRef}>
         <NotificationFeed filterGroupId={selectedGroup} />
@@ -37,11 +46,16 @@ export default function Home() {
       
       <CoachChat />
 
-      <div className="px-4 py-6 text-center">
-        <p className="text-xs text-muted-foreground">
+      <motion.div 
+        className="px-5 py-6 text-center"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.8 }}
+      >
+        <p className="text-[11px] text-foreground/30 font-medium">
           관계 코치가 당신의 소중한 관계를 함께 관리합니다
         </p>
-      </div>
+      </motion.div>
     </div>
   );
 }
