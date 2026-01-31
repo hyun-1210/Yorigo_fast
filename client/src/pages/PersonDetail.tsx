@@ -678,19 +678,25 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
       <div 
         className="absolute bottom-0 left-0 right-0 mx-4 mb-3 rounded-2xl backdrop-blur-xl overflow-hidden"
         style={{ 
-          background: 'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%)',
-          boxShadow: '0 -4px 20px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.8)',
-          border: '1px solid rgba(0,0,0,0.06)',
+          background: 'linear-gradient(135deg, rgba(139,92,246,0.08) 0%, rgba(168,85,247,0.05) 50%, rgba(236,72,153,0.04) 100%)',
+          boxShadow: '0 -4px 20px rgba(139,92,246,0.12), inset 0 1px 0 rgba(255,255,255,0.6)',
+          border: '1px solid rgba(139,92,246,0.15)',
         }}
       >
-        <div className="px-3 py-2 flex items-center gap-2 border-b border-black/[0.04]">
+        <div 
+          className="px-3 py-2 flex items-center gap-2"
+          style={{ 
+            background: 'linear-gradient(90deg, rgba(139,92,246,0.12) 0%, rgba(168,85,247,0.08) 100%)',
+            borderBottom: '1px solid rgba(139,92,246,0.1)',
+          }}
+        >
           <div 
             className="w-5 h-5 rounded-md flex items-center justify-center"
             style={{ background: 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)' }}
           >
             <Sparkles className="w-2.5 h-2.5 text-white" />
           </div>
-          <span className="text-[11px] font-bold text-foreground">AI 관계 코치</span>
+          <span className="text-[11px] font-bold text-purple-700">AI 관계 코치</span>
         </div>
         
         <div className="p-3">
