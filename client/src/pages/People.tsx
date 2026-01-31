@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, ChevronDown, TrendingUp, TrendingDown, Minus, Users, Zap, Heart, Plus, X } from 'lucide-react';
+import { ChevronRight, ChevronDown, TrendingUp, TrendingDown, Minus, Users, Zap, Heart, Plus, X, Lightbulb, Target, BookOpen, Sparkles } from 'lucide-react';
 import { relationshipGroups } from '@/lib/data';
 import type { RelationshipGroup, SubCategory, Person } from '@/lib/data';
 
@@ -17,6 +17,7 @@ export default function People() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
   const [selectedColor, setSelectedColor] = useState(colorOptions[0]);
+  const [selectedPerson, setSelectedPerson] = useState<{ person: Person; color: string } | null>(null);
 
   const toggleExpand = (groupId: string) => {
     setExpandedGroups(prev => {
@@ -108,6 +109,10 @@ export default function People() {
               className="px-2 py-1 rounded-md flex items-center gap-1"
               style={{ background: `${groupColor}10` }}
               whileTap={{ scale: 0.95 }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedPerson({ person, color: groupColor });
+              }}
               data-testid={`coaching-${person.id}`}
             >
               <Zap className="w-3 h-3" style={{ color: groupColor }} />
@@ -398,6 +403,195 @@ export default function People() {
                 <p className="text-[11px] text-foreground/40 text-center mt-3">
                   만든 카테고리에 사람을 추가할 수 있어요
                 </p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {selectedPerson && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 z-50 flex items-end justify-center"
+            style={{ background: 'rgba(0,0,0,0.5)' }}
+            onClick={() => setSelectedPerson(null)}
+          >
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              className="w-full max-h-[85%] rounded-t-3xl overflow-hidden flex flex-col"
+              style={{
+                background: 'linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(250,250,255,0.98) 100%)',
+                backdropFilter: 'blur(40px)',
+              }}
+              onClick={(e) => e.stopPropagation()}
+              data-testid="coaching-modal"
+            >
+              <div className="h-1.5 w-12 rounded-full mx-auto mt-3 mb-2 shrink-0" style={{ background: 'rgba(0,0,0,0.15)' }} />
+              
+              <div className="flex-1 overflow-y-auto p-5">
+                <div className="flex items-center gap-3 mb-5">
+                  {selectedPerson.person.image ? (
+                    <img 
+                      src={selectedPerson.person.image} 
+                      alt={selectedPerson.person.name}
+                      className="w-14 h-14 rounded-xl object-cover"
+                      style={{ border: `3px solid ${selectedPerson.color}` }}
+                    />
+                  ) : (
+                    <div 
+                      className="w-14 h-14 rounded-xl flex items-center justify-center text-white font-bold text-lg"
+                      style={{ background: `linear-gradient(135deg, ${selectedPerson.color} 0%, ${selectedPerson.color}bb 100%)` }}
+                    >
+                      {selectedPerson.person.name.charAt(0)}
+                    </div>
+                  )}
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-lg font-bold text-foreground">{selectedPerson.person.name}</h2>
+                      <span className="text-xs text-foreground/40">{selectedPerson.person.role}</span>
+                    </div>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-xs font-medium" style={{ color: selectedPerson.color }}>
+                        관계 점수 {selectedPerson.person.satisfaction || 75}%
+                      </span>
+                      {selectedPerson.person.age && (
+                        <span className="text-xs text-foreground/40">· {selectedPerson.person.age}세</span>
+                      )}
+                    </div>
+                  </div>
+                  <motion.button
+                    onClick={() => setSelectedPerson(null)}
+                    className="w-8 h-8 rounded-full flex items-center justify-center"
+                    style={{ background: 'rgba(0,0,0,0.05)' }}
+                    whileTap={{ scale: 0.9 }}
+                  >
+                    <X className="w-4 h-4 text-foreground/50" />
+                  </motion.button>
+                </div>
+
+                {selectedPerson.person.insight ? (
+                  <>
+                    <motion.div 
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="p-4 rounded-2xl mb-4"
+                      style={{
+                        background: `linear-gradient(135deg, ${selectedPerson.color}15 0%, ${selectedPerson.color}08 100%)`,
+                        border: `1px solid ${selectedPerson.color}20`,
+                      }}
+                    >
+                      <div className="flex items-start gap-2.5 mb-2">
+                        <div 
+                          className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                          style={{ background: selectedPerson.color }}
+                        >
+                          <Sparkles className="w-4 h-4 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="font-bold text-sm text-foreground">{selectedPerson.person.insight.title}</h3>
+                          {selectedPerson.person.insight.source && (
+                            <span className="text-[10px] text-foreground/40">{selectedPerson.person.insight.source}</span>
+                          )}
+                        </div>
+                      </div>
+                      <p className="text-xs text-foreground/70 leading-relaxed">
+                        {selectedPerson.person.insight.description}
+                      </p>
+                    </motion.div>
+
+                    {selectedPerson.person.insight.activities && selectedPerson.person.insight.activities.length > 0 && (
+                      <motion.div 
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.1 }}
+                        className="mb-4"
+                      >
+                        <div className="flex items-center gap-2 mb-2">
+                          <Target className="w-4 h-4" style={{ color: selectedPerson.color }} />
+                          <h4 className="font-semibold text-sm text-foreground">추천 활동</h4>
+                        </div>
+                        <div className="space-y-2">
+                          {selectedPerson.person.insight.activities.map((activity, idx) => (
+                            <motion.div 
+                              key={idx}
+                              initial={{ opacity: 0, x: -10 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: 0.1 + idx * 0.05 }}
+                              className="flex items-center gap-2 p-2.5 rounded-xl bg-white/80"
+                              style={{ border: '1px solid rgba(0,0,0,0.04)' }}
+                            >
+                              <div 
+                                className="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold text-white"
+                                style={{ background: selectedPerson.color }}
+                              >
+                                {idx + 1}
+                              </div>
+                              <span className="text-xs text-foreground/80">{activity}</span>
+                            </motion.div>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+
+                    {selectedPerson.person.insight.tips && selectedPerson.person.insight.tips.length > 0 && (
+                      <motion.div 
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.2 }}
+                        className="mb-4"
+                      >
+                        <div className="flex items-center gap-2 mb-2">
+                          <Lightbulb className="w-4 h-4" style={{ color: selectedPerson.color }} />
+                          <h4 className="font-semibold text-sm text-foreground">관계 팁</h4>
+                        </div>
+                        <div className="p-3 rounded-xl bg-amber-50/80" style={{ border: '1px solid rgba(251,191,36,0.2)' }}>
+                          {selectedPerson.person.insight.tips.map((tip, idx) => (
+                            <div key={idx} className="flex items-start gap-2 mb-1.5 last:mb-0">
+                              <span className="text-amber-500 text-xs">•</span>
+                              <span className="text-xs text-amber-800">{tip}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </>
+                ) : (
+                  <motion.div 
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="py-8 text-center"
+                  >
+                    <div 
+                      className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3"
+                      style={{ background: `${selectedPerson.color}15` }}
+                    >
+                      <BookOpen className="w-6 h-6" style={{ color: selectedPerson.color }} />
+                    </div>
+                    <p className="text-sm font-medium text-foreground/60">아직 분석 중이에요</p>
+                    <p className="text-xs text-foreground/40 mt-1">곧 맞춤형 코칭을 받아보실 수 있어요</p>
+                  </motion.div>
+                )}
+
+                <motion.button
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                  className="w-full py-3.5 rounded-xl text-sm font-semibold text-white mt-2"
+                  style={{
+                    background: `linear-gradient(135deg, ${selectedPerson.color} 0%, ${selectedPerson.color}cc 100%)`,
+                    boxShadow: `0 4px 16px ${selectedPerson.color}40`,
+                  }}
+                  whileTap={{ scale: 0.98 }}
+                  data-testid="start-coaching-button"
+                >
+                  AI 코치와 상담하기
+                </motion.button>
               </div>
             </motion.div>
           </motion.div>
