@@ -1,8 +1,30 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, ChevronDown, TrendingUp, TrendingDown, Minus, Users, Zap, Heart, Plus, X, Lightbulb, Target, BookOpen, Sparkles } from 'lucide-react';
+import { ChevronRight, ChevronDown, TrendingUp, TrendingDown, Minus, Users, Zap, Heart, Plus, X, Lightbulb, Target, BookOpen, Sparkles, Home, Briefcase, GraduationCap, Globe, Clock, HeartHandshake, type LucideIcon } from 'lucide-react';
 import { relationshipGroups as staticRelationshipGroups, relationshipGoalLabels } from '@/lib/data';
 import type { RelationshipGroup, SubCategory, Person, RelationshipGoal } from '@/lib/data';
+
+// Map group names/ids to distinct icons
+const groupIconMap: Record<string, LucideIcon> = {
+  '가족': Home,
+  'family': Home,
+  '직장': Briefcase,
+  'work': Briefcase,
+  '친구': Users,
+  'friend': Users,
+  '연인': Heart,
+  'lover': Heart,
+  '멘토': GraduationCap,
+  'mentor': GraduationCap,
+  '사회': Globe,
+  'social': Globe,
+  '과거': Clock,
+  'past': Clock,
+};
+
+const getGroupIcon = (group: RelationshipGroup): LucideIcon => {
+  return groupIconMap[group.name] || groupIconMap[group.id] || Users;
+};
 
 const colorOptions = [
   'hsl(255, 85%, 65%)', 'hsl(200, 85%, 50%)', 'hsl(160, 70%, 45%)', 
@@ -147,7 +169,7 @@ export default function People({ onSelectPerson, groups: apiGroups }: PeopleProp
                 boxShadow: '0 4px 12px rgba(236,72,153,0.3)',
               }}
             >
-              <Users className="w-4.5 h-4.5 text-white" />
+              <HeartHandshake className="w-5 h-5 text-white" />
             </div>
             <div>
               <h1 className="text-base font-bold text-foreground">내 사람들</h1>
@@ -230,12 +252,17 @@ export default function People({ onSelectPerson, groups: apiGroups }: PeopleProp
                   data-testid={`group-${group.id}`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <div 
-                      className="w-8 h-8 rounded-lg flex items-center justify-center"
-                      style={{ background: group.color }}
-                    >
-                      <Users className="w-4 h-4 text-white" />
-                    </div>
+                    {(() => {
+                      const GroupIcon = getGroupIcon(group);
+                      return (
+                        <div 
+                          className="w-8 h-8 rounded-lg flex items-center justify-center"
+                          style={{ background: group.color }}
+                        >
+                          <GroupIcon className="w-4 h-4 text-white" />
+                        </div>
+                      );
+                    })()}
                     <div className="text-left">
                       <span className="font-bold text-sm text-foreground">{group.name}</span>
                       <div className="flex items-center gap-2">
