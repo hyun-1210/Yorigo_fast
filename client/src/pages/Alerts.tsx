@@ -102,8 +102,53 @@ export default function Alerts({ initialTab = 'overview' }: AlertsProps) {
   const { data: apiGroups } = useRelationships();
 
   const notifications = (apiNotifications && apiNotifications.length > 0) ? apiNotifications : staticNotifications;
-  const upcomingEvents = (apiEvents && apiEvents.length > 0) ? apiEvents : staticUpcomingEvents;
   const relationshipGroups = (apiGroups && apiGroups.length > 0) ? apiGroups : staticRelationshipGroups;
+
+  // Helper to find person name from relationships data
+  const findPersonName = (personId: string): string => {
+    for (const group of relationshipGroups) {
+      for (const subCat of group.subCategories) {
+        const person = subCat.members.find(m => m.id === personId);
+        if (person) return person.name;
+      }
+    }
+    return '알 수 없음';
+  };
+
+  // Helper to find group id from person id
+  const findGroupIdByPersonId = (personId: string): string => {
+    for (const group of relationshipGroups) {
+      for (const subCat of group.subCategories) {
+        const person = subCat.members.find(m => m.id === personId);
+        if (person) return group.id;
+      }
+    }
+    return '';
+  };
+
+  // Transform API events to match static data format
+  const upcomingEvents: UpcomingEvent[] = (apiEvents && apiEvents.length > 0) 
+    ? apiEvents.map((event: any) => {
+        const eventDate = new Date(event.date);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const eventDay = new Date(eventDate);
+        eventDay.setHours(0, 0, 0, 0);
+        const daysUntil = Math.ceil((eventDay.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+        
+        return {
+          id: event.id,
+          personId: event.personId,
+          personName: findPersonName(event.personId),
+          groupId: event.groupId || findGroupIdByPersonId(event.personId),
+          type: event.type,
+          title: event.title,
+          date: eventDate,
+          daysUntil,
+          note: event.note,
+        };
+      })
+    : staticUpcomingEvents;
 
   const handleComplete = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
