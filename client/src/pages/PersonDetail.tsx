@@ -253,8 +253,29 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
       </div>
 
       <div className="flex-1 overflow-y-auto">
+        <div className="sticky top-0 z-10 px-5 pt-3 pb-2 bg-gradient-to-b from-background via-background to-transparent">
+          <div className="flex gap-1 p-1 rounded-lg" style={{ background: 'rgba(0,0,0,0.04)' }}>
+            {tabs.map(tab => (
+              <motion.button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className="flex-1 py-1.5 rounded-md text-[11px] font-semibold transition-all"
+                style={{
+                  background: activeTab === tab.id ? 'white' : 'transparent',
+                  color: activeTab === tab.id ? color : 'rgba(0,0,0,0.4)',
+                  boxShadow: activeTab === tab.id ? '0 2px 6px rgba(0,0,0,0.05)' : 'none',
+                }}
+                whileTap={{ scale: 0.98 }}
+                data-testid={`tab-${tab.id}`}
+              >
+                {tab.label}
+              </motion.button>
+            ))}
+          </div>
+        </div>
+
         <div 
-          className="mx-5 mt-3 rounded-2xl backdrop-blur-xl overflow-hidden"
+          className="mx-5 mb-3 rounded-2xl backdrop-blur-xl overflow-hidden"
           style={{ 
             background: 'linear-gradient(135deg, rgba(0,0,0,0.03) 0%, rgba(0,0,0,0.01) 100%)',
             boxShadow: '0 4px 20px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.8)',
@@ -264,11 +285,11 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
           <div className="px-3 py-2 flex items-center gap-2 border-b border-black/[0.04]">
             <div 
               className="w-5 h-5 rounded-md flex items-center justify-center"
-              style={{ background: `linear-gradient(135deg, ${color} 0%, ${color}dd 100%)` }}
+              style={{ background: 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)' }}
             >
               <Sparkles className="w-2.5 h-2.5 text-white" />
             </div>
-            <span className="text-[10px] font-semibold text-foreground/50">AI 관계 코치</span>
+            <span className="text-[11px] font-bold text-foreground">AI 관계 코치</span>
           </div>
           
           <div className="p-2.5">
@@ -294,9 +315,9 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
                 className="w-7 h-7 rounded-lg flex items-center justify-center transition-all"
                 style={{ 
                   background: chatInput.trim() 
-                    ? `linear-gradient(135deg, ${color} 0%, ${color}dd 100%)`
+                    ? 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)'
                     : 'rgba(0,0,0,0.04)',
-                  boxShadow: chatInput.trim() ? '0 2px 8px rgba(0,0,0,0.12)' : 'none',
+                  boxShadow: chatInput.trim() ? '0 2px 8px rgba(139,92,246,0.3)' : 'none',
                 }}
                 whileTap={{ scale: 0.9 }}
                 data-testid="person-chat-send"
@@ -324,9 +345,9 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
                       <div className="flex items-center gap-2.5">
                         <div 
                           className="w-6 h-6 rounded-lg flex items-center justify-center"
-                          style={{ background: `${color}15` }}
+                          style={{ background: 'rgba(139,92,246,0.15)' }}
                         >
-                          <Bot className="w-3 h-3" style={{ color }} />
+                          <Bot className="w-3 h-3 text-purple-500" />
                         </div>
                         <div className="flex gap-1">
                           {[0, 0.15, 0.3].map((delay, i) => (
@@ -334,8 +355,7 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
                               key={i}
                               animate={{ opacity: [0.3, 1, 0.3] }} 
                               transition={{ repeat: Infinity, duration: 0.8, delay }} 
-                              className="w-1.5 h-1.5 rounded-full" 
-                              style={{ background: color }} 
+                              className="w-1.5 h-1.5 rounded-full bg-purple-500" 
                             />
                           ))}
                         </div>
@@ -344,9 +364,9 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
                       <div className="flex gap-2.5">
                         <div 
                           className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0"
-                          style={{ background: `${color}15` }}
+                          style={{ background: 'rgba(139,92,246,0.15)' }}
                         >
-                          <Sparkles className="w-3 h-3" style={{ color }} />
+                          <Sparkles className="w-3 h-3 text-purple-500" />
                         </div>
                         <p className="text-[12px] text-foreground/80 leading-relaxed pt-0.5">{chatResponse}</p>
                       </div>
@@ -355,27 +375,6 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
                 </motion.div>
               )}
             </AnimatePresence>
-          </div>
-        </div>
-
-        <div className="sticky top-0 z-10 px-5 pt-3 pb-2 bg-gradient-to-b from-background via-background to-transparent">
-          <div className="flex gap-1 p-1 rounded-lg" style={{ background: 'rgba(0,0,0,0.04)' }}>
-            {tabs.map(tab => (
-              <motion.button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className="flex-1 py-1.5 rounded-md text-[11px] font-semibold transition-all"
-                style={{
-                  background: activeTab === tab.id ? 'white' : 'transparent',
-                  color: activeTab === tab.id ? color : 'rgba(0,0,0,0.4)',
-                  boxShadow: activeTab === tab.id ? '0 2px 6px rgba(0,0,0,0.05)' : 'none',
-                }}
-                whileTap={{ scale: 0.98 }}
-                data-testid={`tab-${tab.id}`}
-              >
-                {tab.label}
-              </motion.button>
-            ))}
           </div>
         </div>
 
