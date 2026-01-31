@@ -111,7 +111,7 @@ export default function PersonDetail({ personId, onBack }: PersonDetailProps) {
   const contactStatus = getContactStatus();
 
   return (
-    <div className="h-full flex flex-col overflow-hidden bg-gradient-to-b from-background to-background/95">
+    <div className="h-full flex flex-col overflow-hidden bg-gradient-to-b from-background to-background/95 relative">
       <div 
         className="shrink-0 relative overflow-hidden"
         style={{
