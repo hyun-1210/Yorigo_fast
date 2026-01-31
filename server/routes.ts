@@ -487,11 +487,12 @@ ${peopleSummary}
         { role: 'user', content: message },
       ];
 
+      // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+      // gpt-5 doesn't support temperature parameter
       const completion = await openai.chat.completions.create({
-        model: 'gpt-4o',
+        model: 'gpt-5',
         messages: chatMessages,
-        max_tokens: 500,
-        temperature: 0.7,
+        max_completion_tokens: 500,
       });
 
       const reply = completion.choices[0].message.content || '죄송합니다, 응답을 생성하지 못했어요.';

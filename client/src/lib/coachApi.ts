@@ -1,7 +1,7 @@
 import type { ChatMessage } from './data';
 
 // Set to true when connecting to real LLM API
-const USE_SERVER_API = false;
+const USE_SERVER_API = true;
 
 export interface CoachContext {
   groupTag?: string;
