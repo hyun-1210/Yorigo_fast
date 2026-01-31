@@ -37,21 +37,42 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup, selected
   const [hoveredGroup, setHoveredGroup] = useState<string | null>(null);
   const [messageIndex, setMessageIndex] = useState(0);
   
+  // Map onboarding category IDs to actual group names
+  const categoryToGroupName: Record<string, string> = {
+    'family': '가족',
+    'work': '직장',
+    'friend': '친구',
+    'lover': '연인',
+    'mentor': '멘토',
+    'social': '사회',
+    'archive': '과거',
+  };
+  
+  // Reverse mapping: group name to category ID
+  const groupNameToCategory: Record<string, string> = Object.fromEntries(
+    Object.entries(categoryToGroupName).map(([k, v]) => [v, k])
+  );
+
   // Filter groups based on selected categories from onboarding and apply user's satisfaction values
   const relationshipGroups = useMemo(() => {
     // Use API groups if available, otherwise fall back to static data
     let groups = (apiGroups && apiGroups.length > 0) ? apiGroups : staticRelationshipGroups;
     
     if (selectedCategories && selectedCategories.length > 0) {
-      groups = groups.filter(g => selectedCategories.includes(g.id));
+      // Map selected category IDs to group names for filtering
+      const selectedGroupNames = selectedCategories.map(cat => categoryToGroupName[cat]).filter(Boolean);
+      groups = groups.filter(g => selectedGroupNames.includes(g.name));
     }
     
     // Override satisfaction with user's settings if available
     if (categorySettings) {
-      groups = groups.map(g => ({
-        ...g,
-        satisfaction: categorySettings[g.id]?.satisfaction || g.satisfaction,
-      }));
+      groups = groups.map(g => {
+        const categoryId = groupNameToCategory[g.name];
+        return {
+          ...g,
+          satisfaction: (categoryId && categorySettings[categoryId]?.satisfaction) || g.satisfaction,
+        };
+      });
     }
     
     return groups;
