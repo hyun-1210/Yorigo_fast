@@ -370,6 +370,108 @@ export const notifications: Notification[] = [
   }
 ];
 
+export interface UpcomingEvent {
+  id: string;
+  personId: string;
+  personName: string;
+  groupId: string;
+  type: 'birthday' | 'anniversary' | 'meeting' | 'reminder' | 'custom';
+  title: string;
+  date: Date;
+  daysUntil: number;
+  note?: string;
+}
+
+export const upcomingEvents: UpcomingEvent[] = [
+  {
+    id: 'e1',
+    personId: 'friend1',
+    personName: '민수',
+    groupId: 'friend',
+    type: 'birthday',
+    title: '민수 생일',
+    date: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
+    daysUntil: 5,
+    note: '좋아하는 위스키 선물 준비하기',
+  },
+  {
+    id: 'e2',
+    personId: 'gf',
+    personName: '수진',
+    groupId: 'lover',
+    type: 'anniversary',
+    title: '100일 기념일',
+    date: new Date(Date.now() + 12 * 24 * 60 * 60 * 1000),
+    daysUntil: 12,
+    note: '레스토랑 예약 완료',
+  },
+  {
+    id: 'e3',
+    personId: 'mom',
+    personName: '엄마',
+    groupId: 'family',
+    type: 'birthday',
+    title: '엄마 생일',
+    date: new Date(Date.now() + 23 * 24 * 60 * 60 * 1000),
+    daysUntil: 23,
+    note: '건강검진 선물 고려 중',
+  },
+  {
+    id: 'e4',
+    personId: 'mentor',
+    personName: '교수님',
+    groupId: 'mentor',
+    type: 'meeting',
+    title: '교수님 미팅',
+    date: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+    daysUntil: 3,
+    note: '논문 진행상황 공유',
+  },
+  {
+    id: 'e5',
+    personId: 'wife',
+    personName: '아내',
+    groupId: 'family',
+    type: 'anniversary',
+    title: '결혼기념일',
+    date: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000),
+    daysUntil: 45,
+  },
+  {
+    id: 'e6',
+    personId: 'boss',
+    personName: '김부장님',
+    groupId: 'work',
+    type: 'reminder',
+    title: '분기 보고 미팅',
+    date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    daysUntil: 7,
+    note: '성과 자료 준비',
+  },
+  {
+    id: 'e7',
+    personId: 'dad',
+    personName: '아빠',
+    groupId: 'family',
+    type: 'custom',
+    title: '아빠 정년퇴직',
+    date: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000),
+    daysUntil: 60,
+    note: '가족 파티 계획하기',
+  },
+  {
+    id: 'e8',
+    personId: 'friend2',
+    personName: '현우',
+    groupId: 'friend',
+    type: 'meeting',
+    title: '현우 만남',
+    date: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
+    daysUntil: 2,
+    note: '강남역에서',
+  },
+];
+
 export const heroMessages = [
   "연인 관계에 관심이 필요해요",
   "엄마에게 연락할 타이밍이에요",
