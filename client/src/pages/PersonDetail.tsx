@@ -10,6 +10,7 @@ import { relationshipGroups as staticRelationshipGroups, relationshipGoalLabels,
 import type { Person, RelationshipGoal, PersonMBTI, ChatMessage } from '@/lib/data';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
+import { sendPersonCoachMessage, type PersonCoachData } from '@/lib/personCoachApi';
 
 interface PersonChatSession {
   id: string;
@@ -138,7 +139,7 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
     },
   });
 
-  const handleAskAI = () => {
+  const handleAskAI = async () => {
     if (!chatInput.trim()) return;
     const userQuery = chatInput.trim();
     
@@ -148,15 +149,32 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
     setIsTyping(true);
     setChatInput('');
     
-    setTimeout(() => {
-      const responses: Record<string, string> = {
-        'mom': `주 1회 이상 통화하면 관계 만족도가 35% 높아져요. 바쁘더라도 짧게라도 안부를 전해보세요.`,
-        'dad': `같은 남성으로서 인생 경험을 공유하면 더 깊은 유대감이 형성됩니다. 함께 등산이나 술 한 잔을 제안해보세요.`,
-        'son': `이 시기에는 설교보다 경청이 중요해요. 아이의 관심사에 진심으로 관심을 보여주세요.`,
-        'wife': `주 1회 30분 이상 깊은 대화를 나누는 부부의 만족도가 40% 더 높아요.`,
-        'gf': `지금 솔직한 대화가 필요한 시점이에요. 변명보다 진심 어린 사과로 시작해보세요.`,
+    try {
+      // Build person data for API
+      const personCoachData: PersonCoachData = {
+        name: person.name,
+        role: person.role,
+        satisfaction: person.satisfaction,
+        lastContact: person.lastContact,
+        goal: person.goal,
+        age: person.age,
+        mbti: person.mbti,
+        groupName: data?.category,
+        subCategoryName: subCategory,
+        insight: person.insight,
       };
-      const response = responses[personId] || `이 관계에서 가장 중요한 건 진심을 담아 소통하는 거예요.`;
+      
+      // Get conversation history for context
+      const conversationHistory = currentConversation
+        .filter(msg => msg.response)
+        .map(msg => ({ query: msg.query, response: msg.response! }));
+      
+      // Call the personalized AI coach API
+      const response = await sendPersonCoachMessage(
+        userQuery,
+        personCoachData,
+        conversationHistory
+      );
       
       // Update the last message with response
       setCurrentConversation(prev => {
@@ -166,7 +184,6 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
         }
         return updated;
       });
-      setIsTyping(false);
       
       // Save to history
       const newSession: PersonChatSession = {
@@ -177,7 +194,20 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
         response: response,
       };
       setPersonChatHistory(prev => [newSession, ...prev]);
-    }, 1000);
+    } catch (error) {
+      console.error('AI Coach error:', error);
+      // Fallback response
+      const fallbackResponse = `죄송합니다, 일시적인 오류가 발생했어요. 잠시 후 다시 시도해주세요.`;
+      setCurrentConversation(prev => {
+        const updated = [...prev];
+        if (updated.length > 0) {
+          updated[updated.length - 1] = { ...updated[updated.length - 1], response: fallbackResponse };
+        }
+        return updated;
+      });
+    } finally {
+      setIsTyping(false);
+    }
   };
   
   const closeChatPanel = () => {

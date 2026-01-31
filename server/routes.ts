@@ -634,7 +634,457 @@ ${responseGuidelines}
     }
   });
 
+  // ==================== Person-Specific AI Coach ====================
+  // This is a specialized endpoint for individual relationship coaching
+  // with deep personalization based on person data
+  app.post('/api/person-coach/chat', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const { message, personData, conversationHistory } = req.body;
+      
+      if (!personData) {
+        return res.status(400).json({ error: 'Person data required' });
+      }
+      
+      // Build comprehensive person context
+      const {
+        name, role, satisfaction, lastContact, goal, age,
+        mbti, groupName, subCategoryName, insight
+      } = personData;
+      
+      // Relationship status analysis
+      const getRelationshipStatus = () => {
+        const daysSinceContact = lastContact || 0;
+        const sat = satisfaction || 50;
+        
+        if (sat >= 80 && daysSinceContact <= 7) return { status: '건강함', emoji: '🟢', level: 'healthy' };
+        if (sat >= 60 && daysSinceContact <= 21) return { status: '양호', emoji: '🟡', level: 'good' };
+        if (sat >= 40 || daysSinceContact <= 30) return { status: '주의 필요', emoji: '🟠', level: 'warning' };
+        return { status: '위험', emoji: '🔴', level: 'critical' };
+      };
+      
+      const relationshipStatus = getRelationshipStatus();
+      
+      // Goal-based contact frequency analysis
+      const goalLabels: Record<string, { label: string; targetDays: number; frequency: string }> = {
+        'minimal': { label: '가끔 안부', targetDays: 90, frequency: '분기에 1번' },
+        'casual': { label: '편하게 연락', targetDays: 30, frequency: '월 1회' },
+        'regular': { label: '정기적 만남', targetDays: 14, frequency: '2주에 1회' },
+        'close': { label: '친밀한 관계', targetDays: 7, frequency: '주 1회' },
+        'priority': { label: '최우선 관계', targetDays: 1, frequency: '매일' },
+      };
+      
+      const currentGoal = goal || 'casual';
+      const goalInfo = goalLabels[currentGoal] || goalLabels['casual'];
+      const isContactOverdue = (lastContact || 0) > goalInfo.targetDays;
+      
+      // MBTI-based communication insights
+      const getMbtiInsights = () => {
+        const activeMbti = mbti?.aiAnalyzed || mbti?.userInput || mbti?.claimed;
+        if (!activeMbti) return null;
+        
+        const mbtiTraits: Record<string, {
+          communication: string[];
+          avoidList: string[];
+          loveLanguage: string;
+          stressResponse: string;
+          bestApproach: string;
+        }> = {
+          'INTJ': {
+            communication: ['논리적 대화 선호', '명확한 목적 필요', '효율성 중시'],
+            avoidList: ['감정적 호소', '빈말', '비효율적 대화'],
+            loveLanguage: '질 높은 시간, 지적 대화',
+            stressResponse: '혼자만의 시간 필요, 분석적으로 접근',
+            bestApproach: '직접적이고 논리적으로 요점을 말하세요'
+          },
+          'INTP': {
+            communication: ['개념적 토론 좋아함', '아이디어 공유', '독립성 존중'],
+            avoidList: ['강요', '감정적 압박', '표면적 대화'],
+            loveLanguage: '지적 연결, 자유 존중',
+            stressResponse: '논리로 해결하려 함, 공간 필요',
+            bestApproach: '흥미로운 주제로 대화를 시작하세요'
+          },
+          'ENTJ': {
+            communication: ['목표 지향적 대화', '효율성', '리더십 인정'],
+            avoidList: ['우유부단함', '비효율', '감정적 드라마'],
+            loveLanguage: '성취 인정, 동반 성장',
+            stressResponse: '통제권 확보하려 함',
+            bestApproach: '명확한 의도와 계획을 공유하세요'
+          },
+          'ENTP': {
+            communication: ['토론 즐김', '새로운 아이디어', '유머'],
+            avoidList: ['지루함', '반복', '고정관념'],
+            loveLanguage: '지적 자극, 모험',
+            stressResponse: '논쟁적으로 변할 수 있음',
+            bestApproach: '재미있는 아이디어나 도전을 제안하세요'
+          },
+          'INFJ': {
+            communication: ['깊은 대화 선호', '의미 추구', '공감 중시'],
+            avoidList: ['표면적 대화', '갈등', '비진정성'],
+            loveLanguage: '깊은 이해, 의미 있는 시간',
+            stressResponse: '혼자 정리 시간 필요',
+            bestApproach: '진정성 있게 마음을 열어 대화하세요'
+          },
+          'INFP': {
+            communication: ['가치 중심 대화', '창의적 표현', '개인 공간 존중'],
+            avoidList: ['비판', '강압', '표면적 관계'],
+            loveLanguage: '이해받는 느낌, 감정 공유',
+            stressResponse: '철수하고 감정 정리 필요',
+            bestApproach: '따뜻하게 감정을 인정하며 다가가세요'
+          },
+          'ENFJ': {
+            communication: ['조화 추구', '격려', '관계 중심'],
+            avoidList: ['갈등', '무관심', '차가운 태도'],
+            loveLanguage: '인정과 감사 표현',
+            stressResponse: '타인 돌보며 자기 희생할 수 있음',
+            bestApproach: '감사와 인정을 충분히 표현하세요'
+          },
+          'ENFP': {
+            communication: ['열정적 대화', '가능성 탐색', '자유로운 분위기'],
+            avoidList: ['제한', '지루함', '부정적 태도'],
+            loveLanguage: '열정 공유, 자유와 모험',
+            stressResponse: '여러 일에 분산될 수 있음',
+            bestApproach: '에너지 넘치게 새로운 것을 제안하세요'
+          },
+          'ISTJ': {
+            communication: ['사실 기반', '약속 중시', '전통 존중'],
+            avoidList: ['무책임함', '예측 불가', '약속 불이행'],
+            loveLanguage: '신뢰와 책임감',
+            stressResponse: '규칙과 시스템에 의존',
+            bestApproach: '구체적이고 신뢰할 수 있게 행동하세요'
+          },
+          'ISFJ': {
+            communication: ['배려', '안정 추구', '구체적 도움'],
+            avoidList: ['갑작스런 변화', '무례함', '감사 부재'],
+            loveLanguage: '봉사와 실질적 도움',
+            stressResponse: '과도하게 타인 돌봄',
+            bestApproach: '작은 배려와 감사를 자주 표현하세요'
+          },
+          'ESTJ': {
+            communication: ['체계적', '명확한 기대치', '결과 중심'],
+            avoidList: ['비효율', '혼란', '약속 어김'],
+            loveLanguage: '노력 인정, 책임감 공유',
+            stressResponse: '더 통제하려 할 수 있음',
+            bestApproach: '계획적이고 책임감 있게 소통하세요'
+          },
+          'ESFJ': {
+            communication: ['따뜻함', '조화', '사회적 연결'],
+            avoidList: ['갈등', '무관심', '고립'],
+            loveLanguage: '인정과 함께하는 시간',
+            stressResponse: '더 타인 의식할 수 있음',
+            bestApproach: '함께하는 활동과 감사를 표현하세요'
+          },
+          'ISTP': {
+            communication: ['실용적', '직접적', '공간 필요'],
+            avoidList: ['과도한 감정', '간섭', '긴 설명'],
+            loveLanguage: '함께 활동, 자유 존중',
+            stressResponse: '더 철수할 수 있음',
+            bestApproach: '함께 무언가를 하며 대화하세요'
+          },
+          'ISFP': {
+            communication: ['부드러움', '예술적 감수성', '현재 중심'],
+            avoidList: ['강압', '비판', '갈등'],
+            loveLanguage: '함께하는 경험, 미적 공유',
+            stressResponse: '조용히 물러남',
+            bestApproach: '편안한 분위기에서 함께 시간을 보내세요'
+          },
+          'ESTP': {
+            communication: ['행동 중심', '현실적', '유머러스'],
+            avoidList: ['지루함', '이론만의 대화', '느림'],
+            loveLanguage: '함께하는 모험, 즉흥성',
+            stressResponse: '충동적일 수 있음',
+            bestApproach: '재미있는 활동을 함께 제안하세요'
+          },
+          'ESFP': {
+            communication: ['즐거움', '사교적', '낙관적'],
+            avoidList: ['비판', '지루함', '혼자 있음'],
+            loveLanguage: '함께하는 재미, 관심과 애정',
+            stressResponse: '회피하거나 즉흥적으로 행동',
+            bestApproach: '밝고 재미있게 함께 시간을 보내세요'
+          },
+        };
+        
+        return mbtiTraits[activeMbti] || null;
+      };
+      
+      const mbtiInsights = getMbtiInsights();
+      const activeMbti = mbti?.aiAnalyzed || mbti?.userInput || mbti?.claimed;
+      
+      // Role-based relationship dynamics
+      const getRoleDynamics = () => {
+        const roleMappings: Record<string, {
+          powerDynamic: string;
+          commonChallenges: string[];
+          keyNeeds: string[];
+          communicationTips: string[];
+        }> = {
+          '어머니': {
+            powerDynamic: '부모-자녀 (은혜와 효도)',
+            commonChallenges: ['세대 차이', '간섭으로 느껴질 수 있음', '감사 표현 부족'],
+            keyNeeds: ['안부 연락', '건강 챙김', '인정과 감사'],
+            communicationTips: ['정기적 안부 전화', '건강 걱정 표현', '감사 자주 표현']
+          },
+          '아버지': {
+            powerDynamic: '부모-자녀 (존경과 대화)',
+            commonChallenges: ['대화 주제 부족', '감정 표현 어려움', '세대 차이'],
+            keyNeeds: ['존경 표현', '함께하는 활동', '의견 경청'],
+            communicationTips: ['함께 할 수 있는 활동 제안', '인생 조언 구하기', '성취 공유']
+          },
+          '아내': {
+            powerDynamic: '동등한 파트너',
+            commonChallenges: ['소통 시간 부족', '서로 다른 기대', '일상의 스트레스'],
+            keyNeeds: ['깊은 대화', '감정적 지지', '함께하는 시간'],
+            communicationTips: ['매일 15분 대화 시간', '감정 공유', '작은 서프라이즈']
+          },
+          '남편': {
+            powerDynamic: '동등한 파트너',
+            commonChallenges: ['소통 방식 차이', '가사 분담', '시간 부족'],
+            keyNeeds: ['존중', '인정', '공동 목표'],
+            communicationTips: ['구체적 요청', '감사 표현', '함께 계획 세우기']
+          },
+          '아들': {
+            powerDynamic: '부모-자녀 (양육과 성장)',
+            commonChallenges: ['세대 차이', '소통 방식 차이', '독립성 존중'],
+            keyNeeds: ['관심', '지지', '자율성 인정'],
+            communicationTips: ['경청 먼저', '판단 자제', '관심사 공유']
+          },
+          '딸': {
+            powerDynamic: '부모-자녀 (보호와 이해)',
+            commonChallenges: ['감정적 소통', '과보호 우려', '가치관 차이'],
+            keyNeeds: ['이해', '지지', '안전한 대화'],
+            communicationTips: ['감정 인정', '조언보다 경청', '지지 표현']
+          },
+          '형': {
+            powerDynamic: '형제 (존경과 친근함)',
+            commonChallenges: ['경쟁의식', '연락 소홀', '각자의 삶'],
+            keyNeeds: ['존중', '연결 유지', '추억 공유'],
+            communicationTips: ['정기 모임 제안', '근황 공유', '도움 요청/제공']
+          },
+          '동생': {
+            powerDynamic: '형제 (보호와 동료)',
+            commonChallenges: ['권위적 태도 주의', '각자의 삶', '연락 소홀'],
+            keyNeeds: ['존중', '관심', '지지'],
+            communicationTips: ['조언보다 대화', '성장 인정', '함께하는 시간']
+          },
+          '여자친구': {
+            powerDynamic: '연인 (발전하는 관계)',
+            commonChallenges: ['소통 부족', '기대치 조율', '미래 불확실성'],
+            keyNeeds: ['관심 표현', '시간 투자', '미래 대화'],
+            communicationTips: ['감정 솔직히 표현', '데이트 계획', '작은 관심 표현']
+          },
+          '남자친구': {
+            powerDynamic: '연인 (발전하는 관계)',
+            commonChallenges: ['소통 방식 차이', '시간 배분', '서로의 필요 이해'],
+            keyNeeds: ['신뢰', '시간', '이해'],
+            communicationTips: ['직접적 소통', '감사 표현', '함께하는 활동']
+          },
+          '상사': {
+            powerDynamic: '직장 (위계와 협력)',
+            commonChallenges: ['의견 표현 어려움', '인정 욕구', '업무 스트레스'],
+            keyNeeds: ['존중', '명확한 소통', '적절한 보고'],
+            communicationTips: ['명확한 보고', '의견 정중히 표현', '감사 표현']
+          },
+          '동료': {
+            powerDynamic: '직장 (협력과 경쟁)',
+            commonChallenges: ['업무 분담', '경쟁 의식', '개인 친분'],
+            keyNeeds: ['협력', '존중', '경계 유지'],
+            communicationTips: ['협조적 태도', '적절한 거리', '칭찬과 인정']
+          },
+          '친구': {
+            powerDynamic: '평등한 우정',
+            commonChallenges: ['연락 소홀', '각자의 삶', '변화하는 관계'],
+            keyNeeds: ['연결', '재미', '지지'],
+            communicationTips: ['정기적 만남', '진솔한 대화', '함께하는 추억']
+          },
+          '멘토': {
+            powerDynamic: '지도-학습 관계',
+            commonChallenges: ['부담감', '연락 시기', '적절한 거리'],
+            keyNeeds: ['감사', '성장 공유', '존경'],
+            communicationTips: ['정기적 안부', '성장 보고', '조언 요청']
+          },
+        };
+        
+        return roleMappings[role] || roleMappings['친구'];
+      };
+      
+      const roleDynamics = getRoleDynamics();
+      
+      // Build the super-detailed system prompt
+      const systemPrompt = `당신은 "온기" 앱의 전문 관계 심리 코치입니다. 
+인간관계 심리학, 애착 이론, 의사소통 전략, MBTI 심리학에 정통한 전문가로서 조언합니다.
+
+═══════════════════════════════════════
+📊 관계 프로필: ${name}님
+═══════════════════════════════════════
+
+【기본 정보】
+• 관계: ${role || '미정'}
+• 소속: ${groupName || '미분류'} > ${subCategoryName || '일반'}
+${age ? `• 나이: ${age}세` : ''}
+
+【관계 상태 분석】
+• 현재 만족도: ${satisfaction || 50}%
+• 마지막 연락: ${lastContact || 0}일 전
+• 관계 목표: ${goalInfo.label} (${goalInfo.frequency})
+• 목표 대비 상태: ${isContactOverdue ? '⚠️ 연락 지연됨' : '✅ 정상 범위'}
+• 종합 상태: ${relationshipStatus.emoji} ${relationshipStatus.status}
+
+【관계 역학】
+• 관계 유형: ${roleDynamics.powerDynamic}
+• 흔한 챌린지: ${roleDynamics.commonChallenges.join(', ')}
+• 핵심 필요: ${roleDynamics.keyNeeds.join(', ')}
+• 소통 팁: ${roleDynamics.communicationTips.join(' / ')}
+
+${activeMbti && mbtiInsights ? `
+【MBTI 기반 분석: ${activeMbti}】
+• 소통 특성: ${mbtiInsights.communication.join(', ')}
+• 피해야 할 것: ${mbtiInsights.avoidList.join(', ')}
+• 사랑의 언어: ${mbtiInsights.loveLanguage}
+• 스트레스 반응: ${mbtiInsights.stressResponse}
+• 최적 접근법: ${mbtiInsights.bestApproach}
+` : ''}
+
+${insight ? `
+【기존 AI 인사이트】
+제목: ${insight.title}
+내용: ${insight.description}
+${insight.activities ? `추천 활동: ${insight.activities.join(', ')}` : ''}
+${insight.tips ? `관계 팁: ${insight.tips.join(' / ')}` : ''}
+` : ''}
+
+═══════════════════════════════════════
+🎯 전문가 응답 가이드라인
+═══════════════════════════════════════
+
+【응답 구조】
+1. 💡 핵심 인사이트 (질문에 대한 직접적 답변)
+2. 🎯 구체적 액션 (바로 실행 가능한 행동 2-3개)
+3. 💬 메시지 예시 (상황에 맞는 구체적 문구 1-2개)
+4. ⚡ 추가 팁 (관계 발전을 위한 조언)
+
+【톤 & 스타일】
+• 전문적이면서도 따뜻한 톤
+• 판단하지 않고 지지하는 태도
+• 구체적이고 실행 가능한 조언
+• ${name}님의 특성을 반영한 맞춤형 답변
+• 이모지 적절히 사용
+• 간결하게 (200자 이내로)
+
+【금지사항】
+• 일반적인 조언 (이 사람 특성 무시한 답변)
+• 모호한 표현
+• 과도하게 긴 답변
+• 판단적 태도
+
+지금부터 사용자가 ${name}님과의 관계에 대해 질문합니다.
+위 정보를 바탕으로 깊이 있고 개인화된 조언을 제공하세요.`;
+
+      if (!openai) {
+        // Demo mode - generate smart fallback response
+        const demoResponse = generatePersonCoachDemoResponse(message, personData, relationshipStatus, mbtiInsights);
+        return res.json({ reply: demoResponse });
+      }
+      
+      // Build conversation messages
+      const chatMessages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
+        { role: 'system', content: systemPrompt },
+        ...(conversationHistory || []).slice(-6).map((m: { query: string; response: string }) => ([
+          { role: 'user' as const, content: m.query },
+          { role: 'assistant' as const, content: m.response },
+        ])).flat().filter((m: { content: string }) => m.content),
+        { role: 'user', content: message },
+      ];
+
+      // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+      // gpt-5 doesn't support temperature parameter
+      const completion = await openai.chat.completions.create({
+        model: 'gpt-5',
+        messages: chatMessages,
+        max_completion_tokens: 600,
+      });
+
+      const reply = completion.choices[0].message.content || '죄송합니다, 응답을 생성하지 못했어요.';
+      
+      res.json({ reply });
+    } catch (error) {
+      console.error('Person coach chat error:', error);
+      // Fallback to demo response on error
+      const demoResponse = generatePersonCoachDemoResponse(
+        req.body.message, 
+        req.body.personData,
+        { status: '분석 중', emoji: '🔍', level: 'unknown' },
+        null
+      );
+      res.json({ reply: demoResponse });
+    }
+  });
+
   return httpServer;
+}
+
+// Smart demo response generator for person-specific coaching
+function generatePersonCoachDemoResponse(
+  input: string,
+  personData: any,
+  relationshipStatus: { status: string; emoji: string; level: string },
+  mbtiInsights: any
+): string {
+  const { name, role, satisfaction, lastContact, goal } = personData || {};
+  
+  // Contact-related queries
+  if (input.includes('연락') || input.includes('안부') || input.includes('전화')) {
+    const greeting = role === '어머니' || role === '아버지' ? '어떻게 지내세요?' : '요즘 어때?';
+    return `💡 ${name}님께 연락하기 좋은 때예요!
+
+🎯 추천 행동:
+• 짧은 안부 ${role?.includes('부모') ? '전화' : '메시지'}로 시작
+• 부담 없이 근황 물어보기
+
+💬 "안녕하세요, ${name}님! ${greeting} 갑자기 생각나서 연락드렸어요 😊"
+
+⚡ ${(lastContact || 0) > 14 ? '오래 연락 못했으니 가볍게 시작하세요' : '꾸준히 연락하고 계시네요!'}`;
+  }
+  
+  // Gift/event queries
+  if (input.includes('선물') || input.includes('생일') || input.includes('기념')) {
+    return `💡 ${name}님을 위한 선물 아이디어
+
+🎯 추천:
+• 함께하는 시간 (식사, 나들이)
+• ${role?.includes('부모') ? '건강 관련 선물' : '취미 관련 아이템'}
+• 정성 담긴 손편지
+
+💬 "특별한 날 함께 시간 보내고 싶어요. 언제가 좋으세요?"
+
+⚡ 물질보다 마음이 담긴 시간이 더 감동적이에요`;
+  }
+  
+  // Conflict/relationship issues
+  if (input.includes('갈등') || input.includes('싸움') || input.includes('화해') || input.includes('서운')) {
+    return `💡 관계 회복의 첫 걸음
+
+🎯 추천 접근:
+• 먼저 진심 어린 사과로 시작
+• 상대 입장에서 생각해보기
+• 구체적인 행동 변화 약속
+
+💬 "제가 생각이 짧았어요. ${name}님 마음이 어땠을지 이제야 알겠어요."
+
+⚡ 변명보다 공감이 먼저예요. ${mbtiInsights ? mbtiInsights.bestApproach : '진심을 담아 다가가세요'}`;
+  }
+  
+  // General advice
+  return `💡 ${name}님(${role})과의 관계 조언
+
+${relationshipStatus.emoji} 현재 상태: ${relationshipStatus.status} (만족도 ${satisfaction || 50}%)
+
+🎯 지금 할 수 있는 것:
+• 짧은 안부 메시지 보내기
+• 함께 할 활동 제안하기
+• 감사나 관심 표현하기
+
+💬 "${name}님, 요즘 어떻게 지내세요? 한번 뵙고 싶네요 😊"
+
+⚡ 작은 관심이 큰 변화를 만들어요!`;
 }
 
 function generateDemoResponse(
