@@ -1,8 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Sparkles, User, Bot, AtSign, TrendingUp, TrendingDown, AlertTriangle, Heart, Users, Briefcase, HeartHandshake, GraduationCap, Globe, Archive, ChevronDown, ChevronUp, Calendar, Gift, Clock, CalendarDays, Bell, ChevronRight, Cake, PartyPopper } from 'lucide-react';
-import { demoChat, quickPrompts, mentionOptions, ChatMessage, relationshipGroups, upcomingEvents } from '@/lib/data';
-import { useLocation } from 'wouter';
+import { Send, Sparkles, User, Bot, AtSign, TrendingUp, AlertTriangle, Heart, Users, Briefcase, HeartHandshake, GraduationCap, Globe, Archive, ChevronDown, ChevronUp } from 'lucide-react';
+import { demoChat, quickPrompts, mentionOptions, ChatMessage, relationshipGroups } from '@/lib/data';
 
 const categoryIcons: Record<string, any> = {
   'family': Heart,
@@ -12,22 +11,6 @@ const categoryIcons: Record<string, any> = {
   'mentor': GraduationCap,
   'social': Globe,
   'archive': Archive,
-};
-
-const eventTypeIcons: Record<string, any> = {
-  'birthday': Cake,
-  'anniversary': Heart,
-  'meeting': Users,
-  'reminder': Bell,
-  'custom': PartyPopper,
-};
-
-const eventTypeColors: Record<string, string> = {
-  'birthday': '#EC4899',
-  'anniversary': '#EF4444',
-  'meeting': '#3B82F6',
-  'reminder': '#F59E0B',
-  'custom': '#8B5CF6',
 };
 
 const insights = [
@@ -75,10 +58,8 @@ export default function Coach() {
   const [isTyping, setIsTyping] = useState(false);
   const [showMentions, setShowMentions] = useState(false);
   const [showDashboard, setShowDashboard] = useState(true);
-  const [activeTab, setActiveTab] = useState<'insights' | 'events'>('insights');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [, setLocation] = useLocation();
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -158,21 +139,6 @@ export default function Coach() {
 
   const categoryStats = getCategoryStats();
   const overallScore = Math.round(categoryStats.reduce((sum, c) => sum + c.satisfaction, 0) / categoryStats.length);
-  
-  const sortedEvents = [...upcomingEvents].sort((a, b) => a.daysUntil - b.daysUntil);
-
-  const getDDayText = (days: number) => {
-    if (days === 0) return 'D-Day';
-    if (days < 0) return `D+${Math.abs(days)}`;
-    return `D-${days}`;
-  };
-
-  const getDDayColor = (days: number) => {
-    if (days <= 3) return '#EF4444';
-    if (days <= 7) return '#F59E0B';
-    if (days <= 14) return '#3B82F6';
-    return '#6B7280';
-  };
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
@@ -249,178 +215,77 @@ export default function Coach() {
                   })}
                 </div>
 
-                <div className="flex gap-1 p-0.5 rounded-xl mb-3" style={{ background: 'rgba(0,0,0,0.04)' }}>
-                  {[
-                    { id: 'insights', label: '알림', icon: Bell },
-                    { id: 'events', label: '다가오는 일정', icon: CalendarDays },
-                  ].map(tab => (
-                    <motion.button
-                      key={tab.id}
-                      onClick={() => setActiveTab(tab.id as 'insights' | 'events')}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-[11px] font-medium transition-all"
-                      style={{
-                        background: activeTab === tab.id ? 'rgba(255,255,255,0.9)' : 'transparent',
-                        color: activeTab === tab.id ? '#7C3AED' : 'rgba(0,0,0,0.5)',
-                        boxShadow: activeTab === tab.id ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-                      }}
-                      whileTap={{ scale: 0.98 }}
-                      data-testid={`tab-${tab.id}`}
-                    >
-                      <tab.icon className="w-3.5 h-3.5" />
-                      {tab.label}
-                    </motion.button>
-                  ))}
-                </div>
-
-                <AnimatePresence mode="wait">
-                  {activeTab === 'insights' ? (
+                <div className="space-y-2">
+                  {insights.slice(0, 3).map((insight, idx) => (
                     <motion.div
-                      key="insights"
+                      key={idx}
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: 10 }}
-                      className="space-y-2"
+                      transition={{ delay: idx * 0.1 }}
+                      className="p-3 rounded-xl"
+                      style={{
+                        background: insight.type === 'warning' 
+                          ? 'rgba(239,68,68,0.08)' 
+                          : insight.type === 'positive'
+                          ? 'rgba(34,197,94,0.08)'
+                          : `${insight.color}08`,
+                        border: insight.type === 'warning'
+                          ? '1px solid rgba(239,68,68,0.2)'
+                          : insight.type === 'positive'
+                          ? '1px solid rgba(34,197,94,0.2)'
+                          : `1px solid ${insight.color}15`,
+                      }}
                     >
-                      {insights.slice(0, 3).map((insight, idx) => (
-                        <motion.div
-                          key={idx}
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: idx * 0.1 }}
-                          className="p-3 rounded-xl"
-                          style={{
+                      <div className="flex items-start gap-2.5">
+                        <div 
+                          className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+                          style={{ 
                             background: insight.type === 'warning' 
-                              ? 'rgba(239,68,68,0.08)' 
+                              ? 'rgba(239,68,68,0.15)' 
                               : insight.type === 'positive'
-                              ? 'rgba(34,197,94,0.08)'
-                              : `${insight.color}08`,
-                            border: insight.type === 'warning'
-                              ? '1px solid rgba(239,68,68,0.2)'
-                              : insight.type === 'positive'
-                              ? '1px solid rgba(34,197,94,0.2)'
-                              : `1px solid ${insight.color}15`,
+                              ? 'rgba(34,197,94,0.15)'
+                              : `${insight.color}15` 
                           }}
                         >
-                          <div className="flex items-start gap-2.5">
-                            <div 
-                              className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+                          {insight.type === 'warning' ? (
+                            <AlertTriangle className="w-3 h-3 text-red-500" />
+                          ) : insight.type === 'positive' ? (
+                            <Heart className="w-3 h-3 text-green-500" />
+                          ) : (
+                            <Sparkles className="w-3 h-3" style={{ color: insight.color }} />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5 mb-0.5">
+                            <span className="text-[11px] font-semibold text-foreground">{insight.title}</span>
+                            <span 
+                              className="text-[9px] px-1.5 py-0.5 rounded-full font-medium"
                               style={{ 
-                                background: insight.type === 'warning' 
-                                  ? 'rgba(239,68,68,0.15)' 
-                                  : insight.type === 'positive'
-                                  ? 'rgba(34,197,94,0.15)'
-                                  : `${insight.color}15` 
+                                background: `${insight.color}15`,
+                                color: insight.color,
                               }}
                             >
-                              {insight.type === 'warning' ? (
-                                <AlertTriangle className="w-3 h-3 text-red-500" />
-                              ) : insight.type === 'positive' ? (
-                                <Heart className="w-3 h-3 text-green-500" />
-                              ) : (
-                                <Sparkles className="w-3 h-3" style={{ color: insight.color }} />
-                              )}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-1.5 mb-0.5">
-                                <span className="text-[11px] font-semibold text-foreground">{insight.title}</span>
-                                <span 
-                                  className="text-[9px] px-1.5 py-0.5 rounded-full font-medium"
-                                  style={{ 
-                                    background: `${insight.color}15`,
-                                    color: insight.color,
-                                  }}
-                                >
-                                  {insight.category}
-                                </span>
-                              </div>
-                              <p className="text-[10px] text-foreground/60 leading-relaxed">{insight.description}</p>
-                              {insight.action && (
-                                <motion.button
-                                  className="mt-2 px-2.5 py-1 rounded-md text-[10px] font-semibold"
-                                  style={{
-                                    background: insight.type === 'warning' ? 'rgba(239,68,68,0.1)' : `${insight.color}15`,
-                                    color: insight.type === 'warning' ? '#EF4444' : insight.color,
-                                  }}
-                                  whileTap={{ scale: 0.95 }}
-                                >
-                                  {insight.action}
-                                </motion.button>
-                              )}
-                            </div>
+                              {insight.category}
+                            </span>
                           </div>
-                        </motion.div>
-                      ))}
+                          <p className="text-[10px] text-foreground/60 leading-relaxed">{insight.description}</p>
+                          {insight.action && (
+                            <motion.button
+                              className="mt-2 px-2.5 py-1 rounded-md text-[10px] font-semibold"
+                              style={{
+                                background: insight.type === 'warning' ? 'rgba(239,68,68,0.1)' : `${insight.color}15`,
+                                color: insight.type === 'warning' ? '#EF4444' : insight.color,
+                              }}
+                              whileTap={{ scale: 0.95 }}
+                            >
+                              {insight.action}
+                            </motion.button>
+                          )}
+                        </div>
+                      </div>
                     </motion.div>
-                  ) : (
-                    <motion.div
-                      key="events"
-                      initial={{ opacity: 0, x: 10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -10 }}
-                      className="space-y-2"
-                    >
-                      {sortedEvents.map((event, idx) => {
-                        const EventIcon = eventTypeIcons[event.type] || Calendar;
-                        const eventColor = eventTypeColors[event.type];
-                        const groupColor = relationshipGroups.find(g => g.id === event.groupId)?.color || '#6B7280';
-                        
-                        return (
-                          <motion.div
-                            key={event.id}
-                            initial={{ opacity: 0, y: 5 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: idx * 0.05 }}
-                            onClick={() => setLocation(`/person/${event.personId}`)}
-                            className="p-3 rounded-xl cursor-pointer transition-all"
-                            style={{
-                              background: 'rgba(255,255,255,0.8)',
-                              border: '1px solid rgba(0,0,0,0.06)',
-                              boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-                            }}
-                            whileTap={{ scale: 0.98 }}
-                            data-testid={`event-${event.id}`}
-                          >
-                            <div className="flex items-center gap-3">
-                              <div 
-                                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                                style={{ background: `${eventColor}15` }}
-                              >
-                                <EventIcon className="w-5 h-5" style={{ color: eventColor }} />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="text-[12px] font-semibold text-foreground">{event.title}</span>
-                                  <span 
-                                    className="text-[9px] px-1.5 py-0.5 rounded-full font-medium"
-                                    style={{ background: `${groupColor}15`, color: groupColor }}
-                                  >
-                                    {event.personName}
-                                  </span>
-                                </div>
-                                {event.note && (
-                                  <p className="text-[10px] text-foreground/50 mt-0.5 truncate">{event.note}</p>
-                                )}
-                              </div>
-                              <div className="flex flex-col items-end gap-0.5">
-                                <span 
-                                  className="text-[13px] font-bold"
-                                  style={{ color: getDDayColor(event.daysUntil) }}
-                                >
-                                  {getDDayText(event.daysUntil)}
-                                </span>
-                                <span className="text-[9px] text-foreground/40">
-                                  {event.date.toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' })}
-                                </span>
-                              </div>
-                              <ChevronRight className="w-4 h-4 text-foreground/20 shrink-0" />
-                            </div>
-                          </motion.div>
-                        );
-                      })}
-                      
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                  ))}
+                </div>
               </div>
             </motion.div>
           )}
