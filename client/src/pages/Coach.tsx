@@ -1,8 +1,54 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Sparkles, User, Bot, AtSign, Users, UserCircle, Globe, ChevronUp, Hash, Heart, Briefcase, HeartHandshake, GraduationCap } from 'lucide-react';
+import { Send, Sparkles, User, Bot, AtSign, Users, UserCircle, Globe, ChevronUp, Hash, Heart, Briefcase, HeartHandshake, GraduationCap, History, X, Star, Clock, ChevronRight } from 'lucide-react';
 import { demoChat, mentionOptions, ChatMessage } from '@/lib/data';
 import { sendMessageToCoach } from '@/lib/coachApi';
+
+interface ChatSession {
+  id: string;
+  date: Date;
+  preview: string;
+  relatedPerson?: string;
+  relatedGroup?: string;
+  messages: ChatMessage[];
+  starred?: boolean;
+}
+
+const demoHistory: ChatSession[] = [
+  {
+    id: 'h1',
+    date: new Date('2026-01-30'),
+    preview: '엄마와의 관계 개선 방법',
+    relatedPerson: '엄마',
+    relatedGroup: '가족',
+    starred: true,
+    messages: [
+      { id: 'h1-1', role: 'user', content: '@엄마 요즘 연락을 자주 못했는데 어떻게 하면 좋을까?' },
+      { id: 'h1-2', role: 'assistant', content: '엄마와의 관계를 개선하려면 작은 것부터 시작해보세요. 오늘 짧은 안부 문자 하나 보내는 것은 어떨까요? "엄마 오늘 하루 어땠어요?"처럼 간단한 질문도 좋아요.' },
+    ],
+  },
+  {
+    id: 'h2',
+    date: new Date('2026-01-28'),
+    preview: '직장 동료와의 갈등 해결',
+    relatedGroup: '직장',
+    messages: [
+      { id: 'h2-1', role: 'user', content: '#직장 팀원과 의견 충돌이 있어서 힘들어' },
+      { id: 'h2-2', role: 'assistant', content: '직장에서의 갈등은 자연스러운 일이에요. 우선 상대방의 입장에서 생각해보고, 1:1로 대화할 시간을 마련해보세요.' },
+    ],
+  },
+  {
+    id: 'h3',
+    date: new Date('2026-01-25'),
+    preview: '수진이 생일 선물 추천',
+    relatedPerson: '수진',
+    relatedGroup: '연인',
+    messages: [
+      { id: 'h3-1', role: 'user', content: '@수진 생일이 다가오는데 선물 뭘 할까?' },
+      { id: 'h3-2', role: 'assistant', content: '수진님의 취미나 관심사를 생각해보세요. 물질적인 선물보다 함께하는 시간이나 경험을 선물하는 것도 좋아요. 예를 들어 좋아하는 레스토랑 예약이나 여행 계획은 어떨까요?' },
+    ],
+  },
+];
 
 const groupTags = [
   { id: 'family', name: '가족', icon: Heart, color: '#8B5CF6' },
@@ -19,8 +65,40 @@ export default function Coach() {
   const [showMentions, setShowMentions] = useState(false);
   const [showGroups, setShowGroups] = useState(false);
   const [showGuide, setShowGuide] = useState(true);
+  const [showHistory, setShowHistory] = useState(false);
+  const [historyFilter, setHistoryFilter] = useState<'all' | 'starred'>('all');
+  const [chatHistory, setChatHistory] = useState<ChatSession[]>(demoHistory);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const toggleStar = (sessionId: string) => {
+    setChatHistory(prev => prev.map(session => 
+      session.id === sessionId ? { ...session, starred: !session.starred } : session
+    ));
+  };
+
+  const loadSession = (session: ChatSession) => {
+    setMessages(session.messages);
+    setShowHistory(false);
+  };
+
+  const formatDate = (date: Date) => {
+    const today = new Date();
+    const diffDays = Math.floor((today.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+    if (diffDays === 0) return '오늘';
+    if (diffDays === 1) return '어제';
+    if (diffDays < 7) return `${diffDays}일 전`;
+    return `${date.getMonth() + 1}/${date.getDate()}`;
+  };
+
+  const getGroupColor = (groupName?: string) => {
+    const group = groupTags.find(g => g.name === groupName);
+    return group?.color || '#6B7280';
+  };
+
+  const filteredHistory = historyFilter === 'starred' 
+    ? chatHistory.filter(s => s.starred) 
+    : chatHistory;
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -118,19 +196,207 @@ export default function Coach() {
             <h1 className="text-[13px] font-bold text-foreground">ONGI AI 코치</h1>
             <p className="text-[10px] text-foreground/50">관계 고민 상담</p>
           </div>
-          <motion.button
-            onClick={() => setShowGuide(!showGuide)}
-            className="px-2.5 py-1 rounded-lg text-[10px] font-semibold"
-            style={{ 
-              background: 'rgba(139,92,246,0.1)',
-              color: '#7C3AED',
-            }}
-            whileTap={{ scale: 0.95 }}
-          >
-            사용법
-          </motion.button>
+          <div className="flex items-center gap-1.5">
+            <motion.button
+              onClick={() => setShowHistory(true)}
+              className="p-1.5 rounded-lg"
+              style={{ 
+                background: 'rgba(139,92,246,0.1)',
+              }}
+              whileTap={{ scale: 0.95 }}
+              data-testid="history-button"
+            >
+              <History className="w-4 h-4 text-violet-500" />
+            </motion.button>
+            <motion.button
+              onClick={() => setShowGuide(!showGuide)}
+              className="px-2.5 py-1 rounded-lg text-[10px] font-semibold"
+              style={{ 
+                background: 'rgba(139,92,246,0.1)',
+                color: '#7C3AED',
+              }}
+              whileTap={{ scale: 0.95 }}
+            >
+              사용법
+            </motion.button>
+          </div>
         </div>
       </motion.div>
+
+      {/* History Panel */}
+      <AnimatePresence>
+        {showHistory && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 z-50 flex flex-col"
+            style={{ background: 'rgba(0,0,0,0.3)', backdropFilter: 'blur(4px)' }}
+            onClick={() => setShowHistory(false)}
+          >
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              className="mt-auto rounded-t-3xl overflow-hidden"
+              style={{
+                background: 'linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.95) 100%)',
+                maxHeight: '75%',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between px-5 py-4 border-b border-black/5">
+                <div className="flex items-center gap-2">
+                  <div 
+                    className="w-8 h-8 rounded-lg flex items-center justify-center"
+                    style={{ background: 'rgba(139,92,246,0.12)' }}
+                  >
+                    <History className="w-4 h-4 text-violet-500" />
+                  </div>
+                  <div>
+                    <h2 className="text-[14px] font-bold text-foreground">대화 히스토리</h2>
+                    <p className="text-[10px] text-foreground/50">관계별로 정리된 과거 대화</p>
+                  </div>
+                </div>
+                <motion.button
+                  onClick={() => setShowHistory(false)}
+                  className="p-2 rounded-full"
+                  style={{ background: 'rgba(0,0,0,0.05)' }}
+                  whileTap={{ scale: 0.9 }}
+                >
+                  <X className="w-4 h-4 text-foreground/50" />
+                </motion.button>
+              </div>
+
+              {/* Filter Tabs */}
+              <div className="flex gap-2 px-5 py-3">
+                <motion.button
+                  onClick={() => setHistoryFilter('all')}
+                  className="px-3 py-1.5 rounded-full text-[11px] font-semibold"
+                  style={{
+                    background: historyFilter === 'all' ? 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)' : 'rgba(0,0,0,0.05)',
+                    color: historyFilter === 'all' ? 'white' : 'rgba(0,0,0,0.5)',
+                  }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  전체 ({chatHistory.length})
+                </motion.button>
+                <motion.button
+                  onClick={() => setHistoryFilter('starred')}
+                  className="px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1"
+                  style={{
+                    background: historyFilter === 'starred' ? 'linear-gradient(135deg, #F59E0B 0%, #EAB308 100%)' : 'rgba(0,0,0,0.05)',
+                    color: historyFilter === 'starred' ? 'white' : 'rgba(0,0,0,0.5)',
+                  }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <Star className="w-3 h-3" />
+                  저장됨 ({chatHistory.filter(s => s.starred).length})
+                </motion.button>
+              </div>
+
+              {/* History List */}
+              <div className="overflow-y-auto px-5 pb-8" style={{ maxHeight: 'calc(75vh - 140px)' }}>
+                <div className="space-y-2">
+                  {filteredHistory.length === 0 ? (
+                    <div className="text-center py-8">
+                      <Star className="w-8 h-8 text-foreground/20 mx-auto mb-2" />
+                      <p className="text-[12px] text-foreground/40">저장된 대화가 없어요</p>
+                    </div>
+                  ) : (
+                    filteredHistory.map((session, idx) => (
+                      <motion.div
+                        key={session.id}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: idx * 0.05 }}
+                        className="p-3 rounded-xl cursor-pointer"
+                        style={{
+                          background: 'rgba(255,255,255,0.8)',
+                          border: '1px solid rgba(0,0,0,0.05)',
+                          boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                        }}
+                        onClick={() => loadSession(session)}
+                        whileTap={{ scale: 0.98 }}
+                      >
+                        <div className="flex items-start gap-3">
+                          <div 
+                            className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+                            style={{ background: `${getGroupColor(session.relatedGroup)}15` }}
+                          >
+                            {session.relatedPerson ? (
+                              <UserCircle className="w-4 h-4" style={{ color: getGroupColor(session.relatedGroup) }} />
+                            ) : (
+                              <Hash className="w-4 h-4" style={{ color: getGroupColor(session.relatedGroup) }} />
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-0.5">
+                              <span className="text-[12px] font-semibold text-foreground truncate">
+                                {session.preview}
+                              </span>
+                              {session.starred && (
+                                <Star className="w-3 h-3 text-amber-400 fill-amber-400 shrink-0" />
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {session.relatedPerson && (
+                                <span 
+                                  className="text-[9px] px-1.5 py-0.5 rounded-full font-medium"
+                                  style={{ 
+                                    background: `${getGroupColor(session.relatedGroup)}15`,
+                                    color: getGroupColor(session.relatedGroup),
+                                  }}
+                                >
+                                  @{session.relatedPerson}
+                                </span>
+                              )}
+                              {session.relatedGroup && (
+                                <span 
+                                  className="text-[9px] px-1.5 py-0.5 rounded-full font-medium"
+                                  style={{ 
+                                    background: `${getGroupColor(session.relatedGroup)}15`,
+                                    color: getGroupColor(session.relatedGroup),
+                                  }}
+                                >
+                                  #{session.relatedGroup}
+                                </span>
+                              )}
+                              <span className="text-[9px] text-foreground/40 flex items-center gap-0.5">
+                                <Clock className="w-2.5 h-2.5" />
+                                {formatDate(session.date)}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <motion.button
+                              onClick={(e) => { e.stopPropagation(); toggleStar(session.id); }}
+                              className="p-1.5 rounded-lg"
+                              style={{ background: session.starred ? 'rgba(245,158,11,0.1)' : 'transparent' }}
+                              whileTap={{ scale: 0.9 }}
+                            >
+                              <Star 
+                                className="w-3.5 h-3.5" 
+                                style={{ 
+                                  color: session.starred ? '#F59E0B' : 'rgba(0,0,0,0.2)',
+                                  fill: session.starred ? '#F59E0B' : 'transparent',
+                                }} 
+                              />
+                            </motion.button>
+                            <ChevronRight className="w-4 h-4 text-foreground/30" />
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="flex-1 overflow-y-auto px-4 py-2">
         <AnimatePresence>
