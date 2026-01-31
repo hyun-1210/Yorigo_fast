@@ -1,12 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Sparkles, User, Bot, AtSign, TrendingUp, TrendingDown, AlertTriangle, Heart, Users, Briefcase, UserHeart, GraduationCap, Globe, Archive, ChevronDown, ChevronUp } from 'lucide-react';
+import { Send, Sparkles, User, Bot, AtSign, TrendingUp, TrendingDown, AlertTriangle, Heart, Users, Briefcase, HeartHandshake, GraduationCap, Globe, Archive, ChevronDown, ChevronUp } from 'lucide-react';
 import { demoChat, quickPrompts, mentionOptions, ChatMessage, relationshipGroups } from '@/lib/data';
 
 const categoryIcons: Record<string, any> = {
   'family': Heart,
   'work': Briefcase,
-  'lover': UserHeart,
+  'lover': HeartHandshake,
   'friend': Users,
   'mentor': GraduationCap,
   'social': Globe,
