@@ -238,6 +238,7 @@ export default function Alerts() {
             const isCompleted = completedIds.has(notification.id);
             const priority = priorityConfig[notification.priority];
             const groupColor = getGroupColor(notification.groupId);
+            const detail = detailInfo[notification.id] || { tip: '관계를 소중히 여기세요', lastContact: '최근', relationScore: 70, suggestedTime: '가능한 빨리' };
 
             return (
               <motion.div
@@ -285,47 +286,67 @@ export default function Alerts() {
                     }}
                   />
 
-                  <div className="relative flex items-center gap-2.5">
-                    <motion.div 
-                      className="p-1.5 rounded-lg shrink-0"
-                      style={{ 
-                        background: `linear-gradient(135deg, ${groupColor}20 0%, ${groupColor}08 100%)`,
-                      }}
-                    >
-                      <Icon className="w-3.5 h-3.5" style={{ color: groupColor }} />
-                    </motion.div>
-                    
-                    <p className={`flex-1 text-[11px] leading-snug ${
-                      isCompleted ? 'line-through text-foreground/40' : 'text-foreground/70'
-                    }`}>
-                      {notification.message}
-                    </p>
-
-                    <div className="flex items-center gap-1.5 shrink-0 ml-auto">
-                      {!isCompleted && (
-                        <motion.button
-                          onClick={(e) => { e.stopPropagation(); }}
-                          className="px-2 py-1 rounded-md text-[9px] font-semibold text-white"
-                          style={{ 
-                            background: `linear-gradient(135deg, ${groupColor} 0%, ${groupColor}cc 100%)`,
-                          }}
-                          whileTap={{ scale: 0.95 }}
-                          data-testid={`cta-${notification.id}`}
-                        >
-                          {notification.cta}
-                        </motion.button>
-                      )}
-                      <motion.button
-                        onClick={(e) => handleComplete(notification.id, e)}
-                        className="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
+                  <div className="relative">
+                    <div className="flex items-start gap-2.5">
+                      <motion.div 
+                        className="p-1.5 rounded-lg shrink-0 mt-0.5"
                         style={{ 
-                          background: isCompleted ? 'rgba(34,197,94,0.15)' : 'rgba(0,0,0,0.05)' 
+                          background: `linear-gradient(135deg, ${groupColor}20 0%, ${groupColor}08 100%)`,
                         }}
-                        whileTap={{ scale: 0.9 }}
-                        data-testid={`complete-${notification.id}`}
                       >
-                        <Check className={`w-3.5 h-3.5 ${isCompleted ? 'text-green-600' : 'text-foreground/50'}`} />
-                      </motion.button>
+                        <Icon className="w-3.5 h-3.5" style={{ color: groupColor }} />
+                      </motion.div>
+                      
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5 mb-1">
+                          <span 
+                            className="text-[8px] px-1.5 py-0.5 rounded-full font-semibold"
+                            style={{ background: priority.bgColor, color: priority.color }}
+                          >
+                            {priority.label}
+                          </span>
+                          <span 
+                            className="text-[8px] px-1.5 py-0.5 rounded-full font-medium"
+                            style={{ background: `${groupColor}15`, color: groupColor }}
+                          >
+                            {detail.relationScore}%
+                          </span>
+                          <span className="text-[8px] text-foreground/35">{detail.lastContact}</span>
+                        </div>
+                        
+                        <p className={`text-[11px] leading-snug ${
+                          isCompleted ? 'line-through text-foreground/40' : 'text-foreground/70'
+                        }`}>
+                          {notification.message}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        {!isCompleted && (
+                          <motion.button
+                            onClick={(e) => { e.stopPropagation(); }}
+                            className="px-2 py-1 rounded-md text-[8px] font-semibold text-white"
+                            style={{ 
+                              background: `linear-gradient(135deg, ${groupColor} 0%, ${groupColor}cc 100%)`,
+                            }}
+                            whileTap={{ scale: 0.95 }}
+                            data-testid={`cta-${notification.id}`}
+                          >
+                            {notification.cta}
+                          </motion.button>
+                        )}
+                        <motion.button
+                          onClick={(e) => handleComplete(notification.id, e)}
+                          className="w-5 h-5 rounded-md flex items-center justify-center shrink-0"
+                          style={{ 
+                            background: isCompleted ? 'rgba(34,197,94,0.15)' : 'rgba(0,0,0,0.05)' 
+                          }}
+                          whileTap={{ scale: 0.9 }}
+                          data-testid={`complete-${notification.id}`}
+                        >
+                          <Check className={`w-3 h-3 ${isCompleted ? 'text-green-600' : 'text-foreground/50'}`} />
+                        </motion.button>
+                      </div>
                     </div>
                   </div>
                 </motion.div>
