@@ -389,75 +389,82 @@ export default function Alerts({ initialTab = 'overview', eventPersonId, onClear
             exit={{ opacity: 0, x: -20 }}
             className="flex-1 overflow-y-auto px-5 pb-4"
           >
-            {/* 핵심 지표 요약 카드 */}
+            {/* 이번 주 관계 미션 */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="p-4 rounded-2xl mb-4"
+              className="p-3 rounded-2xl mb-4"
               style={{
                 background: 'linear-gradient(135deg, rgba(139,92,246,0.08) 0%, rgba(168,85,247,0.04) 100%)',
                 border: '1px solid rgba(139,92,246,0.12)',
               }}
             >
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[11px] font-medium text-foreground/60">전체 관계 건강도</span>
-                <div className="flex items-center gap-1">
-                  <TrendingUp className="w-3 h-3 text-green-500" />
-                  <span className="text-[10px] text-green-500 font-medium">+2% 이번 주</span>
+              <div className="flex items-center justify-between mb-2.5">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-5 h-5 rounded-md flex items-center justify-center" style={{ background: 'rgba(139,92,246,0.15)' }}>
+                    <Sparkles className="w-3 h-3 text-violet-500" />
+                  </div>
+                  <span className="text-[11px] font-semibold text-foreground/80">이번 주 미션</span>
                 </div>
+                <span className="text-[10px] text-violet-500 font-medium">{completedIds.size}/3 완료</span>
               </div>
               
-              {/* 원형 프로그레스 */}
-              <div className="flex items-center gap-4">
-                <div className="relative w-20 h-20">
-                  <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
-                    <circle
-                      cx="40" cy="40" r="32"
-                      fill="none"
-                      stroke="rgba(139,92,246,0.1)"
-                      strokeWidth="8"
-                    />
-                    <motion.circle
-                      cx="40" cy="40" r="32"
-                      fill="none"
-                      stroke="url(#progressGradient)"
-                      strokeWidth="8"
-                      strokeLinecap="round"
-                      strokeDasharray={`${overallScore * 2.01} 201`}
-                      initial={{ strokeDasharray: "0 201" }}
-                      animate={{ strokeDasharray: `${overallScore * 2.01} 201` }}
-                      transition={{ duration: 1, ease: "easeOut" }}
-                    />
-                    <defs>
-                      <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="#8B5CF6" />
-                        <stop offset="100%" stopColor="#A855F7" />
-                      </linearGradient>
-                    </defs>
-                  </svg>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-xl font-bold text-violet-600">{overallScore}</span>
-                  </div>
-                </div>
-                
-                <div className="flex-1 space-y-1.5">
-                  {categoryStats.slice(0, 4).map(cat => (
-                    <div key={cat.id} className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full" style={{ background: cat.color }} />
-                      <span className="text-[10px] text-foreground/60 flex-1">{cat.name}</span>
-                      <div className="w-16 h-1.5 bg-black/[0.04] rounded-full overflow-hidden">
-                        <motion.div
-                          className="h-full rounded-full"
-                          style={{ background: cat.color }}
-                          initial={{ width: 0 }}
-                          animate={{ width: `${cat.satisfaction}%` }}
-                          transition={{ duration: 0.8, delay: 0.2 }}
-                        />
+              <div className="space-y-1.5">
+                {[
+                  { id: 'm1', text: '가족에게 안부 전화하기', icon: Heart, color: '#8B5CF6' },
+                  { id: 'm2', text: '친구와 커피 한 잔', icon: Users, color: '#3B82F6' },
+                  { id: 'm3', text: '감사 표현 한 번 하기', icon: MessageSquare, color: '#EC4899' },
+                ].map((mission, idx) => {
+                  const isCompleted = completedIds.has(mission.id);
+                  const MissionIcon = mission.icon;
+                  return (
+                    <motion.button
+                      key={mission.id}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: idx * 0.05 }}
+                      onClick={(e) => handleComplete(mission.id, e)}
+                      className="w-full p-2 rounded-xl flex items-center gap-2.5 transition-all"
+                      style={{
+                        background: isCompleted ? 'rgba(34,197,94,0.08)' : 'rgba(255,255,255,0.6)',
+                        border: isCompleted ? '1px solid rgba(34,197,94,0.2)' : '1px solid rgba(0,0,0,0.04)',
+                      }}
+                      whileTap={{ scale: 0.98 }}
+                      data-testid={`mission-${mission.id}`}
+                    >
+                      <div 
+                        className="w-5 h-5 rounded-md flex items-center justify-center transition-all"
+                        style={{ 
+                          background: isCompleted ? 'rgba(34,197,94,0.2)' : `${mission.color}15`,
+                        }}
+                      >
+                        {isCompleted ? (
+                          <Check className="w-3 h-3 text-green-500" />
+                        ) : (
+                          <MissionIcon className="w-3 h-3" style={{ color: mission.color }} />
+                        )}
                       </div>
-                      <span className="text-[9px] text-foreground/40 w-6 text-right">{cat.satisfaction}</span>
-                    </div>
-                  ))}
-                </div>
+                      <span 
+                        className="flex-1 text-left text-[11px] font-medium transition-all"
+                        style={{ 
+                          color: isCompleted ? 'rgba(34,197,94,0.8)' : 'rgba(0,0,0,0.7)',
+                          textDecoration: isCompleted ? 'line-through' : 'none',
+                        }}
+                      >
+                        {mission.text}
+                      </span>
+                      <div 
+                        className="w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all"
+                        style={{
+                          borderColor: isCompleted ? '#22C55E' : 'rgba(0,0,0,0.15)',
+                          background: isCompleted ? '#22C55E' : 'transparent',
+                        }}
+                      >
+                        {isCompleted && <Check className="w-2.5 h-2.5 text-white" />}
+                      </div>
+                    </motion.button>
+                  );
+                })}
               </div>
             </motion.div>
 
