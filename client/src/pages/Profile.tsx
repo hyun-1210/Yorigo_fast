@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { relationshipGroups } from '@/lib/data';
 import { 
@@ -17,6 +18,27 @@ import {
 } from 'lucide-react';
 
 export default function Profile() {
+  const [nickname, setNickname] = useState('사용자');
+  
+  useEffect(() => {
+    const storedNickname = localStorage.getItem('user_nickname');
+    if (storedNickname) {
+      setNickname(storedNickname);
+    }
+  }, []);
+
+  const handleLogout = () => {
+    // Clear all onboarding data
+    localStorage.removeItem('onboarding_complete');
+    localStorage.removeItem('user_nickname');
+    localStorage.removeItem('selected_categories');
+    localStorage.removeItem('category_settings');
+    localStorage.removeItem('selected_goals');
+    
+    // Redirect to logout endpoint
+    window.location.href = '/api/logout';
+  };
+
   const totalConnections = relationshipGroups.reduce((sum, g) => sum + g.members.length, 0);
   const avgSatisfaction = Math.round(
     relationshipGroups.reduce((sum, g) => sum + g.satisfaction, 0) / relationshipGroups.length
@@ -37,10 +59,10 @@ export default function Profile() {
               boxShadow: '0 4px 16px rgba(139,92,246,0.3)',
             }}
           >
-            사용자
+            {nickname.slice(0, 2)}
           </div>
           <div className="flex-1">
-            <h1 className="text-lg font-bold text-foreground">사용자님</h1>
+            <h1 className="text-lg font-bold text-foreground" data-testid="text-nickname">{nickname}님</h1>
             <p className="text-[11px] text-foreground/50">관계 관리를 시작한 지 30일째</p>
             <div className="flex items-center gap-1 mt-1.5">
               <div 
@@ -201,7 +223,8 @@ export default function Profile() {
             </motion.button>
           ))}
           <motion.button 
-            className="w-full flex items-center justify-between px-3 py-2.5 transition-colors"
+            onClick={handleLogout}
+            className="w-full flex items-center justify-between px-3 py-2.5 transition-colors hover:bg-red-50"
             style={{ borderTop: '1px solid rgba(0,0,0,0.04)' }}
             whileTap={{ x: 2 }}
             data-testid="button-logout"
