@@ -147,8 +147,11 @@ export default function People({ onSelectPerson, groups: apiGroups }: PeopleProp
             </div>
 
             <motion.button 
-              className="px-2 py-1 rounded-md flex items-center gap-1"
-              style={{ background: `${groupColor}10` }}
+              className="px-2.5 py-1.5 rounded-lg flex items-center gap-1"
+              style={{ 
+                background: 'linear-gradient(135deg, rgba(139,92,246,0.15) 0%, rgba(167,139,250,0.2) 100%)',
+                border: '1px solid rgba(139,92,246,0.25)',
+              }}
               whileTap={{ scale: 0.95 }}
               onClick={(e) => {
                 e.stopPropagation();
@@ -156,8 +159,8 @@ export default function People({ onSelectPerson, groups: apiGroups }: PeopleProp
               }}
               data-testid={`coaching-${person.id}`}
             >
-              <Zap className="w-3 h-3" style={{ color: groupColor }} />
-              <span className="text-[8px] font-semibold" style={{ color: groupColor }}>코칭</span>
+              <Zap className="w-3.5 h-3.5 text-violet-500" />
+              <span className="text-[10px] font-semibold text-violet-600">코칭</span>
             </motion.button>
           </div>
         </motion.div>
