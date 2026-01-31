@@ -32,9 +32,9 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
 
   const nodeCount = 5;
   const angleStep = (2 * Math.PI) / nodeCount;
-  const maxRadius = 90;
-  const centerX = 150;
-  const centerY = 150;
+  const maxRadius = 130;
+  const centerX = 180;
+  const centerY = 180;
 
   const gridLevels = [0.33, 0.66, 1];
 
@@ -67,11 +67,11 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
         <h2 className="text-[15px] font-semibold text-foreground">관계 현황</h2>
       </motion.div>
 
-      <div className="relative flex items-center justify-center" style={{ height: '280px' }}>
-        <div className="relative" style={{ width: '300px', height: '300px' }}>
+      <div className="relative flex items-center justify-center" style={{ height: '360px' }}>
+        <div className="relative" style={{ width: '360px', height: '360px' }}>
           <svg 
             className="absolute inset-0 w-full h-full"
-            viewBox="0 0 300 300"
+            viewBox="0 0 360 360"
           >
             <defs>
               <linearGradient id="radarFillGradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -188,7 +188,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
             const colors = nodeColors[index];
             const isActive = isSelected || isHovered;
             
-            const labelOffset = 30;
+            const labelOffset = 35;
             const labelX = centerX + Math.cos(point.angle) * (maxRadius + labelOffset);
             const labelY = centerY + Math.sin(point.angle) * (maxRadius + labelOffset);
             
@@ -238,7 +238,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
           })}
 
           <motion.div 
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full flex flex-col items-center justify-center"
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full flex flex-col items-center justify-center"
             style={{
               background: 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.04) 100%)',
               boxShadow: '0 4px 24px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.15)',
@@ -259,8 +259,8 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                   transition={{ duration: 0.2 }}
                   className="text-center"
                 >
-                  <p className="text-[8px] text-white/50 font-medium tracking-wide uppercase">만족도</p>
-                  <p className="text-xl font-bold text-white mt-0.5" style={{ lineHeight: 1 }}>
+                  <p className="text-[9px] text-white/50 font-medium tracking-wide uppercase">만족도</p>
+                  <p className="text-2xl font-bold text-white mt-0.5" style={{ lineHeight: 1 }}>
                     {selectedGroupData.satisfaction}
                   </p>
                 </motion.div>
@@ -273,8 +273,8 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                   transition={{ duration: 0.2 }}
                   className="text-center"
                 >
-                  <p className="text-[8px] text-white/50 font-medium tracking-wide uppercase">만족도</p>
-                  <p className="text-2xl font-bold text-white mt-0.5" style={{ lineHeight: 1 }}>
+                  <p className="text-[9px] text-white/50 font-medium tracking-wide uppercase">만족도</p>
+                  <p className="text-3xl font-bold text-white mt-0.5" style={{ lineHeight: 1 }}>
                     {totalScore}
                   </p>
                 </motion.div>
