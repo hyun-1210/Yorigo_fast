@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, Mail, Heart, BookOpen, BarChart3, Gift, Check, ChevronRight, AlertTriangle, Clock, Sparkles } from 'lucide-react';
+import { Bell, Mail, Heart, BookOpen, BarChart3, Gift, Check, ChevronRight, AlertTriangle, Clock, Sparkles, X, Calendar, MessageSquare, TrendingUp, User } from 'lucide-react';
 import { notifications, relationshipGroups } from '@/lib/data';
+import type { Notification } from '@/lib/data';
 
 const iconMap: Record<string, any> = {
   'mail': Mail,
@@ -14,14 +15,29 @@ const iconMap: Record<string, any> = {
 const priorityConfig = {
   high: { color: '#EF4444', bgColor: 'rgba(239,68,68,0.15)', label: '긴급', icon: AlertTriangle },
   medium: { color: '#F59E0B', bgColor: 'rgba(245,158,11,0.15)', label: '중요', icon: Clock },
-  low: { color: '#3B82F6', bgColor: 'rgba(59,130,246,0.15)', label: '참고', icon: Bell },
+  low: { color: '#3B82F6', bgColor: 'rgba(59,130,246,0.15)', label: '참고', icon: Sparkles },
+};
+
+const detailInfo: Record<string, { tip: string; lastContact: string; relationScore: number; suggestedTime: string }> = {
+  'n1': { tip: '짧은 안부 문자가 큰 효과를 줘요', lastContact: '9일 전', relationScore: 72, suggestedTime: '오늘 저녁 8시' },
+  'n2': { tip: '특별한 장소보다 함께하는 시간이 중요해요', lastContact: '3주 전', relationScore: 65, suggestedTime: '이번 주 토요일' },
+  'n3': { tip: '근황 공유는 관계 유지의 핵심이에요', lastContact: '1개월 전', relationScore: 58, suggestedTime: '이번 주 중' },
+  'n4': { tip: '목표 대비 실제 시간을 늘려보세요', lastContact: '2일 전', relationScore: 45, suggestedTime: '매일 10분씩' },
+  'n5': { tip: '미리 준비한 축하는 더 큰 감동을 줘요', lastContact: '1주 전', relationScore: 82, suggestedTime: '생일 당일 오전' },
+  'n6': { tip: '정기적인 보고는 신뢰를 쌓는 지름길', lastContact: '2일 전', relationScore: 70, suggestedTime: '내일 오전' },
+  'n7': { tip: '짧은 통화도 큰 의미가 있어요', lastContact: '5일 전', relationScore: 68, suggestedTime: '오늘 저녁' },
+  'n8': { tip: '힘든 시기에 먼저 연락하면 더 깊어져요', lastContact: '3일 전', relationScore: 75, suggestedTime: '지금 바로' },
+  'n9': { tip: '작은 서프라이즈가 관계를 살려요', lastContact: '1주 전', relationScore: 42, suggestedTime: '이번 주말' },
+  'n10': { tip: '균형 잡힌 시간 배분이 건강한 관계의 시작', lastContact: '오늘', relationScore: 55, suggestedTime: '매일 점검' },
 };
 
 export default function Alerts() {
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState<'all' | 'pending' | 'completed'>('all');
+  const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
 
-  const handleComplete = (id: string) => {
+  const handleComplete = (id: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
     setCompletedIds(prev => {
       const next = new Set(prev);
       if (next.has(id)) {
@@ -41,6 +57,10 @@ export default function Alerts() {
 
   const getGroupColor = (groupId: string) => {
     return relationshipGroups.find(g => g.id === groupId)?.color || '#8B5CF6';
+  };
+
+  const getGroupName = (groupId: string) => {
+    return relationshipGroups.find(g => g.id === groupId)?.name || '기타';
   };
 
   const pendingCount = notifications.length - completedIds.size;
@@ -160,7 +180,7 @@ export default function Alerts() {
                 className="mb-2"
               >
                 <motion.div 
-                  className={`relative p-3 rounded-xl overflow-hidden transition-all ${
+                  className={`relative p-3 rounded-xl overflow-hidden transition-all cursor-pointer ${
                     isCompleted ? 'opacity-50' : ''
                   }`}
                   style={{
@@ -178,6 +198,7 @@ export default function Alerts() {
                   }}
                   whileHover={!isCompleted ? { scale: 1.01, y: -2 } : {}}
                   whileTap={!isCompleted ? { scale: 0.99 } : {}}
+                  onClick={() => setSelectedNotification(notification)}
                   data-testid={`alert-card-${notification.id}`}
                 >
                   {!isCompleted && (
@@ -194,7 +215,7 @@ export default function Alerts() {
                     }}
                   />
 
-                  <div className="relative flex items-center gap-2">
+                  <div className="relative flex items-center gap-2.5">
                     <motion.div 
                       className="p-1.5 rounded-lg shrink-0"
                       style={{ 
@@ -204,18 +225,16 @@ export default function Alerts() {
                       <Icon className="w-3.5 h-3.5" style={{ color: groupColor }} />
                     </motion.div>
                     
-                    <div className="flex-1 min-w-0">
-                      <p className={`text-[11px] leading-snug ${
-                        isCompleted ? 'line-through text-foreground/40' : 'text-foreground/70'
-                      }`}>
-                        {notification.message}
-                      </p>
-                    </div>
+                    <p className={`flex-1 text-[11px] leading-snug ${
+                      isCompleted ? 'line-through text-foreground/40' : 'text-foreground/70'
+                    }`}>
+                      {notification.message}
+                    </p>
 
-                    {!isCompleted ? (
-                      <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+                      {!isCompleted && (
                         <motion.button
-                          onClick={() => handleComplete(notification.id)}
+                          onClick={(e) => { e.stopPropagation(); }}
                           className="px-2 py-1 rounded-md text-[9px] font-semibold text-white"
                           style={{ 
                             background: `linear-gradient(135deg, ${groupColor} 0%, ${groupColor}cc 100%)`,
@@ -225,21 +244,19 @@ export default function Alerts() {
                         >
                           {notification.cta}
                         </motion.button>
-                        <motion.button
-                          onClick={() => handleComplete(notification.id)}
-                          className="w-6 h-6 rounded-md flex items-center justify-center"
-                          style={{ background: 'rgba(0,0,0,0.05)' }}
-                          whileTap={{ scale: 0.9 }}
-                          data-testid={`complete-${notification.id}`}
-                        >
-                          <Check className="w-3.5 h-3.5 text-foreground/50" />
-                        </motion.button>
-                      </div>
-                    ) : (
-                      <div className="w-6 h-6 rounded-md flex items-center justify-center bg-green-500/20 shrink-0">
-                        <Check className="w-3.5 h-3.5 text-green-600" />
-                      </div>
-                    )}
+                      )}
+                      <motion.button
+                        onClick={(e) => handleComplete(notification.id, e)}
+                        className="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
+                        style={{ 
+                          background: isCompleted ? 'rgba(34,197,94,0.15)' : 'rgba(0,0,0,0.05)' 
+                        }}
+                        whileTap={{ scale: 0.9 }}
+                        data-testid={`complete-${notification.id}`}
+                      >
+                        <Check className={`w-3.5 h-3.5 ${isCompleted ? 'text-green-600' : 'text-foreground/50'}`} />
+                      </motion.button>
+                    </div>
                   </div>
                 </motion.div>
               </motion.div>
@@ -272,6 +289,182 @@ export default function Alerts() {
           </motion.div>
         )}
       </div>
+
+      <AnimatePresence>
+        {selectedNotification && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 z-50 flex items-end justify-center"
+            style={{ background: 'rgba(0,0,0,0.4)' }}
+            onClick={() => setSelectedNotification(null)}
+          >
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              className="w-full max-h-[80%] rounded-t-3xl overflow-hidden"
+              style={{
+                background: 'linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(250,250,255,0.98) 100%)',
+                backdropFilter: 'blur(40px)',
+                WebkitBackdropFilter: 'blur(40px)',
+              }}
+              onClick={(e) => e.stopPropagation()}
+              data-testid="alert-detail-modal"
+            >
+              {(() => {
+                const groupColor = getGroupColor(selectedNotification.groupId);
+                const groupName = getGroupName(selectedNotification.groupId);
+                const Icon = iconMap[selectedNotification.icon] || Bell;
+                const priority = priorityConfig[selectedNotification.priority];
+                const PriorityIcon = priority.icon;
+                const detail = detailInfo[selectedNotification.id] || { tip: '관계를 소중히 여기세요', lastContact: '최근', relationScore: 70, suggestedTime: '가능한 빨리' };
+                const isCompleted = completedIds.has(selectedNotification.id);
+
+                return (
+                  <>
+                    <div 
+                      className="h-1.5 w-12 rounded-full mx-auto mt-3 mb-2"
+                      style={{ background: 'rgba(0,0,0,0.15)' }}
+                    />
+                    
+                    <div className="p-5">
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex items-center gap-3">
+                          <div 
+                            className="w-12 h-12 rounded-2xl flex items-center justify-center"
+                            style={{
+                              background: `linear-gradient(135deg, ${groupColor} 0%, ${groupColor}cc 100%)`,
+                              boxShadow: `0 4px 16px ${groupColor}40`,
+                            }}
+                          >
+                            <Icon className="w-5 h-5 text-white" />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span 
+                                className="text-[10px] px-2 py-0.5 rounded-full font-semibold"
+                                style={{ background: priority.bgColor, color: priority.color }}
+                              >
+                                {priority.label}
+                              </span>
+                              <span 
+                                className="text-[10px] px-2 py-0.5 rounded-full font-medium"
+                                style={{ background: `${groupColor}15`, color: groupColor }}
+                              >
+                                {groupName}
+                              </span>
+                            </div>
+                            <p className="text-xs text-foreground/40 mt-1">{selectedNotification.timestamp}</p>
+                          </div>
+                        </div>
+                        <motion.button
+                          onClick={() => setSelectedNotification(null)}
+                          className="w-8 h-8 rounded-full flex items-center justify-center"
+                          style={{ background: 'rgba(0,0,0,0.05)' }}
+                          whileTap={{ scale: 0.9 }}
+                          data-testid="close-detail-modal"
+                        >
+                          <X className="w-4 h-4 text-foreground/50" />
+                        </motion.button>
+                      </div>
+
+                      <p className="text-[15px] leading-relaxed text-foreground/80 mb-5">
+                        {selectedNotification.message}
+                      </p>
+
+                      <div className="grid grid-cols-2 gap-3 mb-5">
+                        <div 
+                          className="p-3 rounded-xl"
+                          style={{
+                            background: 'linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.5) 100%)',
+                            border: '1px solid rgba(0,0,0,0.06)',
+                          }}
+                        >
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <Calendar className="w-3.5 h-3.5 text-foreground/40" />
+                            <span className="text-[10px] text-foreground/40 font-medium">마지막 연락</span>
+                          </div>
+                          <p className="text-sm font-semibold text-foreground/70">{detail.lastContact}</p>
+                        </div>
+                        <div 
+                          className="p-3 rounded-xl"
+                          style={{
+                            background: 'linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.5) 100%)',
+                            border: '1px solid rgba(0,0,0,0.06)',
+                          }}
+                        >
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <TrendingUp className="w-3.5 h-3.5 text-foreground/40" />
+                            <span className="text-[10px] text-foreground/40 font-medium">관계 점수</span>
+                          </div>
+                          <p className="text-sm font-semibold" style={{ color: groupColor }}>{detail.relationScore}%</p>
+                        </div>
+                        <div 
+                          className="p-3 rounded-xl"
+                          style={{
+                            background: 'linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.5) 100%)',
+                            border: '1px solid rgba(0,0,0,0.06)',
+                          }}
+                        >
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <Clock className="w-3.5 h-3.5 text-foreground/40" />
+                            <span className="text-[10px] text-foreground/40 font-medium">추천 시간</span>
+                          </div>
+                          <p className="text-sm font-semibold text-foreground/70">{detail.suggestedTime}</p>
+                        </div>
+                        <div 
+                          className="p-3 rounded-xl"
+                          style={{
+                            background: `linear-gradient(135deg, ${groupColor}10 0%, ${groupColor}05 100%)`,
+                            border: `1px solid ${groupColor}15`,
+                          }}
+                        >
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <Sparkles className="w-3.5 h-3.5" style={{ color: groupColor }} />
+                            <span className="text-[10px] font-medium" style={{ color: `${groupColor}99` }}>AI 팁</span>
+                          </div>
+                          <p className="text-[11px] leading-snug font-medium" style={{ color: groupColor }}>{detail.tip}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex gap-3">
+                        <motion.button
+                          onClick={() => handleComplete(selectedNotification.id)}
+                          className="flex-1 py-3.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
+                          style={{
+                            background: isCompleted 
+                              ? 'rgba(0,0,0,0.05)' 
+                              : `linear-gradient(135deg, ${groupColor} 0%, ${groupColor}cc 100%)`,
+                            color: isCompleted ? 'rgba(0,0,0,0.5)' : '#fff',
+                            boxShadow: isCompleted ? 'none' : `0 4px 16px ${groupColor}40`,
+                          }}
+                          whileTap={{ scale: 0.98 }}
+                          data-testid="detail-cta-button"
+                        >
+                          {isCompleted ? (
+                            <>
+                              <Check className="w-4 h-4" />
+                              완료됨
+                            </>
+                          ) : (
+                            <>
+                              {selectedNotification.cta}
+                              <ChevronRight className="w-4 h-4" />
+                            </>
+                          )}
+                        </motion.button>
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
