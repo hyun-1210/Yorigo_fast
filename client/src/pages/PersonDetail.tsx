@@ -1201,8 +1201,9 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
                       <div 
                         className="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-br-lg"
                         style={{ 
-                          background: `linear-gradient(135deg, ${color} 0%, ${color}dd 100%)`,
-                          boxShadow: `0 2px 8px ${color}30`,
+                          background: 'linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%)',
+                          boxShadow: '0 2px 12px rgba(124,58,237,0.35)',
+                          border: '1px solid rgba(124,58,237,0.5)',
                         }}
                       >
                         <p className="text-[13px] text-white leading-relaxed">{msg.query}</p>
