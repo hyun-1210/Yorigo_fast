@@ -204,7 +204,7 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup, selected
                     exit={{ opacity: 0, x: 10 }}
                     className="flex items-center gap-3"
                   >
-                    <div className="flex flex-col">
+                    <div className="flex flex-col mt-2">
                       <span className="text-[16px] font-bold text-foreground leading-tight">관계 만족도</span>
                       <span className="text-[11px] text-foreground/40 font-medium">전체 평균</span>
                     </div>
