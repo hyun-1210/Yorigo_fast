@@ -212,18 +212,33 @@ export default function Alerts() {
                       </p>
                     </div>
 
-                    {!isCompleted && (
-                      <motion.button
-                        onClick={() => handleComplete(notification.id)}
-                        className="px-2 py-1 rounded-md text-[9px] font-semibold text-white shrink-0"
-                        style={{ 
-                          background: `linear-gradient(135deg, ${groupColor} 0%, ${groupColor}cc 100%)`,
-                        }}
-                        whileTap={{ scale: 0.95 }}
-                        data-testid={`cta-${notification.id}`}
-                      >
-                        {notification.cta}
-                      </motion.button>
+                    {!isCompleted ? (
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <motion.button
+                          onClick={() => handleComplete(notification.id)}
+                          className="px-2 py-1 rounded-md text-[9px] font-semibold text-white"
+                          style={{ 
+                            background: `linear-gradient(135deg, ${groupColor} 0%, ${groupColor}cc 100%)`,
+                          }}
+                          whileTap={{ scale: 0.95 }}
+                          data-testid={`cta-${notification.id}`}
+                        >
+                          {notification.cta}
+                        </motion.button>
+                        <motion.button
+                          onClick={() => handleComplete(notification.id)}
+                          className="w-6 h-6 rounded-md flex items-center justify-center"
+                          style={{ background: 'rgba(0,0,0,0.05)' }}
+                          whileTap={{ scale: 0.9 }}
+                          data-testid={`complete-${notification.id}`}
+                        >
+                          <Check className="w-3.5 h-3.5 text-foreground/50" />
+                        </motion.button>
+                      </div>
+                    ) : (
+                      <div className="w-6 h-6 rounded-md flex items-center justify-center bg-green-500/20 shrink-0">
+                        <Check className="w-3.5 h-3.5 text-green-600" />
+                      </div>
                     )}
                   </div>
                 </motion.div>
