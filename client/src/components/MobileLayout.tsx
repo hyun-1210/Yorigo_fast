@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import ongiIcon from '@assets/image_1769882677712.png';
 import { Home, Users, LayoutDashboard, Sparkles, User } from 'lucide-react';
 
 export type TabType = 'home' | 'people' | 'alerts' | 'coach' | 'profile';
@@ -54,7 +55,7 @@ export default function MobileLayout({ children }: MobileLayoutProps) {
                   }}
                 >
                   <img 
-                    src="/attached_assets/image_1769882677712.png" 
+                    src={ongiIcon} 
                     alt="" 
                     className="w-full h-full object-cover"
                     style={{
