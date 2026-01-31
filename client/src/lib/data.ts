@@ -124,7 +124,9 @@ export const relationshipGroups: RelationshipGroup[] = [
           activities: ['함께 등산/낚시 가기', '아빠의 젊은 시절 이야기 듣기', '술 한 잔 하며 대화'],
           tips: ['조언보다는 경험 공유 요청하기', '아빠의 취미에 관심 갖기'],
         }},
-        { id: 'brother', name: '형', role: '형제', lastContact: 14, image: brotherImg, satisfaction: 55, goal: 'casual', insight: {
+        { id: 'brother', name: '형', role: '형제', lastContact: 14, image: brotherImg, satisfaction: 55, goal: 'casual',
+          mbti: { userInput: 'ESTP', claimed: 'ESTP', aiAnalyzed: 'ESTP', aiConfidence: 88 },
+          insight: {
           title: '성인 형제 관계의 재발견',
           description: '성인이 되면 형제 관계는 선택적 관계가 됩니다. 정기적인 연락으로 어린 시절과는 다른 새로운 우정을 만들 수 있어요.',
           activities: ['한 달에 한 번 점심/저녁 약속', '부모님 관련 역할 분담 논의', '서로의 고민 나누기'],
@@ -152,8 +154,10 @@ export const relationshipGroups: RelationshipGroup[] = [
         }},
       ]},
       { id: 'family-extended', name: '확장가족', members: [
-        { id: 'father-in-law', name: '장인어른', role: '장인', lastContact: 30, image: fatherInLawImg, satisfaction: 70, goal: 'casual' },
-        { id: 'mother-in-law', name: '장모님', role: '장모', lastContact: 14, image: motherInLawImg, satisfaction: 75, goal: 'regular' },
+        { id: 'father-in-law', name: '장인어른', role: '장인', lastContact: 30, image: fatherInLawImg, satisfaction: 70, goal: 'casual',
+          mbti: { userInput: 'ISTJ', aiAnalyzed: 'ISTJ', aiConfidence: 75 } },
+        { id: 'mother-in-law', name: '장모님', role: '장모', lastContact: 14, image: motherInLawImg, satisfaction: 75, goal: 'regular',
+          mbti: { userInput: 'ESFJ', claimed: 'ESFJ', aiAnalyzed: 'ESFJ', aiConfidence: 85 } },
       ]},
     ],
     members: [],
@@ -166,15 +170,20 @@ export const relationshipGroups: RelationshipGroup[] = [
     color: 'hsl(200, 85%, 50%)',
     subCategories: [
       { id: 'work-current', name: '현직', members: [
-        { id: 'boss', name: '김부장님', role: '상사', lastContact: 1, image: bossImg, satisfaction: 62, mbti: { userInput: 'ENTJ', aiAnalyzed: 'ESTJ', aiConfidence: 82 } },
-        { id: 'colleague1', name: '이대리', role: '팀원', lastContact: 0, image: colleague1Img, satisfaction: 70 },
-        { id: 'colleague2', name: '박과장', role: '협업', lastContact: 2, image: colleague2Img, satisfaction: 58 },
+        { id: 'boss', name: '김부장님', role: '상사', lastContact: 1, image: bossImg, satisfaction: 62, goal: 'regular',
+          mbti: { userInput: 'ENTJ', aiAnalyzed: 'ESTJ', aiConfidence: 82 } },
+        { id: 'colleague1', name: '이대리', role: '팀원', lastContact: 0, image: colleague1Img, satisfaction: 70, goal: 'regular',
+          mbti: { claimed: 'ENFP', aiAnalyzed: 'ESFP', aiConfidence: 70 } },
+        { id: 'colleague2', name: '박과장', role: '협업', lastContact: 2, image: colleague2Img, satisfaction: 58, goal: 'casual',
+          mbti: { userInput: 'INTJ', aiAnalyzed: 'ISTJ', aiConfidence: 68 } },
       ]},
       { id: 'work-former', name: '전직', members: [
-        { id: 'ex-boss', name: '전 팀장님', role: '전 상사', lastContact: 60, image: exBossImg, satisfaction: 55 },
+        { id: 'ex-boss', name: '전 팀장님', role: '전 상사', lastContact: 60, image: exBossImg, satisfaction: 55, goal: 'minimal',
+          mbti: { userInput: 'ENFJ', aiAnalyzed: 'ENFJ', aiConfidence: 80 } },
       ]},
       { id: 'work-external', name: '외부', members: [
-        { id: 'client1', name: '이사님', role: '클라이언트', lastContact: 7, image: clientImg, satisfaction: 65 },
+        { id: 'client1', name: '이사님', role: '클라이언트', lastContact: 7, image: clientImg, satisfaction: 65, goal: 'regular',
+          mbti: { aiAnalyzed: 'ESTJ', aiConfidence: 62 } },
       ]},
     ],
     members: [],
@@ -208,13 +217,16 @@ export const relationshipGroups: RelationshipGroup[] = [
     color: 'hsl(160, 70%, 45%)',
     subCategories: [
       { id: 'friend-best', name: '절친', members: [
-        { id: 'friend1', name: '민수', role: '베프', lastContact: 7, image: friend1Img, satisfaction: 82 },
+        { id: 'friend1', name: '민수', role: '베프', lastContact: 7, image: friend1Img, satisfaction: 82, goal: 'close',
+          mbti: { userInput: 'ENTP', claimed: 'ENTP', aiAnalyzed: 'ENTP', aiConfidence: 95 } },
       ]},
       { id: 'friend-school', name: '학교 친구', members: [
-        { id: 'friend2', name: '지연', role: '대학 동기', lastContact: 12, image: friend2Img, satisfaction: 65 },
+        { id: 'friend2', name: '지연', role: '대학 동기', lastContact: 12, image: friend2Img, satisfaction: 65, goal: 'casual',
+          mbti: { claimed: 'INFJ', aiAnalyzed: 'ISFJ', aiConfidence: 72 } },
       ]},
       { id: 'friend-hobby', name: '취미 친구', members: [
-        { id: 'friend3', name: '현우', role: '러닝 크루', lastContact: 20, image: friend3Img, satisfaction: 48 },
+        { id: 'friend3', name: '현우', role: '러닝 크루', lastContact: 20, image: friend3Img, satisfaction: 48, goal: 'regular',
+          mbti: { userInput: 'ISTP', aiAnalyzed: 'ISTP', aiConfidence: 88 } },
       ]},
     ],
     members: [],
@@ -227,10 +239,12 @@ export const relationshipGroups: RelationshipGroup[] = [
     color: 'hsl(45, 90%, 55%)',
     subCategories: [
       { id: 'mentor-academic', name: '학교', members: [
-        { id: 'professor', name: '교수님', role: '지도교수', lastContact: 30, image: mentorImg, satisfaction: 55 },
+        { id: 'professor', name: '교수님', role: '지도교수', lastContact: 30, image: mentorImg, satisfaction: 55, goal: 'minimal',
+          mbti: { userInput: 'INTP', aiAnalyzed: 'INTJ', aiConfidence: 78 } },
       ]},
       { id: 'mentor-work', name: '직장', members: [
-        { id: 'senior1', name: '김선배', role: '직장 선배', lastContact: 45, image: seniorImg, satisfaction: 60 },
+        { id: 'senior1', name: '김선배', role: '직장 선배', lastContact: 45, image: seniorImg, satisfaction: 60, goal: 'casual',
+          mbti: { userInput: 'ESFJ', aiAnalyzed: 'ENFJ', aiConfidence: 74 } },
       ]},
     ],
     members: [],
@@ -243,10 +257,12 @@ export const relationshipGroups: RelationshipGroup[] = [
     color: 'hsl(180, 60%, 45%)',
     subCategories: [
       { id: 'social-network', name: '네트워크', members: [
-        { id: 'network1', name: '박대표', role: '업계 인맥', lastContact: 30, image: networkImg, satisfaction: 60 },
+        { id: 'network1', name: '박대표', role: '업계 인맥', lastContact: 30, image: networkImg, satisfaction: 60, goal: 'casual',
+          mbti: { aiAnalyzed: 'ENTJ', aiConfidence: 70 } },
       ]},
       { id: 'social-community', name: '커뮤니티', members: [
-        { id: 'community1', name: '독서모임 회장', role: '모임장', lastContact: 7, image: communityImg, satisfaction: 75 },
+        { id: 'community1', name: '독서모임 회장', role: '모임장', lastContact: 7, image: communityImg, satisfaction: 75, goal: 'regular',
+          mbti: { claimed: 'ENFJ', aiAnalyzed: 'ENFJ', aiConfidence: 90 } },
       ]},
     ],
     members: [],
@@ -260,7 +276,8 @@ export const relationshipGroups: RelationshipGroup[] = [
     subCategories: [
       { id: 'archive-ex', name: '전 연인', members: [] },
       { id: 'archive-lost', name: '연락 끊긴', members: [
-        { id: 'lost1', name: '영수', role: '고교 친구', lastContact: 365, image: lostImg, satisfaction: 30 },
+        { id: 'lost1', name: '영수', role: '고교 친구', lastContact: 365, image: lostImg, satisfaction: 30, goal: 'minimal',
+          mbti: { userInput: 'ESFP', aiAnalyzed: 'ESFP', aiConfidence: 65 } },
       ]},
     ],
     members: [],
