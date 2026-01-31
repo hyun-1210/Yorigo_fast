@@ -164,31 +164,35 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup, selected
             </div>
             <div className="flex items-center justify-between">
               <div className="flex flex-col">
-                <span className="text-[11px] text-foreground/50 font-medium">관계 만족도</span>
-              <AnimatePresence mode="wait">
-                {selectedGroup && selectedGroupData ? (
-                  <motion.span
-                    key="selected-name"
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -5 }}
-                    className="text-[15px] font-semibold"
-                    style={{ color: selectedGroupData.color }}
-                  >
-                    {selectedGroupData.name}
-                  </motion.span>
-                ) : (
-                  <motion.span
-                    key="default-name"
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -5 }}
-                    className="text-[15px] font-semibold text-foreground"
-                  >
-                    전체 평균
-                  </motion.span>
-                )}
-              </AnimatePresence>
+                <AnimatePresence mode="wait">
+                  {selectedGroup && selectedGroupData ? (
+                    <motion.div
+                      key="selected-label"
+                      initial={{ opacity: 0, y: 5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -5 }}
+                      className="flex items-center gap-1.5"
+                    >
+                      <span 
+                        className="text-[15px] font-bold"
+                        style={{ color: selectedGroupData.color }}
+                      >
+                        {selectedGroupData.name}
+                      </span>
+                      <span className="text-[13px] text-foreground/50 font-medium">만족도</span>
+                    </motion.div>
+                  ) : (
+                    <motion.span
+                      key="default-label"
+                      initial={{ opacity: 0, y: 5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -5 }}
+                      className="text-[15px] font-bold text-foreground"
+                    >
+                      관계 만족도
+                    </motion.span>
+                  )}
+                </AnimatePresence>
             </div>
             <AnimatePresence mode="wait">
               {selectedGroup && selectedGroupData ? (
