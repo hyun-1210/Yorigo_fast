@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, Phone, MessageSquare, Calendar, TrendingUp, TrendingDown, Minus, Users, Sparkles, Heart } from 'lucide-react';
+import { ChevronRight, TrendingUp, TrendingDown, Minus, Users, Sparkles, Heart, Zap, PenLine, Target } from 'lucide-react';
 import { relationshipGroups, getStatusFromSatisfaction } from '@/lib/data';
 
 export default function People() {
@@ -219,38 +219,45 @@ export default function People() {
                           >
                             {status.label}
                           </span>
+                          <span className="text-foreground/20">|</span>
+                          <div className="flex items-center gap-1">
+                            <Target className="w-3 h-3" style={{ color: person.groupColor }} />
+                            <span 
+                              className="text-[11px] font-semibold"
+                              style={{ color: person.groupColor }}
+                            >
+                              {person.satisfaction || 75}%
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                       <motion.button 
-                        className="w-8 h-8 rounded-xl flex items-center justify-center"
+                        className="px-2.5 py-1.5 rounded-lg flex items-center gap-1"
                         style={{
-                          background: 'linear-gradient(135deg, rgba(34,197,94,0.1) 0%, rgba(34,197,94,0.05) 100%)',
+                          background: `linear-gradient(135deg, ${person.groupColor}15 0%, ${person.groupColor}08 100%)`,
+                          border: `1px solid ${person.groupColor}20`,
+                        }}
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        data-testid={`coaching-${person.id}`}
+                      >
+                        <Zap className="w-3 h-3" style={{ color: person.groupColor }} />
+                        <span className="text-[9px] font-semibold" style={{ color: person.groupColor }}>코칭</span>
+                      </motion.button>
+                      <motion.button 
+                        className="w-7 h-7 rounded-lg flex items-center justify-center"
+                        style={{
+                          background: 'linear-gradient(135deg, rgba(139,92,246,0.1) 0%, rgba(139,92,246,0.05) 100%)',
                         }}
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
-                        data-testid={`call-${person.id}`}
+                        data-testid={`note-${person.id}`}
                       >
-                        <Phone className="w-3.5 h-3.5 text-green-600" />
+                        <PenLine className="w-3 h-3 text-violet-500" />
                       </motion.button>
-                      <motion.button 
-                        className="w-8 h-8 rounded-xl flex items-center justify-center"
-                        style={{
-                          background: 'linear-gradient(135deg, rgba(59,130,246,0.1) 0%, rgba(59,130,246,0.05) 100%)',
-                        }}
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        data-testid={`message-${person.id}`}
-                      >
-                        <MessageSquare className="w-3.5 h-3.5 text-blue-500" />
-                      </motion.button>
-                      <div 
-                        className="w-6 h-6 rounded-lg flex items-center justify-center ml-1"
-                        style={{ background: 'rgba(0,0,0,0.03)' }}
-                      >
-                        <ChevronRight className="w-4 h-4 text-foreground/30" />
-                      </div>
+                      <ChevronRight className="w-4 h-4 text-foreground/25" />
                     </div>
                   </div>
                 </motion.div>
