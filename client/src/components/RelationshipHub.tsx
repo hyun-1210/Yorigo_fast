@@ -58,60 +58,100 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
   return (
     <div className="px-5 py-2 flex flex-col h-full">
       <motion.div 
-        className="flex items-center justify-between mb-1 shrink-0"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.4 }}
+        className="mb-3 shrink-0"
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
       >
-        <h2 className="text-[15px] font-semibold text-foreground">관계 만족도</h2>
-        <AnimatePresence mode="wait">
-          {selectedGroup && selectedGroupData ? (
-            <motion.div
-              key="selected"
-              initial={{ opacity: 0, x: 10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -10 }}
-              transition={{ duration: 0.2 }}
-              className="flex items-center gap-2"
-            >
-              <span className="text-[12px] text-foreground/50">{selectedGroupData.name}</span>
-              <div 
-                className="px-2.5 py-1 rounded-full"
-                style={{
-                  background: `linear-gradient(135deg, ${selectedGroupData.color}30 0%, ${selectedGroupData.color}15 100%)`,
-                }}
-              >
-                <span 
-                  className="text-[13px] font-bold"
-                  style={{ color: selectedGroupData.color }}
+        <div 
+          className="rounded-2xl p-3 relative overflow-hidden"
+          style={{
+            background: 'linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.7) 100%)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+            boxShadow: '0 4px 24px rgba(139,92,246,0.08), 0 1px 3px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.8)',
+            border: '1px solid rgba(255,255,255,0.6)',
+          }}
+        >
+          <div 
+            className="absolute inset-0 opacity-30"
+            style={{
+              background: 'linear-gradient(135deg, rgba(167,139,250,0.15) 0%, rgba(96,165,250,0.1) 50%, rgba(244,114,182,0.1) 100%)',
+            }}
+          />
+          <div className="relative flex items-center justify-between">
+            <div className="flex flex-col">
+              <span className="text-[11px] text-foreground/50 font-medium">관계 만족도</span>
+              <AnimatePresence mode="wait">
+                {selectedGroup && selectedGroupData ? (
+                  <motion.span
+                    key="selected-name"
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -5 }}
+                    className="text-[15px] font-semibold"
+                    style={{ color: selectedGroupData.color }}
+                  >
+                    {selectedGroupData.name}
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="default-name"
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -5 }}
+                    className="text-[15px] font-semibold text-foreground"
+                  >
+                    전체 평균
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </div>
+            <AnimatePresence mode="wait">
+              {selectedGroup && selectedGroupData ? (
+                <motion.div
+                  key="selected-score"
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  className="flex items-baseline gap-0.5"
                 >
-                  {selectedGroupData.satisfaction}점
-                </span>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="default"
-              initial={{ opacity: 0, x: 10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -10 }}
-              transition={{ duration: 0.2 }}
-              className="flex items-center gap-2"
-            >
-              <span className="text-[12px] text-foreground/50">평균 만족도</span>
-              <div 
-                className="px-2.5 py-1 rounded-full"
-                style={{
-                  background: 'linear-gradient(135deg, rgba(167,139,250,0.25) 0%, rgba(96,165,250,0.15) 100%)',
-                }}
-              >
-                <span className="text-[13px] font-bold text-white">
-                  {totalScore}점
-                </span>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                  <span 
+                    className="text-[28px] font-bold"
+                    style={{ 
+                      color: selectedGroupData.color,
+                      textShadow: `0 2px 8px ${selectedGroupData.color}30`,
+                    }}
+                  >
+                    {selectedGroupData.satisfaction}
+                  </span>
+                  <span className="text-[14px] font-medium text-foreground/40">점</span>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="default-score"
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  className="flex items-baseline gap-0.5"
+                >
+                  <span 
+                    className="text-[28px] font-bold"
+                    style={{ 
+                      background: 'linear-gradient(135deg, #8B5CF6 0%, #60A5FA 100%)',
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                      textShadow: '0 2px 12px rgba(139,92,246,0.2)',
+                    }}
+                  >
+                    {totalScore}
+                  </span>
+                  <span className="text-[14px] font-medium text-foreground/40">점</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
       </motion.div>
 
       <div className="flex-1 relative flex items-center justify-center min-h-0">
