@@ -81,6 +81,7 @@ export default function Onboarding({ onComplete, userName }: OnboardingProps) {
       localStorage.setItem('user_nickname', nickname);
       localStorage.setItem('selected_categories', JSON.stringify(selectedCategories));
       localStorage.setItem('category_settings', JSON.stringify(categorySettings));
+      localStorage.setItem('onboarding_date', new Date().toISOString());
       onComplete();
     }
   };

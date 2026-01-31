@@ -10,7 +10,7 @@ export interface IStorage {
   getPersona(userId: string, personId: string): Promise<Persona | null>;
   upsertPersona(data: InsertPersona): Promise<Persona>;
   updatePersonaChatHistory(userId: string, personId: string, history: ChatMessage[]): Promise<void>;
-  updatePersonaInsights(userId: string, personId: string, insights: Partial<Persona>): Promise<void>;
+  updatePersonaInsights(userId: string, personId: string, insights: Partial<InsertPersona>): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -29,7 +29,18 @@ export class DatabaseStorage implements IStorage {
     if (existing) {
       const updated = await db
         .update(personas)
-        .set({ ...data, updatedAt: new Date() })
+        .set({ 
+          personName: data.personName,
+          mbtiAnalyzed: data.mbtiAnalyzed,
+          mbtiConfidence: data.mbtiConfidence,
+          communicationStyle: data.communicationStyle,
+          preferredTopics: data.preferredTopics,
+          avoidTopics: data.avoidTopics,
+          relationshipInsights: data.relationshipInsights,
+          improvementSuggestions: data.improvementSuggestions,
+          chatHistory: data.chatHistory,
+          updatedAt: new Date(),
+        })
         .where(eq(personas.id, existing.id))
         .returning();
       return updated[0];
@@ -49,12 +60,19 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async updatePersonaInsights(userId: string, personId: string, insights: Partial<Persona>): Promise<void> {
+  async updatePersonaInsights(userId: string, personId: string, insights: Partial<InsertPersona>): Promise<void> {
     const existing = await this.getPersona(userId, personId);
     if (existing) {
       await db
         .update(personas)
-        .set({ ...insights, updatedAt: new Date() })
+        .set({ 
+          mbtiAnalyzed: insights.mbtiAnalyzed,
+          mbtiConfidence: insights.mbtiConfidence,
+          communicationStyle: insights.communicationStyle,
+          relationshipInsights: insights.relationshipInsights,
+          improvementSuggestions: insights.improvementSuggestions,
+          updatedAt: new Date(),
+        })
         .where(eq(personas.id, existing.id));
     }
   }
@@ -78,7 +96,17 @@ export class MemStorage implements IStorage {
     
     const persona: Persona = {
       id: existing?.id || crypto.randomUUID(),
-      ...data,
+      userId: data.userId,
+      personId: data.personId,
+      personName: data.personName,
+      mbtiAnalyzed: data.mbtiAnalyzed || null,
+      mbtiConfidence: data.mbtiConfidence || null,
+      communicationStyle: data.communicationStyle || null,
+      preferredTopics: data.preferredTopics || null,
+      avoidTopics: data.avoidTopics || null,
+      relationshipInsights: data.relationshipInsights || null,
+      improvementSuggestions: data.improvementSuggestions || null,
+      chatHistory: data.chatHistory || null,
       createdAt: existing?.createdAt || new Date(),
       updatedAt: new Date(),
     };
@@ -96,11 +124,15 @@ export class MemStorage implements IStorage {
     }
   }
 
-  async updatePersonaInsights(userId: string, personId: string, insights: Partial<Persona>): Promise<void> {
+  async updatePersonaInsights(userId: string, personId: string, insights: Partial<InsertPersona>): Promise<void> {
     const key = this.getKey(userId, personId);
     const existing = this.personas.get(key);
     if (existing) {
-      Object.assign(existing, insights);
+      if (insights.mbtiAnalyzed) existing.mbtiAnalyzed = insights.mbtiAnalyzed;
+      if (insights.mbtiConfidence) existing.mbtiConfidence = insights.mbtiConfidence;
+      if (insights.communicationStyle) existing.communicationStyle = insights.communicationStyle;
+      if (insights.relationshipInsights) existing.relationshipInsights = insights.relationshipInsights;
+      if (insights.improvementSuggestions) existing.improvementSuggestions = insights.improvementSuggestions;
       existing.updatedAt = new Date();
     }
   }

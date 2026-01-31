@@ -24,7 +24,7 @@ export const personas = pgTable("personas", {
   improvementSuggestions: text("improvement_suggestions"),
   
   // Chat history with AI about this person (for context)
-  chatHistory: jsonb("chat_history").$type<ChatMessage[]>(),
+  chatHistory: jsonb("chat_history"),
   
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

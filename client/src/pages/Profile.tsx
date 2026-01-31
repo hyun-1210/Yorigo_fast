@@ -17,32 +17,137 @@ import {
   Heart
 } from 'lucide-react';
 
+interface CategorySettings {
+  goal: string;
+  satisfaction: number;
+  importance?: number;
+}
+
+const categoryLabels: Record<string, { name: string; color: string }> = {
+  'family': { name: '가족', color: '#E74C3C' },
+  'work': { name: '직장', color: '#3498DB' },
+  'friends': { name: '친구', color: '#2ECC71' },
+  'lover': { name: '연인', color: '#E91E63' },
+  'social': { name: '사회', color: '#9B59B6' },
+  'selfcare': { name: '나', color: '#1ABC9C' },
+};
+
 export default function Profile() {
   const [nickname, setNickname] = useState('사용자');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [categorySettings, setCategorySettings] = useState<Record<string, CategorySettings>>({});
+  const [daysSinceStart, setDaysSinceStart] = useState(1);
   
   useEffect(() => {
     const storedNickname = localStorage.getItem('user_nickname');
     if (storedNickname) {
       setNickname(storedNickname);
     }
+
+    const storedCategories = localStorage.getItem('selected_categories');
+    if (storedCategories) {
+      setSelectedCategories(JSON.parse(storedCategories));
+    }
+
+    const storedSettings = localStorage.getItem('category_settings');
+    if (storedSettings) {
+      setCategorySettings(JSON.parse(storedSettings));
+    }
+
+    const onboardingDate = localStorage.getItem('onboarding_date');
+    if (onboardingDate) {
+      const start = new Date(onboardingDate);
+      const now = new Date();
+      const diffTime = Math.abs(now.getTime() - start.getTime());
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      setDaysSinceStart(diffDays);
+    }
   }, []);
 
   const handleLogout = () => {
-    // Clear all onboarding data
     localStorage.removeItem('onboarding_complete');
     localStorage.removeItem('user_nickname');
     localStorage.removeItem('selected_categories');
     localStorage.removeItem('category_settings');
     localStorage.removeItem('selected_goals');
+    localStorage.removeItem('onboarding_date');
     
-    // Redirect to logout endpoint
     window.location.href = '/api/logout';
   };
 
-  const totalConnections = relationshipGroups.reduce((sum, g) => sum + g.members.length, 0);
-  const avgSatisfaction = Math.round(
-    relationshipGroups.reduce((sum, g) => sum + g.satisfaction, 0) / relationshipGroups.length
-  );
+  // Calculate stats from user's actual data
+  const totalConnections = selectedCategories.length > 0 
+    ? selectedCategories.reduce((sum, cat) => {
+        const group = relationshipGroups.find(g => g.id === cat);
+        return sum + (group?.members.length || 0);
+      }, 0)
+    : relationshipGroups.reduce((sum, g) => sum + g.members.length, 0);
+
+  const avgSatisfaction = selectedCategories.length > 0 && Object.keys(categorySettings).length > 0
+    ? Math.round(
+        selectedCategories.reduce((sum, cat) => {
+          return sum + (categorySettings[cat]?.satisfaction || 60);
+        }, 0) / selectedCategories.length
+      )
+    : Math.round(relationshipGroups.reduce((sum, g) => sum + g.satisfaction, 0) / relationshipGroups.length);
+
+  const groupCount = selectedCategories.length > 0 
+    ? selectedCategories.length 
+    : relationshipGroups.length;
+
+  // Calculate category distribution for user's selected categories
+  const userCategoryDistribution = selectedCategories.length > 0
+    ? selectedCategories.map(catId => {
+        const settings = categorySettings[catId];
+        const label = categoryLabels[catId] || { name: catId, color: '#8B5CF6' };
+        return {
+          id: catId,
+          name: label.name,
+          color: label.color,
+          satisfaction: settings?.satisfaction || 60,
+        };
+      })
+    : relationshipGroups.slice(0, 4).map(g => ({
+        id: g.id,
+        name: g.name,
+        color: g.color,
+        satisfaction: g.satisfaction,
+      }));
+
+  // Calculate weekly highlights from real data
+  const getWeeklyHighlight = () => {
+    if (selectedCategories.length === 0) {
+      return { label: '가족 만족도 상승', value: '+5%', color: '#22C55E' };
+    }
+    
+    // Find highest satisfaction category
+    let highest = { cat: '', satisfaction: 0 };
+    selectedCategories.forEach(cat => {
+      const sat = categorySettings[cat]?.satisfaction || 60;
+      if (sat > highest.satisfaction) {
+        highest = { cat, satisfaction: sat };
+      }
+    });
+    
+    const label = categoryLabels[highest.cat]?.name || highest.cat;
+    return { 
+      label: `${label} 만족도`, 
+      value: `${highest.satisfaction}%`, 
+      color: '#22C55E' 
+    };
+  };
+
+  const weeklyHighlight = getWeeklyHighlight();
+
+  // Calculate goal achievement rate
+  const goalAchievementRate = selectedCategories.length > 0
+    ? Math.round(
+        selectedCategories.reduce((sum, cat) => {
+          const sat = categorySettings[cat]?.satisfaction || 60;
+          return sum + Math.min(100, sat + 10);
+        }, 0) / selectedCategories.length
+      )
+    : 72;
 
   return (
     <div className="min-h-full pb-4 bg-gradient-to-b from-purple-50/50 to-background">
@@ -63,14 +168,16 @@ export default function Profile() {
           </div>
           <div className="flex-1">
             <h1 className="text-lg font-bold text-foreground" data-testid="text-nickname">{nickname}님</h1>
-            <p className="text-[11px] text-foreground/50">관계 관리를 시작한 지 30일째</p>
+            <p className="text-[11px] text-foreground/50">관계 관리를 시작한 지 {daysSinceStart}일째</p>
             <div className="flex items-center gap-1 mt-1.5">
               <div 
                 className="flex items-center gap-1 px-2 py-0.5 rounded-full"
                 style={{ background: 'linear-gradient(135deg, rgba(139,92,246,0.15) 0%, rgba(236,72,153,0.1) 100%)' }}
               >
                 <Award className="w-3 h-3 text-purple-500" />
-                <span className="text-[10px] font-medium text-purple-600">관계 탐험가</span>
+                <span className="text-[10px] font-medium text-purple-600">
+                  {daysSinceStart >= 30 ? '관계 전문가' : daysSinceStart >= 7 ? '관계 탐험가' : '관계 새싹'}
+                </span>
               </div>
             </div>
           </div>
@@ -81,7 +188,7 @@ export default function Profile() {
         {[
           { value: totalConnections, label: '연결', icon: Users, color: '#8B5CF6' },
           { value: `${avgSatisfaction}%`, label: '만족도', icon: Heart, color: '#22C55E' },
-          { value: relationshipGroups.length, label: '그룹', icon: Target, color: '#F59E0B' },
+          { value: groupCount, label: '그룹', icon: Target, color: '#F59E0B' },
         ].map((stat, idx) => (
           <motion.div
             key={stat.label}
@@ -94,6 +201,7 @@ export default function Profile() {
               boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
               border: '1px solid rgba(0,0,0,0.04)',
             }}
+            data-testid={`stat-${stat.label}`}
           >
             <div className="flex items-center gap-1.5 mb-1">
               <stat.icon className="w-3 h-3" style={{ color: stat.color }} />
@@ -129,16 +237,16 @@ export default function Profile() {
             <div className="flex items-center justify-between p-2.5 rounded-xl" style={{ background: 'rgba(34,197,94,0.06)' }}>
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-3.5 h-3.5 text-green-500" />
-                <span className="text-[11px] text-foreground/70">가족 만족도 상승</span>
+                <span className="text-[11px] text-foreground/70">{weeklyHighlight.label}</span>
               </div>
-              <span className="text-[11px] font-bold text-green-500">+5%</span>
+              <span className="text-[11px] font-bold text-green-500">{weeklyHighlight.value}</span>
             </div>
             <div className="flex items-center justify-between p-2.5 rounded-xl" style={{ background: 'rgba(59,130,246,0.06)' }}>
               <div className="flex items-center gap-2">
                 <Target className="w-3.5 h-3.5 text-blue-500" />
                 <span className="text-[11px] text-foreground/70">목표 달성률</span>
               </div>
-              <span className="text-[11px] font-bold text-blue-500">72%</span>
+              <span className="text-[11px] font-bold text-blue-500">{goalAchievementRate}%</span>
             </div>
           </div>
         </motion.div>
@@ -166,23 +274,23 @@ export default function Profile() {
             <span className="text-[12px] font-bold text-foreground">관계 분포</span>
           </div>
           <div className="space-y-2">
-            {relationshipGroups.slice(0, 4).map((group) => (
-              <div key={group.id} className="flex items-center gap-2">
+            {userCategoryDistribution.map((cat) => (
+              <div key={cat.id} className="flex items-center gap-2">
                 <div 
                   className="w-2 h-2 rounded-full shrink-0"
-                  style={{ background: group.color }}
+                  style={{ background: cat.color }}
                 />
-                <span className="text-[11px] text-foreground/70 flex-1">{group.name}</span>
+                <span className="text-[11px] text-foreground/70 flex-1">{cat.name}</span>
                 <div className="w-20 h-1.5 bg-black/[0.04] rounded-full overflow-hidden">
                   <motion.div 
                     className="h-full rounded-full"
-                    style={{ background: group.color }}
+                    style={{ background: cat.color }}
                     initial={{ width: 0 }}
-                    animate={{ width: `${group.percent}%` }}
+                    animate={{ width: `${cat.satisfaction}%` }}
                     transition={{ duration: 0.8, delay: 0.4 }}
                   />
                 </div>
-                <span className="text-[10px] text-foreground/40 w-6 text-right">{group.percent}%</span>
+                <span className="text-[10px] text-foreground/40 w-8 text-right">{cat.satisfaction}%</span>
               </div>
             ))}
           </div>
