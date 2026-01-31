@@ -64,7 +64,7 @@ export default function Coach() {
   const [isTyping, setIsTyping] = useState(false);
   const [showMentions, setShowMentions] = useState(false);
   const [showGroups, setShowGroups] = useState(false);
-  const [showGuide, setShowGuide] = useState(true);
+  const [showGuide, setShowGuide] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [historyFilter, setHistoryFilter] = useState<'all' | 'starred'>('all');
   const [chatHistory, setChatHistory] = useState<ChatSession[]>(demoHistory);
