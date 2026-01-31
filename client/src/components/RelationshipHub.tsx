@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { relationshipGroups } from '@/lib/data';
 
@@ -6,6 +6,16 @@ interface RelationshipHubProps {
   selectedGroup: string | null;
   onSelectGroup: (groupId: string | null) => void;
 }
+
+const summaryMessages = [
+  "오늘도 소중한 관계들을 잘 가꿔가고 있어요",
+  "당신의 관계는 점점 더 깊어지고 있어요",
+  "작은 관심이 큰 변화를 만들어요",
+  "함께하는 시간이 행복을 만들어요",
+  "진심을 담은 대화가 관계를 성장시켜요",
+  "오늘 소중한 사람에게 연락해보세요",
+  "관계는 서로의 노력으로 빛나요",
+];
 
 const nodeColors = [
   { fill: '#A78BFA', glow: 'rgba(167, 139, 250, 0.6)' },
@@ -17,10 +27,18 @@ const nodeColors = [
 
 export default function RelationshipHub({ selectedGroup, onSelectGroup }: RelationshipHubProps) {
   const [hoveredGroup, setHoveredGroup] = useState<string | null>(null);
+  const [messageIndex, setMessageIndex] = useState(0);
   
   const totalScore = useMemo(() => {
     const weightedSum = relationshipGroups.reduce((sum, g) => sum + (g.satisfaction * g.percent / 100), 0);
     return Math.round(weightedSum);
+  }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setMessageIndex((prev) => (prev + 1) % summaryMessages.length);
+    }, 5000);
+    return () => clearInterval(interval);
   }, []);
 
   const selectedGroupData = relationshipGroups.find(g => g.id === selectedGroup);
@@ -80,9 +98,20 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
             }}
           />
           <div className="relative flex flex-col gap-2">
-            <p className="text-[13px] text-foreground/70 font-medium leading-snug">
-              오늘도 소중한 관계들을 잘 가꿔가고 있어요
-            </p>
+            <div className="h-[18px] overflow-hidden">
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={messageIndex}
+                  className="text-[13px] text-foreground/70 font-medium leading-snug"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.4 }}
+                >
+                  {summaryMessages[messageIndex]}
+                </motion.p>
+              </AnimatePresence>
+            </div>
             <div className="flex items-center justify-between">
               <div className="flex flex-col">
                 <span className="text-[11px] text-foreground/50 font-medium">관계 만족도</span>
