@@ -92,19 +92,13 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                 <motion.path
                   key={`wedge-${index}`}
                   d={pathD}
-                  fill={`url(#wedgeGradient-${index})`}
-                  stroke={isSelected ? group.color : 'rgba(255,255,255,0.15)'}
+                  fill={isSelected || isHovered ? `${group.color}50` : `${group.color}30`}
+                  stroke={isSelected ? group.color : 'rgba(255,255,255,0.2)'}
                   strokeWidth={isSelected ? 2 : 1}
                   filter="url(#glow)"
                   className="cursor-pointer"
-                  style={{
-                    opacity: isSelected || isHovered ? 1 : 0.8,
-                  }}
                   initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ 
-                    opacity: isSelected || isHovered ? 1 : 0.8, 
-                    scale: 1,
-                  }}
+                  animate={{ opacity: 1, scale: 1 }}
                   whileHover={{ opacity: 1 }}
                   transition={{ duration: 0.4, delay: index * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
                   onClick={() => onSelectGroup(isSelected ? null : group.id)}
@@ -137,16 +131,9 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
             const isHovered = hoveredGroup === group.id;
             
             return (
-              <motion.button
+              <motion.div
                 key={`label-${group.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  onSelectGroup(isSelected ? null : group.id);
-                }}
-                onMouseEnter={() => setHoveredGroup(group.id)}
-                onMouseLeave={() => setHoveredGroup(null)}
-                className="absolute flex items-center justify-center cursor-pointer z-10 pointer-events-auto"
+                className="absolute flex items-center justify-center pointer-events-none z-10"
                 style={{
                   left: pos.x,
                   top: pos.y,
@@ -156,36 +143,17 @@ export default function RelationshipHub({ selectedGroup, onSelectGroup }: Relati
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.4, delay: 0.3 + index * 0.06, ease: [0.25, 0.46, 0.45, 0.94] }}
               >
-                <motion.div
-                  className="px-2.5 py-1 rounded-full backdrop-blur-md"
-                  style={{
-                    background: isSelected || isHovered
-                      ? `linear-gradient(135deg, ${group.color}60 0%, ${group.color}40 100%)`
-                      : 'rgba(255,255,255,0.08)',
-                    boxShadow: isSelected || isHovered
-                      ? `0 4px 16px ${group.color}40`
-                      : '0 2px 8px rgba(0,0,0,0.1)',
-                    border: isSelected 
-                      ? `1.5px solid ${group.color}` 
-                      : '1px solid rgba(255,255,255,0.1)',
+                <span 
+                  className="text-xs font-bold whitespace-nowrap"
+                  style={{ 
+                    color: isSelected || isHovered ? group.color : 'var(--foreground)',
+                    textShadow: '0 1px 3px rgba(0,0,0,0.2)',
+                    opacity: isSelected || isHovered ? 1 : 0.85,
                   }}
-                  animate={{
-                    scale: isSelected ? 1.1 : isHovered ? 1.05 : 1,
-                  }}
-                  transition={{ duration: 0.25, ease: [0.25, 0.46, 0.45, 0.94] }}
                 >
-                  <span 
-                    className="text-[11px] font-semibold whitespace-nowrap"
-                    style={{ 
-                      color: isSelected || isHovered ? '#fff' : 'var(--foreground)',
-                      opacity: isSelected || isHovered ? 1 : 0.7,
-                      textShadow: isSelected || isHovered ? '0 1px 2px rgba(0,0,0,0.3)' : 'none',
-                    }}
-                  >
-                    {group.name}
-                  </span>
-                </motion.div>
-              </motion.button>
+                  {group.name}
+                </span>
+              </motion.div>
             );
           })}
 
