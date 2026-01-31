@@ -1210,33 +1210,44 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
                       </div>
                     </div>
                     
-                    {/* AI response */}
+                    {/* AI response - 티키타카 스타일 */}
                     {msg.response ? (
-                      <div className="flex justify-start">
-                        <div className="flex items-start gap-2 max-w-[90%]">
-                          <div 
-                            className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5"
-                            style={{ background: 'linear-gradient(135deg, #8B5CF6 0%, #A855F7 50%, #EC4899 100%)' }}
-                          >
-                            <Sparkles className="w-3 h-3 text-white" />
-                          </div>
-                          <div className="space-y-2 flex-1">
-                            {msg.response.split('\n\n').map((section, sIdx) => {
-                              const isHighlight = section.startsWith('💡');
-                              const isAction = section.startsWith('🎯');
-                              const isMessage = section.startsWith('💬');
-                              const isTip = section.startsWith('⚡');
-                              
-                              let bgStyle = { background: 'rgba(255,255,255,0.9)', border: '1px solid rgba(0,0,0,0.04)' };
-                              if (isHighlight) bgStyle = { background: `${color}12`, border: `1px solid ${color}20` };
-                              if (isAction) bgStyle = { background: 'rgba(59,130,246,0.08)', border: '1px solid rgba(59,130,246,0.15)' };
-                              if (isMessage) bgStyle = { background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.15)' };
-                              if (isTip) bgStyle = { background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.15)' };
-                              
-                              return (
+                      <div className="space-y-2">
+                        {msg.response.split('\n\n').filter(s => s.trim()).map((section, sIdx, arr) => {
+                          const isHighlight = section.startsWith('💡');
+                          const isAction = section.startsWith('🎯');
+                          const isMessage = section.startsWith('💬');
+                          const isTip = section.startsWith('⚡');
+                          const isQuestion = section.includes('?') && sIdx === arr.length - 1;
+                          
+                          let bgStyle = { background: 'rgba(255,255,255,0.9)', border: '1px solid rgba(0,0,0,0.04)' };
+                          if (isHighlight) bgStyle = { background: `${color}12`, border: `1px solid ${color}20` };
+                          if (isAction) bgStyle = { background: 'rgba(59,130,246,0.08)', border: '1px solid rgba(59,130,246,0.15)' };
+                          if (isMessage) bgStyle = { background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.15)' };
+                          if (isTip) bgStyle = { background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.15)' };
+                          if (isQuestion) bgStyle = { background: 'linear-gradient(135deg, rgba(139,92,246,0.08) 0%, rgba(236,72,153,0.06) 100%)', border: '1px solid rgba(139,92,246,0.2)' };
+                          
+                          return (
+                            <motion.div 
+                              key={sIdx}
+                              className="flex justify-start"
+                              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              transition={{ duration: 0.3, delay: sIdx * 0.15 }}
+                            >
+                              <div className="flex items-start gap-2 max-w-[90%]">
+                                {sIdx === 0 ? (
+                                  <div 
+                                    className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5"
+                                    style={{ background: 'linear-gradient(135deg, #8B5CF6 0%, #A855F7 50%, #EC4899 100%)' }}
+                                  >
+                                    <Sparkles className="w-3 h-3 text-white" />
+                                  </div>
+                                ) : (
+                                  <div className="w-6 shrink-0" />
+                                )}
                                 <div 
-                                  key={sIdx}
-                                  className="px-3 py-2.5 rounded-xl"
+                                  className="px-3 py-2.5 rounded-xl flex-1"
                                   style={{ 
                                     ...bgStyle,
                                     boxShadow: '0 1px 4px rgba(0,0,0,0.03)',
@@ -1248,17 +1259,19 @@ export default function PersonDetail({ personId, onBack, groups: apiGroups, onNa
                                       className={`text-[12px] leading-relaxed ${
                                         lIdx === 0 && (isHighlight || isAction || isMessage || isTip) 
                                           ? 'font-semibold text-foreground' 
-                                          : 'text-foreground/75'
+                                          : isQuestion 
+                                            ? 'text-foreground font-medium'
+                                            : 'text-foreground/75'
                                       }`}
                                     >
                                       {line}
                                     </p>
                                   ))}
                                 </div>
-                              );
-                            })}
-                          </div>
-                        </div>
+                              </div>
+                            </motion.div>
+                          );
+                        })}
                       </div>
                     ) : (
                       /* Typing indicator */
